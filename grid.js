@@ -289,27 +289,23 @@
           info.innerHTML = `<h3>The Native tree</h3><p>Between the glyphs native to ${esc(REGIONS[placeKey][0])}, where you are, the studio’s own tree comes round again.</p>`;
         }
       };
-      // The name of the glyph showing, written in above it as each comes in.
+      // The name of each glyph, in one place centred above it: as the glyph
+      // starts to change, the new name is written in over the same moment.
       const label = main.querySelector('.lp-foot-name');
+      const write = (k) => {
+        const key = KEY_OF[k];
+        if (!PLACE || !NOTES[key]) { label.classList.remove('on'); label.dataset.k = ''; return; }
+        if (label.dataset.k === String(k)) return;
+        label.dataset.k = k;
+        label.innerHTML = `<span class="lp-foot-name-in">${chars(plantName(key), true)}</span>`;
+        label.classList.remove('on'); void label.offsetWidth; label.classList.add('on');
+      };
       cv.onShape = (k, next) => {
         held = k === -1 ? next : k;
         if (info.classList.contains('on')) fill();
         if (!label) return;
-        const key = KEY_OF[k];
-        if (k === -1 || !PLACE || !NOTES[key]) { label.classList.remove('on'); return; }
-        label.innerHTML = chars(plantName(key), true); label.classList.remove('on');
-        // Set just above the top middle of the shape as drawn.
-        requestAnimationFrame(() => {
-          const W = cv.width, H = cv.height, d = cv.getContext('2d').getImageData(0, 0, W, H).data;
-          let top = -1, x0 = W, x1 = 0;
-          for (let y = 0; y < H && top < 0; y += 2) for (let x = 0; x < W; x += 2) if (d[(y * W + x) * 4 + 3] > 40) { top = y; break; }
-          if (top < 0) return;
-          for (let y = top; y < Math.min(H, top + H * 0.12); y += 2) for (let x = 0; x < W; x += 2) if (d[(y * W + x) * 4 + 3] > 40) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); }
-          const k = cv.offsetWidth / W, box = cv.parentElement;
-          label.style.left = (cv.offsetLeft + ((x0 + x1) / 2) * k) + 'px';
-          label.style.bottom = (box.offsetHeight - (cv.offsetTop + top * k) + 6) + 'px';
-          void label.offsetWidth; label.classList.add('on');
-        });
+        if (k === -1) write(next);
+        else write(k);
       };
       const show = () => { clearTimeout(hide); fill(); info.hidden = false; requestAnimationFrame(() => info.classList.add('on')); };
       const later = () => { clearTimeout(hide); hide = setTimeout(() => { info.classList.remove('on'); setTimeout(() => { if (!info.classList.contains('on')) info.hidden = true; }, 400); }, 250); };
@@ -2010,29 +2006,14 @@
   // each piece a row (title, then its line across two, the date, the byline).
   // A piece opens in place, its sections in the first column beside the text,
   // which comes from the piece's own page (writing-*.html).
-  // Writing: the title and its line in the middle with the pieces spread
-  // round them, each in its own clear card (its pulled line, its title, its
-  // date), or as an index under the title. Spread or Index is chosen under
-  // the title and kept (native-writing-view); phones always get the index.
-  let writingView = (() => { try { return localStorage.getItem('native-writing-view') || 'spread'; } catch { return 'spread'; } })();
-  const SPREAD_AT = [[1, 1], [1, 2], [1, 3], [2, 1], [2, 3], [3, 1], [3, 3], [4, 1], [4, 3]];
-  const SPREAD_NUDGE = [[-0.6, 1.4], [0, -0.8], [0.8, 2], [-1.2, 0.4], [1, -0.6], [-0.4, 1], [1.4, 0.2], [-0.8, -0.4], [0.6, 1.2]];
+  // Writing: the title and its line, then the pieces as a simple index,
+  // each with a line pulled from it above one line of its title, who wrote
+  // it and when, a thin line between each.
   function writingList() {
-    const view = phone.matches ? 'index' : writingView;
-    const head = `<canvas class="lp-emblem pg-emblem" aria-hidden="true"></canvas>
+    return `<div class="wr-list"><canvas class="lp-emblem pg-emblem" aria-hidden="true"></canvas>
       <header class="wr-head"><h1>Writing</h1><p>${WRITING.intro}</p></header>
-      ${phone.matches ? '' : `<div class="wr-view" role="group" aria-label="View the writing">${[['spread', 'Spread'], ['index', 'Index']].map(([k, t]) => `<button type="button" data-wview="${k}" aria-pressed="${view === k}">${t}</button>`).join('')}</div>`}`;
-    if (view === 'spread') return `<div class="wr-list wr-spread">${WRITING.pieces.map((w, i) => { const [r, c] = SPREAD_AT[i % SPREAD_AT.length], [nx, ny] = SPREAD_NUDGE[i % SPREAD_NUDGE.length]; return `<a class="wr-card" href="${w.href}" data-piece="${w.href}" style="grid-row: ${r}; grid-column: ${c}; translate: ${nx}rem ${ny}rem">${w.quote ? `<span class="wr-quote">“${w.quote}”</span>` : ''}<span class="wr-title">${w.title}</span><span class="wr-meta"><span>${w.date}</span><span>${w.byline}</span></span></a>`; }).join('')}<div class="wr-centre">${head}</div></div>`;
-    return `<div class="wr-list">${head}
-      <div class="wr-index">${WRITING.pieces.map((w) => `<a class="wr-item wr-row-i" href="${w.href}" data-piece="${w.href}">${w.quote ? `<span class="wr-quote">“${w.quote}”</span>` : ''}<span class="wr-row-b"><span class="wr-side"><span class="wr-title">${w.title}</span><span class="wr-meta"><span>${w.date}</span><span>${w.byline}</span></span></span><span class="wr-dek">${w.dek}</span></span></a>`).join('')}</div></div>`;
+      <div class="wr-index">${WRITING.pieces.map((w) => `<a class="wr-item wr-row-i" href="${w.href}" data-piece="${w.href}">${w.quote ? `<span class="wr-quote">“${w.quote}”</span>` : ''}<span class="wr-line3"><span class="wr-title">${w.title}</span><span class="wr-by">${w.byline.replace(/^by /, '')}</span><span class="wr-date">${w.date}</span></span></a>`).join('')}</div></div>`;
   }
-  document.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-wview]');
-    if (!b || b.dataset.wview === writingView) return;
-    writingView = b.dataset.wview;
-    try { localStorage.setItem('native-writing-view', writingView); } catch {}
-    render();
-  });
 
   // Media: the series, two still to come.
   const MEDIA = [['Reading rooms', ''], ['Good Work Interview Series with Sigil', 'Coming soon'], ['Online Soup', 'Coming soon']];
@@ -2227,6 +2208,7 @@
     root.classList.toggle('flow-tree', state.flow === 'para-tree');
     const bar = main.querySelector('.lp-head');
     root.style.setProperty('--head-h', `${bar ? bar.offsetHeight : 0}px`);
+    queueCyano();
     enter(shownPage);
     shownPage = page;
     syncControls();
@@ -2581,7 +2563,7 @@
       const [cc = '', region = ''] = hit.split(' ');
       keep({ region, cc });
       if (!REGIONS[region]) { bye(0); return; }
-      setPlace(region); await makeFields(); repaintPlace(); showWhere();
+      setPlace(region); await makeFields(); repaintPlace(); showWhere(); queueCyano();
       // The ten they will be seeing, each named under it, then on to the site.
       const card = ask.querySelector('.lp-place-in');
       card.classList.add('shown');
@@ -2713,6 +2695,25 @@
     if (!dark) try { localStorage.setItem('native-palette', JSON.stringify(lightPal)); } catch {}
   }
   { let kept = null; try { kept = JSON.parse(localStorage.getItem('native-palette') || 'null'); } catch {} lightPal = Array.isArray(kept) && kept.length >= 11 ? kept : PALETTES[0]; root.classList.toggle('dark', MODE === 'dark'); setTimeout(applyMode, 0); }
+  // The texture explorer (?textures) lives apart, in explore/textures.js,
+  // which is not part of the site; these few lines hand it what it needs.
+  const exploringTextures = new URLSearchParams(location.search).has('textures');
+  const queueCyano = () => window.NativeTex?.queue();
+  if (exploringTextures) {
+    window.NativeHooks = { get EMBLEMS() { return EMBLEMS; }, get AT() { return AT; }, get KEY_OF() { return KEY_OF; }, get PLACE() { return PLACE; }, get placeKey() { return placeKey; }, REGIONS, plantName, esc, makeFields, state };
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'explore/textures.css'; document.head.append(css);
+    const js = document.createElement('script'); js.src = 'explore/textures.js'; document.body.append(js);
+  }
+  // The glyphs' ink speckle as a tile, so the word at the foot is printed
+  // with the same flecked ink as the glyphs beside it.
+  { const N = 256, cv = document.createElement('canvas'); cv.width = cv.height = N;
+    const c = cv.getContext("2d"), im = c.createImageData(N, N), d = im.data, C = 4, cw = Math.ceil(N / C), clump = Float32Array.from({ length: cw * cw }, () => Math.random());
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const cl = clump[((y / C) | 0) * cw + ((x / C) | 0)], r = Math.random(), o = (y * N + x) * 4;
+      d[o + 3] = r < 0.16 + 0.3 * cl ? 255 * (1 - (0.45 + 0.5 * Math.random())) : 255;
+    }
+    c.putImageData(im, 0, 0);
+    root.style.setProperty('--fleck', `url(${cv.toDataURL()})`); }
   // Close, as a glyph: two pen strokes crossed, drawn once into a mask.
   { const cv = document.createElement('canvas'); cv.width = cv.height = 200; const c = cv.getContext('2d'); c.scale(2, 2); c.fillStyle = '#000';
     stem(c, [[20, 18], [48, 52], [82, 84]], 7); stem(c, [[80, 20], [50, 48], [18, 82]], 7);
@@ -2721,10 +2722,16 @@
   modeBtn.type = 'button'; modeBtn.className = 'lp-mode';
   const markMode = () => { modeBtn.setAttribute('aria-label', MODE === 'dark' ? 'Light mode' : 'Dark mode'); modeBtn.setAttribute('aria-pressed', String(MODE === 'dark')); };
   modeBtn.innerHTML = '<span class="nav-mode" aria-hidden="true"></span>'; markMode();
-  modeBtn.addEventListener('click', () => { MODE = MODE === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('native-mode', MODE); } catch {} markMode(); applyMode(); });
+  modeBtn.addEventListener('click', () => { MODE = MODE === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('native-mode', MODE); } catch {} markMode(); applyMode(); markGlyph(); });
   // It sits at the top, just before where the visitor is and the time.
   topNav.querySelector('.lp-mid').prepend(modeBtn);
-  makeFields().then(() => { const cv = document.createElement('canvas'); drawMorph(cv, AT.sun, AT.sun, 0, 1); modeBtn.firstChild.style.setProperty('--g', `url(${cv.toDataURL()})`); });
+  // The button shows the sun in light mode and a crescent moon in dark.
+  let modeSun = '';
+  const modeMoon = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 200; const c = cv.getContext('2d'); c.scale(2, 2); c.fillStyle = '#000';
+    blob(c, 48, 52, 36, 36, 0, 2, 0.03); cut(c, () => blob(c, 66, 38, 31, 31, 0.3, 4, 0.03)); blob(c, 78, 70, 4.5, 4.5, 0, 1, 0.1); blob(c, 86, 54, 2.6, 2.6, 0, 3, 0.1);
+    return `url(${cv.toDataURL()})`; })();
+  const markGlyph = () => modeBtn.firstChild.style.setProperty('--g', MODE === 'dark' ? modeMoon : modeSun);
+  makeFields().then(() => { const cv = document.createElement('canvas'); drawMorph(cv, AT.sun, AT.sun, 0, 1); modeSun = `url(${cv.toDataURL()})`; markGlyph(); });
   // The palette explorer, for trying colours (?palettes in the address):
   // pick one of the earthy palettes, shuffle a new one, or set each colour.
   if (new URLSearchParams(location.search).has('palettes')) {

@@ -58,13 +58,13 @@ All in `grid.js` unless noted.
 - **Trusted by layout:** `SCATTER`, one `[x, y, phoneX, phoneY]` per place, in percent.
 - **Team, services, locations:** `TEAM`, `SERVICES`, `PLACES_AT`.
 - **Media page:** `MEDIA`, one `[title, note]` per item.
-- **Writing page:** the list is the `writing` JSON in `grid.html`, each piece with a `quote` taken word for word from it. Two views, chosen under the title and kept in `native-writing-view`: Spread (the title in the middle, the pieces round it in clear cards; `SPREAD_AT` places them) and Index (the pulled line above each row). Phones always get the index.
+- **Writing page:** the title and its line at the top in the middle, under the page's glyph; then the pieces as a simple index, a thin line between each: a line pulled from the piece (`quote` in the `writing` JSON in `grid.html`, word for word), then its title at the left, who wrote it in the middle and the date at the right.
 - **About:** the column of sentences is set square (justified) under the centred tree and title; the email addresses under Inquiries are `INQUIRIES`.
 - **Top left:** the tree, small, is the link home.
 - **Opened case:** closed with the crossed glyph at the top right (drawn with `stem` into the `--x-g` mask).
-- **Dark mode:** the dot at the top, just before the place and time (`.lp-mid`). Dark turns the palette round (`darkOf` in `grid.js`): the paper becomes the ink and the ink the paper, Trusted by goes light with dark logos, and the glyphs glow a little (`.dark` rules at the end of `grid.css`). Light is the default; the choice is kept in `native-mode`.
-- **Footer glyph:** once the place is known, the glyph at the foot cycles through its plants and creatures, each one's name written in just above the top middle of its shape. Pointing at the glyph (a tap on a phone) opens a small card: its name, a line about it (`NOTES` in `grid.js`) and why it's native to the visitor; before the place is known, it offers to show them.
-- **Clients & Collaborations:** the logos section on the home page and About (`CLIENTS`). The way in and out of it is 1.4 screens of eased colour from the paper through the palette's haze to the dark (`--g1`…`--g5` on `.bg-still .lp-hex` at the end of `grid.css`, generated as many small steps so no band shows).
+- **Dark mode:** the button at the top, just before the place and time (`.lp-mid`): a sun in light mode, a crescent moon in dark. Dark turns the palette round (`darkOf` in `grid.js`): the paper becomes the ink and the ink the paper, Trusted by goes light with dark logos, and the glyphs glow a little (`.dark` rules at the end of `grid.css`). Light is the default; the choice is kept in `native-mode`.
+- **Footer glyph:** once the place is known, the glyph at the foot cycles through its plants and creatures; each one's name is written in, in one place centred above it, as the glyph changes. Pointing at the glyph (a tap on a phone) opens a small card: its name, a line about it (`NOTES` in `grid.js`) and why it's native to the visitor. The word "Native" beside it is printed in the same flecked ink (`--fleck`).
+- **Clients & Collaborations:** the logos section on the home page and About (`CLIENTS`). The way in and out of it is a soft blend from the paper to the dark over a screen each way.
 - **Images** keep the page's tint until pointed at, on the home page, in opened cases and in the written case studies.
 - **Top bar:** a veil of the paper with one thin line under it; Scroll and Index sit on a small card.
 - **Inquire:** the email line above the footer (`.lp-ask`). Send checks the address, then opens the visitor's email app with a message to everyone in `INQUIRIES` (subject "Inquiry", their address in the body to reply to).
@@ -97,6 +97,10 @@ python3 tools/build_places.py
 ```
 
 `glyphs-by-country.pdf` shows every country's seven glyphs.
+
+## Texture explorer (not part of the site)
+
+`explore/` holds a tool for trying faint textures behind the pages (cyanotype prints, handmade paper, herbarium sheet, topographic lines, roots, woven pattern, pollen drift). Open http://localhost:5240/explore/textures.html (or `grid.html?textures`). It is kept out of the git repository (`.gitignore`); the site itself shows no texture.
 
 ## Address-bar switches (for comparing)
 
