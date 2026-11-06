@@ -270,6 +270,60 @@
       if (seen && !raf) makeFields().then(() => { if (!t0) t0 = performance.now(); raf = requestAnimationFrame(tick); });
     }).observe(cv);
   }
+  // The word at the foot, sprayed on: solid at its base, breaking into
+  // speckle toward the top of each letter, with a mist of spray drifting up
+  // above them. As the foot comes up the screen the spray gathers into the
+  // letters; it is drawn speck by speck into a canvas over the word.
+  const footWord = new Image();
+  footWord.src = 'assets/brand/native-wordmark-foot.png';
+  let spray = null;
+  function sprayFoot() {
+    const word = main.querySelector('.lp-foot-word'), cv = main.querySelector('.lp-foot-spray');
+    if (!word || !cv || !footWord.complete || !footWord.naturalWidth) return;
+    const ww = word.offsetWidth, wh = word.offsetHeight;
+    if (!ww || !wh) return;
+    const lift = 0.75, S = Math.min(2, devicePixelRatio || 1), W = Math.round(ww * S), WH = Math.round(wh * S), H = Math.round(wh * (1 + lift) * S), top = H - WH;
+    cv.style.left = word.offsetLeft + 'px'; cv.style.top = (word.offsetTop - wh * lift) + 'px';
+    cv.style.width = ww + 'px'; cv.style.height = wh * (1 + lift) + 'px';
+    if (!spray || spray.W !== W || spray.H !== H) {
+      cv.width = W; cv.height = H;
+      const t = document.createElement('canvas'); t.width = W; t.height = H;
+      const tc = t.getContext('2d'); tc.drawImage(footWord, 0, top, W, WH);
+      const a = tc.getImageData(0, 0, W, H).data, A = new Float32Array(W * H);
+      for (let i = 0; i < W * H; i++) A[i] = a[i * 4 + 3] / 255;
+      // The mist: each letter smeared upward, fading as it rises, then softened sideways.
+      const U = new Float32Array(W * H), decay = Math.pow(0.04, 1 / (H * 0.55));
+      for (let x = 0; x < W; x++) { let v = 0; for (let y = H - 1; y >= 0; y--) { const i = y * W + x; v = Math.max(A[i], v * decay); U[i] = v; } }
+      const M = new Float32Array(W * H), r = Math.round(10 * S);
+      for (let y = 0; y < H; y++) { let s = 0; const row = y * W; for (let x = -r; x < W + r; x++) { if (x + r < W) s += U[row + Math.min(W - 1, x + r)]; if (x - r - 1 >= 0) s -= U[row + x - r - 1]; if (x >= 0 && x < W) M[row + x] = s / (2 * r + 1); } }
+      // Fixed grain: a fine random speck, clumped a little by a coarser one.
+      const N = new Float32Array(W * H), C = Math.max(2, Math.round(2 * S)), cw = Math.ceil(W / C) + 1, coarse = new Float32Array(cw * (Math.ceil(H / C) + 1));
+      for (let i = 0; i < coarse.length; i++) coarse[i] = Math.random();
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) N[y * W + x] = Math.random() * 0.55 + coarse[((y / C) | 0) * cw + ((x / C) | 0)] * 0.45;
+      spray = { W, H, top, WH, A, M, N, img: cv.getContext('2d').createImageData(W, H), p: -1, ink: '' };
+    }
+    const r = word.getBoundingClientRect(), vh = innerHeight, q = Math.min(1, Math.max(0, (vh - r.top) / (vh * 0.75))), p = q * q * (3 - 2 * q);
+    const ink = getComputedStyle(word).backgroundColor;
+    if (Math.abs(p - spray.p) < 0.004 && ink === spray.ink) return;
+    spray.p = p; spray.ink = ink;
+    const [R, G, B] = (ink.match(/[\d.]+/g) || [0, 0, 0]).map(Number);
+    const { W: w, H: h, A, M, N, img } = spray, d = img.data, edge = 1 - p * 1.3, ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+    for (let y = 0; y < h; y++) {
+      const v = (y - spray.top) / spray.WH, solid = ss(edge - 0.15, edge + 0.55, v);
+      for (let x = 0; x < w; x++) {
+        const i = y * w + x, n = N[i];
+        const want = A[i] > 0.5 ? solid * (n > 0.985 ? 0 : 1) + (1 - solid) * 0.42 * M[i] : M[i] * 0.55 * p * (0.35 + 0.65 * ss(-0.9, 0.2, v));
+        const on = n < want, o = i * 4;
+        d[o] = R; d[o + 1] = G; d[o + 2] = B; d[o + 3] = on ? 255 : 0;
+      }
+    }
+    cv.getContext('2d').putImageData(img, 0, 0);
+  }
+  footWord.onload = () => sprayFoot();
+  let sprayQueued = false;
+  const queueSpray = () => { if (!sprayQueued) { sprayQueued = true; requestAnimationFrame(() => { sprayQueued = false; if (!state.page) sprayFoot(); }); } };
+  window.addEventListener('scroll', queueSpray, { passive: true });
+  window.addEventListener('resize', () => { spray = null; queueSpray(); });
   // In the footer, when the visitor's place is known, the name of each of
   // its glyphs shows above the changing glyph; clicking the glyph or its
   // name opens a line about it.
@@ -298,6 +352,7 @@
       cv.classList.toggle('lp-foot-live', !!PLACE);
     }
     cycleGlyph(main.querySelector('.lp-foot-tree'), () => GLYPH_GREEN);
+    spray = null; queueSpray();
   }
   // How far the work has come up under the words: 0 until the first case
   // study enters the bottom of the screen, 1 once it reaches the top, and
@@ -1975,7 +2030,7 @@
       // from one company into another. Each place has a spot on a wide screen
       // (x, y) and one on a phone (mx, my), in percent of the field.
       SCATTER.map(([x, y, mx, my], k) => `<div class="lp-slot" style="--x:${x};--y:${y};--mx:${mx};--my:${my}"><canvas class="lp-client-morph" data-slot="${k}" data-ink="${CREAM}" aria-hidden="true"></canvas><span class="lp-slot-name">${esc(CLIENTS[k].name)}</span></div>`).join('')
-    }</div></section>` + `<footer class="lp-footer"><form class="lp-ask" novalidate><label class="lp-ask-h" for="lp-ask-email">Inquire</label><div class="lp-ask-line"><input id="lp-ask-email" type="email" name="email" autocomplete="email" placeholder="Your email" required><button type="submit">Send</button></div></form><div class="lp-foot-logo" role="img" aria-label="Native"><button type="button" class="lp-foot-name" aria-live="polite"></button><div class="lp-glyph-info" hidden><button type="button" class="lp-close" data-info-close aria-label="Close"><span class="x-g" aria-hidden="true"></span></button><h3></h3><p></p></div><canvas class="lp-foot-tree" aria-hidden="true"></canvas><span class="lp-foot-word"></span></div></footer>`;
+    }</div></section>` + `<footer class="lp-footer"><form class="lp-ask" novalidate><label class="lp-ask-h" for="lp-ask-email">Inquire</label><div class="lp-ask-line"><input id="lp-ask-email" type="email" name="email" autocomplete="email" placeholder="Your email" required><button type="submit">Send</button></div></form><div class="lp-foot-logo" role="img" aria-label="Native"><button type="button" class="lp-foot-name" aria-live="polite"></button><div class="lp-glyph-info" hidden><button type="button" class="lp-close" data-info-close aria-label="Close"><span class="x-g" aria-hidden="true"></span></button><h3></h3><p></p></div><canvas class="lp-foot-tree" aria-hidden="true"></canvas><span class="lp-foot-word"></span><canvas class="lp-foot-spray" aria-hidden="true"></canvas></div></footer>`;
   }
 
   // Writing, Media and Contact keep the letterhead's columns, inside its
@@ -2675,7 +2730,7 @@
   modeBtn.type = 'button'; modeBtn.className = 'lp-mode';
   const markMode = () => { modeBtn.setAttribute('aria-label', MODE === 'dark' ? 'Light mode' : 'Dark mode'); modeBtn.setAttribute('aria-pressed', String(MODE === 'dark')); };
   modeBtn.innerHTML = '<span class="nav-mode" aria-hidden="true"></span>'; markMode();
-  modeBtn.addEventListener('click', () => { MODE = MODE === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('native-mode', MODE); } catch {} markMode(); applyMode(); });
+  modeBtn.addEventListener('click', () => { MODE = MODE === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('native-mode', MODE); } catch {} markMode(); applyMode(); setTimeout(() => { if (spray) spray.p = -1; sprayFoot(); }, 950); });
   // It sits at the top, just before where the visitor is and the time.
   topNav.querySelector('.lp-mid').prepend(modeBtn);
   makeFields().then(() => { const cv = document.createElement('canvas'); drawMorph(cv, AT.sun, AT.sun, 0, 1); modeBtn.firstChild.style.setProperty('--g', `url(${cv.toDataURL()})`); });

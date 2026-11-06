@@ -1176,3 +1176,7 @@ html.asking { overflow: hidden; }
     var(--e-clay) calc(100% - 100vh),
     var(--g5) calc(100% - 100vh * 0.86), var(--g4) calc(100% - 100vh * 0.72), var(--g3) calc(100% - 100vh * 0.56), var(--g2) calc(100% - 100vh * 0.38), var(--g1) calc(100% - 100vh * 0.2), var(--e-paper) 100%);
 }
+
+/* The sprayed word at the foot: the canvas draws it; the plain word under it keeps its colour and place only. */
+.lp-foot-spray { position: absolute; pointer-events: none; }
+.lp-foot-logo:has(.lp-foot-spray[width]) .lp-foot-word { -webkit-mask: none; mask: none; background-clip: content-box; opacity: 0; }

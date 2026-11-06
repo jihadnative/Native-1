@@ -63,6 +63,7 @@ All in `grid.js` unless noted.
 - **Top left:** the tree, small, is the link home.
 - **Opened case:** closed with the crossed glyph at the top right (drawn with `stem` into the `--x-g` mask).
 - **Dark mode:** the dot at the top, just before the place and time (`.lp-mid`). Dark turns the palette round (`darkOf` in `grid.js`): the paper becomes the ink and the ink the paper, Trusted by goes light with dark logos, and the glyphs glow a little (`.dark` rules at the end of `grid.css`). Light is the default; the choice is kept in `native-mode`.
+- **Footer word:** "Native" at the foot is sprayed on (`sprayFoot` in `grid.js`): solid at its base, breaking into speckle toward the top with a mist above, gathering in as the foot scrolls into view. It draws the wordmark from `assets/brand/native-wordmark-foot.png` speck by speck into `.lp-foot-spray`.
 - **Footer glyph:** once the place is known, the glyph at the foot cycles through its plants and creatures with each one's name above it; clicking it opens a short note (`NOTES` in `grid.js`, one line per glyph).
 - **Clients & Collaborations:** the logos section on the home page and About (`CLIENTS`). The way in and out of it passes through several colours worked out from the palette's haze (`--g1`…`--g5` on `.bg-still .lp-hex` at the end of `grid.css`).
 - **Inquire:** the email line above the footer (`.lp-ask`). Send checks the address, then opens the visitor's email app with a message to everyone in `INQUIRIES` (subject "Inquiry", their address in the body to reply to).
