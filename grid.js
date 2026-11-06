@@ -270,90 +270,62 @@
       if (seen && !raf) makeFields().then(() => { if (!t0) t0 = performance.now(); raf = requestAnimationFrame(tick); });
     }).observe(cv);
   }
-  // The word at the foot, sprayed on: solid at its base, breaking into
-  // speckle toward the top of each letter, with a mist of spray drifting up
-  // above them. As the foot comes up the screen the spray gathers into the
-  // letters; it is drawn speck by speck into a canvas over the word.
-  const footWord = new Image();
-  footWord.src = 'assets/brand/native-wordmark-foot.png';
-  let spray = null;
-  function sprayFoot() {
-    const word = main.querySelector('.lp-foot-word'), cv = main.querySelector('.lp-foot-spray');
-    if (!word || !cv || !footWord.complete || !footWord.naturalWidth) return;
-    const ww = word.offsetWidth, wh = word.offsetHeight;
-    if (!ww || !wh) return;
-    const lift = 0.75, S = Math.min(2, devicePixelRatio || 1), W = Math.round(ww * S), WH = Math.round(wh * S), H = Math.round(wh * (1 + lift) * S), top = H - WH;
-    cv.style.left = word.offsetLeft + 'px'; cv.style.top = (word.offsetTop - wh * lift) + 'px';
-    cv.style.width = ww + 'px'; cv.style.height = wh * (1 + lift) + 'px';
-    if (!spray || spray.W !== W || spray.H !== H) {
-      cv.width = W; cv.height = H;
-      const t = document.createElement('canvas'); t.width = W; t.height = H;
-      const tc = t.getContext('2d'); tc.drawImage(footWord, 0, top, W, WH);
-      const a = tc.getImageData(0, 0, W, H).data, A = new Float32Array(W * H);
-      for (let i = 0; i < W * H; i++) A[i] = a[i * 4 + 3] / 255;
-      // The mist: each letter smeared upward, fading as it rises, then softened sideways.
-      const U = new Float32Array(W * H), decay = Math.pow(0.04, 1 / (H * 0.55));
-      for (let x = 0; x < W; x++) { let v = 0; for (let y = H - 1; y >= 0; y--) { const i = y * W + x; v = Math.max(A[i], v * decay); U[i] = v; } }
-      const M = new Float32Array(W * H), r = Math.round(10 * S);
-      for (let y = 0; y < H; y++) { let s = 0; const row = y * W; for (let x = -r; x < W + r; x++) { if (x + r < W) s += U[row + Math.min(W - 1, x + r)]; if (x - r - 1 >= 0) s -= U[row + x - r - 1]; if (x >= 0 && x < W) M[row + x] = s / (2 * r + 1); } }
-      // Fixed grain: a fine random speck, clumped a little by a coarser one.
-      const N = new Float32Array(W * H), C = Math.max(2, Math.round(2 * S)), cw = Math.ceil(W / C) + 1, coarse = new Float32Array(cw * (Math.ceil(H / C) + 1));
-      for (let i = 0; i < coarse.length; i++) coarse[i] = Math.random();
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) N[y * W + x] = Math.random() * 0.55 + coarse[((y / C) | 0) * cw + ((x / C) | 0)] * 0.45;
-      spray = { W, H, top, WH, A, M, N, img: cv.getContext('2d').createImageData(W, H), p: -1, ink: '' };
-    }
-    const r = word.getBoundingClientRect(), vh = innerHeight, q = Math.min(1, Math.max(0, (vh - r.top) / (vh * 0.75))), p = q * q * (3 - 2 * q);
-    const ink = getComputedStyle(word).backgroundColor;
-    if (Math.abs(p - spray.p) < 0.004 && ink === spray.ink) return;
-    spray.p = p; spray.ink = ink;
-    const [R, G, B] = (ink.match(/[\d.]+/g) || [0, 0, 0]).map(Number);
-    const { W: w, H: h, A, M, N, img } = spray, d = img.data, edge = 1 - p * 1.3, ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-    for (let y = 0; y < h; y++) {
-      const v = (y - spray.top) / spray.WH, solid = ss(edge - 0.15, edge + 0.55, v);
-      for (let x = 0; x < w; x++) {
-        const i = y * w + x, n = N[i];
-        const want = A[i] > 0.5 ? solid * (n > 0.985 ? 0 : 1) + (1 - solid) * 0.42 * M[i] : M[i] * 0.55 * p * (0.35 + 0.65 * ss(-0.9, 0.2, v));
-        const on = n < want, o = i * 4;
-        d[o] = R; d[o + 1] = G; d[o + 2] = B; d[o + 3] = on ? 255 : 0;
-      }
-    }
-    cv.getContext('2d').putImageData(img, 0, 0);
-  }
-  footWord.onload = () => sprayFoot();
-  let sprayQueued = false;
-  const queueSpray = () => { if (!sprayQueued) { sprayQueued = true; requestAnimationFrame(() => { sprayQueued = false; if (!state.page) sprayFoot(); }); } };
-  window.addEventListener('scroll', queueSpray, { passive: true });
-  window.addEventListener('resize', () => { spray = null; queueSpray(); });
   // In the footer, when the visitor's place is known, the name of each of
   // its glyphs shows above the changing glyph; clicking the glyph or its
   // name opens a line about it.
   function watchFoot() {
-    const cv = main.querySelector('.lp-foot-tree'), name = main.querySelector('.lp-foot-name'), info = main.querySelector('.lp-glyph-info');
-    if (cv && name) {
-      let held = -1;
-      cv.onShape = (k) => {
-        const key = KEY_OF[k], known = PLACE && k > 0 && NOTES[key];
-        if (k === -1) { name.classList.remove('on'); return; }
-        held = known ? k : -1;
-        if (known) { name.textContent = plantName(key); name.classList.add('on'); if (!info.hidden) { info.querySelector('h3').textContent = plantName(key); info.querySelector('p').textContent = NOTES[key]; } }
-      };
-      const open = () => {
-        if (held < 0) return;
+    const cv = main.querySelector('.lp-foot-tree'), info = main.querySelector('.lp-glyph-info');
+    if (cv && info) {
+      // What the snapshot says: the glyph showing, a line about it, and why
+      // the visitor is seeing it; before the place is known, how to see them.
+      let held = -1, hide = 0;
+      const fill = () => {
         const key = KEY_OF[held];
-        info.querySelector('h3').textContent = plantName(key);
-        info.querySelector('p').textContent = NOTES[key];
-        info.hidden = false; requestAnimationFrame(() => info.classList.add('on'));
+        if (!PLACE) {
+          info.innerHTML = '<h3>Glyphs from where you are</h3><p>Let the site read your time zone and this glyph becomes the plants and creatures native to your part of the world.</p><button type="button" class="lp-glyph-go" data-ask-place>See them</button>';
+        } else if (held > 0 && NOTES[key]) {
+          info.innerHTML = `<h3>${esc(plantName(key))}</h3><p>${esc(NOTES[key])}</p><p class="lp-glyph-why">You’re seeing it because it’s native to ${esc(REGIONS[placeKey][0])}, where you are.</p>`;
+        } else {
+          info.innerHTML = `<h3>The Native tree</h3><p>Between the glyphs native to ${esc(REGIONS[placeKey][0])}, where you are, the studio’s own tree comes round again.</p>`;
+        }
       };
-      cv.addEventListener('click', open); name.addEventListener('click', open);
-      const shut = () => { info.classList.remove('on'); setTimeout(() => { info.hidden = true; }, 400); };
-      info.querySelector('[data-info-close]').addEventListener('click', shut);
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !info.hidden) shut(); });
-      document.addEventListener('click', (e) => { if (!info.hidden && !e.target.closest('.lp-glyph-info, .lp-foot-tree, .lp-foot-name')) shut(); });
-      cv.classList.toggle('lp-foot-live', !!PLACE);
+      // The name of the glyph showing, written in above it as each comes in.
+      const label = main.querySelector('.lp-foot-name');
+      cv.onShape = (k, next) => {
+        held = k === -1 ? next : k;
+        if (info.classList.contains('on')) fill();
+        if (!label) return;
+        const key = KEY_OF[k];
+        if (k === -1 || !PLACE || !NOTES[key]) { label.classList.remove('on'); return; }
+        label.innerHTML = chars(plantName(key), true); label.classList.remove('on');
+        // Set just above the top middle of the shape as drawn.
+        requestAnimationFrame(() => {
+          const W = cv.width, H = cv.height, d = cv.getContext('2d').getImageData(0, 0, W, H).data;
+          let top = -1, x0 = W, x1 = 0;
+          for (let y = 0; y < H && top < 0; y += 2) for (let x = 0; x < W; x += 2) if (d[(y * W + x) * 4 + 3] > 40) { top = y; break; }
+          if (top < 0) return;
+          for (let y = top; y < Math.min(H, top + H * 0.12); y += 2) for (let x = 0; x < W; x += 2) if (d[(y * W + x) * 4 + 3] > 40) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); }
+          const k = cv.offsetWidth / W, box = cv.parentElement;
+          label.style.left = (cv.offsetLeft + ((x0 + x1) / 2) * k) + 'px';
+          label.style.bottom = (box.offsetHeight - (cv.offsetTop + top * k) + 6) + 'px';
+          void label.offsetWidth; label.classList.add('on');
+        });
+      };
+      const show = () => { clearTimeout(hide); fill(); info.hidden = false; requestAnimationFrame(() => info.classList.add('on')); };
+      const later = () => { clearTimeout(hide); hide = setTimeout(() => { info.classList.remove('on'); setTimeout(() => { if (!info.classList.contains('on')) info.hidden = true; }, 400); }, 250); };
+      cv.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') show(); });
+      cv.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') later(); });
+      info.addEventListener('pointerenter', () => clearTimeout(hide));
+      info.addEventListener('pointerleave', later);
+      // A tap (on a phone) opens it, and a tap anywhere else closes it.
+      cv.addEventListener('click', () => (info.classList.contains('on') ? later() : show()));
+      footInfoShut = later;
     }
     cycleGlyph(main.querySelector('.lp-foot-tree'), () => GLYPH_GREEN);
-    spray = null; queueSpray();
   }
+  let footInfoShut = null;
+  document.addEventListener('click', (e) => { if (footInfoShut && !e.target.closest('.lp-glyph-info, .lp-foot-tree')) footInfoShut(); });
+
   // How far the work has come up under the words: 0 until the first case
   // study enters the bottom of the screen, 1 once it reaches the top, and
   // back down as the last one leaves. Eased toward each frame so a wheel
@@ -2030,7 +2002,7 @@
       // from one company into another. Each place has a spot on a wide screen
       // (x, y) and one on a phone (mx, my), in percent of the field.
       SCATTER.map(([x, y, mx, my], k) => `<div class="lp-slot" style="--x:${x};--y:${y};--mx:${mx};--my:${my}"><canvas class="lp-client-morph" data-slot="${k}" data-ink="${CREAM}" aria-hidden="true"></canvas><span class="lp-slot-name">${esc(CLIENTS[k].name)}</span></div>`).join('')
-    }</div></section>` + `<footer class="lp-footer"><form class="lp-ask" novalidate><label class="lp-ask-h" for="lp-ask-email">Inquire</label><div class="lp-ask-line"><input id="lp-ask-email" type="email" name="email" autocomplete="email" placeholder="Your email" required><button type="submit">Send</button></div></form><div class="lp-foot-logo" role="img" aria-label="Native"><button type="button" class="lp-foot-name" aria-live="polite"></button><div class="lp-glyph-info" hidden><button type="button" class="lp-close" data-info-close aria-label="Close"><span class="x-g" aria-hidden="true"></span></button><h3></h3><p></p></div><canvas class="lp-foot-tree" aria-hidden="true"></canvas><span class="lp-foot-word"></span><canvas class="lp-foot-spray" aria-hidden="true"></canvas></div></footer>`;
+    }</div></section>` + `<footer class="lp-footer"><form class="lp-ask" novalidate><label class="lp-ask-h" for="lp-ask-email">Inquire</label><div class="lp-ask-line"><input id="lp-ask-email" type="email" name="email" autocomplete="email" placeholder="Your email" required><button type="submit">Send</button></div></form><div class="lp-foot-logo" role="img" aria-label="Native"><div class="lp-glyph-info" role="tooltip" hidden></div><span class="lp-foot-name" aria-live="polite"></span><canvas class="lp-foot-tree" aria-hidden="true"></canvas><span class="lp-foot-word"></span></div></footer>`;
   }
 
   // Writing, Media and Contact keep the letterhead's columns, inside its
@@ -2038,11 +2010,30 @@
   // each piece a row (title, then its line across two, the date, the byline).
   // A piece opens in place, its sections in the first column beside the text,
   // which comes from the piece's own page (writing-*.html).
+  // Writing: the title and its line in the middle with the pieces spread
+  // round them, each in its own clear card (its pulled line, its title, its
+  // date), or as an index under the title. Spread or Index is chosen under
+  // the title and kept (native-writing-view); phones always get the index.
+  let writingView = (() => { try { return localStorage.getItem('native-writing-view') || 'spread'; } catch { return 'spread'; } })();
+  const SPREAD_AT = [[1, 1], [1, 2], [1, 3], [2, 1], [2, 3], [3, 1], [3, 3], [4, 1], [4, 3]];
+  const SPREAD_NUDGE = [[-0.6, 1.4], [0, -0.8], [0.8, 2], [-1.2, 0.4], [1, -0.6], [-0.4, 1], [1.4, 0.2], [-0.8, -0.4], [0.6, 1.2]];
   function writingList() {
-    return `<div class="wr-list"><canvas class="lp-emblem pg-emblem" aria-hidden="true"></canvas>
+    const view = phone.matches ? 'index' : writingView;
+    const head = `<canvas class="lp-emblem pg-emblem" aria-hidden="true"></canvas>
       <header class="wr-head"><h1>Writing</h1><p>${WRITING.intro}</p></header>
+      ${phone.matches ? '' : `<div class="wr-view" role="group" aria-label="View the writing">${[['spread', 'Spread'], ['index', 'Index']].map(([k, t]) => `<button type="button" data-wview="${k}" aria-pressed="${view === k}">${t}</button>`).join('')}</div>`}`;
+    if (view === 'spread') return `<div class="wr-list wr-spread">${WRITING.pieces.map((w, i) => { const [r, c] = SPREAD_AT[i % SPREAD_AT.length], [nx, ny] = SPREAD_NUDGE[i % SPREAD_NUDGE.length]; return `<a class="wr-card" href="${w.href}" data-piece="${w.href}" style="grid-row: ${r}; grid-column: ${c}; translate: ${nx}rem ${ny}rem">${w.quote ? `<span class="wr-quote">“${w.quote}”</span>` : ''}<span class="wr-title">${w.title}</span><span class="wr-meta"><span>${w.date}</span><span>${w.byline}</span></span></a>`; }).join('')}<div class="wr-centre">${head}</div></div>`;
+    return `<div class="wr-list">${head}
       <div class="wr-index">${WRITING.pieces.map((w) => `<a class="wr-item wr-row-i" href="${w.href}" data-piece="${w.href}">${w.quote ? `<span class="wr-quote">“${w.quote}”</span>` : ''}<span class="wr-row-b"><span class="wr-side"><span class="wr-title">${w.title}</span><span class="wr-meta"><span>${w.date}</span><span>${w.byline}</span></span></span><span class="wr-dek">${w.dek}</span></span></a>`).join('')}</div></div>`;
   }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-wview]');
+    if (!b || b.dataset.wview === writingView) return;
+    writingView = b.dataset.wview;
+    try { localStorage.setItem('native-writing-view', writingView); } catch {}
+    render();
+  });
+
   // Media: the series, two still to come.
   const MEDIA = [['Reading rooms', ''], ['Good Work Interview Series with Sigil', 'Coming soon'], ['Online Soup', 'Coming soon']];
   const mediaView = () => `<div class="wr-list"><header class="wr-head"><h1>Media</h1></header>
@@ -2730,7 +2721,7 @@
   modeBtn.type = 'button'; modeBtn.className = 'lp-mode';
   const markMode = () => { modeBtn.setAttribute('aria-label', MODE === 'dark' ? 'Light mode' : 'Dark mode'); modeBtn.setAttribute('aria-pressed', String(MODE === 'dark')); };
   modeBtn.innerHTML = '<span class="nav-mode" aria-hidden="true"></span>'; markMode();
-  modeBtn.addEventListener('click', () => { MODE = MODE === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('native-mode', MODE); } catch {} markMode(); applyMode(); setTimeout(() => { if (spray) spray.p = -1; sprayFoot(); }, 950); });
+  modeBtn.addEventListener('click', () => { MODE = MODE === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('native-mode', MODE); } catch {} markMode(); applyMode(); });
   // It sits at the top, just before where the visitor is and the time.
   topNav.querySelector('.lp-mid').prepend(modeBtn);
   makeFields().then(() => { const cv = document.createElement('canvas'); drawMorph(cv, AT.sun, AT.sun, 0, 1); modeBtn.firstChild.style.setProperty('--g', `url(${cv.toDataURL()})`); });

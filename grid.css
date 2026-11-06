@@ -1177,6 +1177,85 @@ html.asking { overflow: hidden; }
     var(--g5) calc(100% - 100vh * 0.86), var(--g4) calc(100% - 100vh * 0.72), var(--g3) calc(100% - 100vh * 0.56), var(--g2) calc(100% - 100vh * 0.38), var(--g1) calc(100% - 100vh * 0.2), var(--e-paper) 100%);
 }
 
-/* The sprayed word at the foot: the canvas draws it; the plain word under it keeps its colour and place only. */
-.lp-foot-spray { position: absolute; pointer-events: none; }
-.lp-foot-logo:has(.lp-foot-spray[width]) .lp-foot-word { -webkit-mask: none; mask: none; background-clip: content-box; opacity: 0; }
+
+/* The footer glyph's snapshot: on pointing at it (a tap on a phone), a small
+   glowing card just above it. */
+.lp-glyph-info { position: absolute; left: 1%; top: auto; bottom: calc(100% + (100vw - 2 * var(--pad)) * 0.02); translate: 0 0.5rem; width: min(22rem, 92%); padding: 1.3rem 1.5rem 1.4rem; }
+.lp-glyph-info.on { translate: none; }
+.lp-glyph-info h3 { margin: 0 0 0.5rem; }
+.lp-glyph-why { margin-top: 0.7rem !important; color: var(--e-ink) !important; }
+.lp-glyph-go { margin-top: 0.9rem; padding: 0; border: 0; background: none; color: var(--e-ink); font-family: var(--font-title); font-size: 0.95rem; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.lp-foot-tree { cursor: pointer; }
+
+/* Softer ways in and out of Clients & Collaborations: the colours gentler and
+   spread evenly. */
+.bg-still .lp-hex {
+  --g3: oklch(from var(--e-haze) calc(l * 0.84) calc(c * 1.25 + 0.012) calc(h + 26));
+  --g4: oklch(from var(--e-haze) calc(l * 0.6) calc(c * 1.15 + 0.012) calc(h - 14));
+  background: linear-gradient(in oklch to bottom,
+    var(--e-paper) 0, var(--g1) calc(100vh * 0.22), var(--g2) calc(100vh * 0.42), var(--g3) calc(100vh * 0.6), var(--g4) calc(100vh * 0.76), var(--g5) calc(100vh * 0.9), var(--e-clay) calc(100vh * 1.08),
+    var(--e-clay) calc(100% - 100vh * 1.08),
+    var(--g5) calc(100% - 100vh * 0.9), var(--g4) calc(100% - 100vh * 0.76), var(--g3) calc(100% - 100vh * 0.6), var(--g2) calc(100% - 100vh * 0.42), var(--g1) calc(100% - 100vh * 0.22), var(--e-paper) 100%);
+}
+.lp-hex > * { position: relative; z-index: 1; }
+.lp-glyph-info { left: calc(21.46% * 100 / 72 + 0.5rem); bottom: 38%; }
+@media (max-width: 700px) { .lp-glyph-info { left: 0; bottom: calc(100% + 1rem); width: 100%; } }
+
+/* Writing, spread: the title and its line in the middle, the pieces round it
+   in clear cards (no fill, a fine edge). */
+.wr-list.wr-spread { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(4, auto); gap: 3.2rem 3.6rem; width: min(100% - 2 * var(--pad), 82rem); text-align: left; align-items: start; }
+.wr-centre { grid-row: 2 / 4; grid-column: 2; align-self: center; text-align: center; padding: 2rem 0; }
+.wr-centre .wr-head p { margin-left: auto; margin-right: auto; }
+.wr-card { display: flex; flex-direction: column; gap: 0.8rem; padding: 1.6rem 1.7rem 1.5rem; color: inherit; background: transparent; border: 1px solid color-mix(in srgb, var(--text) 16%, transparent); transition: border-color 0.5s ease, box-shadow 0.5s ease; }
+.wr-card:hover, .wr-card:focus-visible { border-color: color-mix(in srgb, var(--text) 40%, transparent); box-shadow: 0 0 18px color-mix(in srgb, var(--e-haze) 35%, transparent); }
+.wr-card .wr-quote { font-family: var(--font-text); font-size: 1.12rem; line-height: 1.38; color: var(--text); text-wrap: pretty; }
+.wr-card .wr-title { font-size: 0.98rem; }
+.wr-card .wr-meta { display: flex; flex-direction: column; gap: 0.1rem; margin: 0; justify-content: flex-start; color: var(--soft); font-size: 0.78rem; }
+
+/* Spread or Index, under the title. */
+.wr-view { display: flex; justify-content: center; gap: 1.6rem; margin-top: 1.6rem; font-family: var(--font-title); font-size: 0.85rem; }
+.wr-view button { padding: 0.3rem 0; border: 0; background: none; color: color-mix(in srgb, var(--text) 40%, var(--bg)); font: inherit; cursor: pointer; transition: color 0.4s ease; }
+.wr-view button:hover, .wr-view button[aria-pressed="true"] { color: var(--text); }
+
+/* The pulled lines in the Writing index, a size down. */
+.wr-row-i .wr-quote { font-size: clamp(1.15rem, 1.05rem + 0.3vw, 1.3rem); margin-bottom: 1.2rem; }
+@media (max-width: 600px) { .wr-row-i .wr-quote { font-size: 1.1rem !important; } }
+
+/* Smoother ways in and out of Clients & Collaborations: gentler colours,
+   a longer way (1.4 screens each), and the steps between them eased so no
+   band shows where one colour turns into the next. */
+.bg-still .lp-hex {
+  --g1: color-mix(in oklch, var(--e-haze) 30%, var(--e-paper));
+  --g2: color-mix(in oklch, var(--e-haze) 75%, var(--e-paper));
+  --g3: oklch(from var(--e-haze) calc(l * 0.86) calc(c * 1.12 + 0.008) calc(h + 18));
+  --g4: oklch(from var(--e-haze) calc(l * 0.62) calc(c * 1.05 + 0.006) calc(h - 8));
+  --g5: color-mix(in oklch, var(--g4) 40%, var(--e-clay));
+  min-height: 340vh; padding-top: 128vh; padding-bottom: 128vh;
+  background: linear-gradient(in oklch to bottom, var(--e-paper) calc(100vh * 0.000), var(--e-paper) calc(100vh * 0.039), color-mix(in oklch, var(--e-paper) 99.1%, var(--g1)) calc(100vh * 0.078), color-mix(in oklch, var(--e-paper) 96.9%, var(--g1)) calc(100vh * 0.117), color-mix(in oklch, var(--e-paper) 93.1%, var(--g1)) calc(100vh * 0.156), color-mix(in oklch, var(--e-paper) 87.1%, var(--g1)) calc(100vh * 0.194), color-mix(in oklch, var(--e-paper) 78.7%, var(--g1)) calc(100vh * 0.233), color-mix(in oklch, var(--e-paper) 67.8%, var(--g1)) calc(100vh * 0.272), color-mix(in oklch, var(--e-paper) 54.2%, var(--g1)) calc(100vh * 0.311), color-mix(in oklch, var(--e-paper) 37.9%, var(--g1)) calc(100vh * 0.350), color-mix(in oklch, var(--e-paper) 19.0%, var(--g1)) calc(100vh * 0.389), color-mix(in oklch, var(--g1) 97.7%, var(--g2)) calc(100vh * 0.428), color-mix(in oklch, var(--g1) 74.1%, var(--g2)) calc(100vh * 0.467), color-mix(in oklch, var(--g1) 48.4%, var(--g2)) calc(100vh * 0.506), color-mix(in oklch, var(--g1) 20.9%, var(--g2)) calc(100vh * 0.544), color-mix(in oklch, var(--g2) 92.0%, var(--g3)) calc(100vh * 0.583), color-mix(in oklch, var(--g2) 62.0%, var(--g3)) calc(100vh * 0.622), color-mix(in oklch, var(--g2) 31.2%, var(--g3)) calc(100vh * 0.661), var(--g3) calc(100vh * 0.700), color-mix(in oklch, var(--g3) 68.8%, var(--g4)) calc(100vh * 0.739), color-mix(in oklch, var(--g3) 38.0%, var(--g4)) calc(100vh * 0.778), color-mix(in oklch, var(--g3) 8.0%, var(--g4)) calc(100vh * 0.817), color-mix(in oklch, var(--g4) 79.1%, var(--g5)) calc(100vh * 0.856), color-mix(in oklch, var(--g4) 51.6%, var(--g5)) calc(100vh * 0.894), color-mix(in oklch, var(--g4) 25.9%, var(--g5)) calc(100vh * 0.933), color-mix(in oklch, var(--g4) 2.3%, var(--g5)) calc(100vh * 0.972), color-mix(in oklch, var(--g5) 81.0%, var(--e-clay)) calc(100vh * 1.011), color-mix(in oklch, var(--g5) 62.1%, var(--e-clay)) calc(100vh * 1.050), color-mix(in oklch, var(--g5) 45.8%, var(--e-clay)) calc(100vh * 1.089), color-mix(in oklch, var(--g5) 32.2%, var(--e-clay)) calc(100vh * 1.128), color-mix(in oklch, var(--g5) 21.3%, var(--e-clay)) calc(100vh * 1.167), color-mix(in oklch, var(--g5) 12.9%, var(--e-clay)) calc(100vh * 1.206), color-mix(in oklch, var(--g5) 6.9%, var(--e-clay)) calc(100vh * 1.244), color-mix(in oklch, var(--g5) 3.1%, var(--e-clay)) calc(100vh * 1.283), color-mix(in oklch, var(--g5) 0.9%, var(--e-clay)) calc(100vh * 1.322), var(--e-clay) calc(100vh * 1.361), var(--e-clay) calc(100vh * 1.400), var(--e-clay) calc(100% - 100vh * 1.400), var(--e-clay) calc(100% - 100vh * 1.361), color-mix(in oklch, var(--g5) 0.9%, var(--e-clay)) calc(100% - 100vh * 1.322), color-mix(in oklch, var(--g5) 3.1%, var(--e-clay)) calc(100% - 100vh * 1.283), color-mix(in oklch, var(--g5) 6.9%, var(--e-clay)) calc(100% - 100vh * 1.244), color-mix(in oklch, var(--g5) 12.9%, var(--e-clay)) calc(100% - 100vh * 1.206), color-mix(in oklch, var(--g5) 21.3%, var(--e-clay)) calc(100% - 100vh * 1.167), color-mix(in oklch, var(--g5) 32.2%, var(--e-clay)) calc(100% - 100vh * 1.128), color-mix(in oklch, var(--g5) 45.8%, var(--e-clay)) calc(100% - 100vh * 1.089), color-mix(in oklch, var(--g5) 62.1%, var(--e-clay)) calc(100% - 100vh * 1.050), color-mix(in oklch, var(--g5) 81.0%, var(--e-clay)) calc(100% - 100vh * 1.011), color-mix(in oklch, var(--g4) 2.3%, var(--g5)) calc(100% - 100vh * 0.972), color-mix(in oklch, var(--g4) 25.9%, var(--g5)) calc(100% - 100vh * 0.933), color-mix(in oklch, var(--g4) 51.6%, var(--g5)) calc(100% - 100vh * 0.894), color-mix(in oklch, var(--g4) 79.1%, var(--g5)) calc(100% - 100vh * 0.856), color-mix(in oklch, var(--g3) 8.0%, var(--g4)) calc(100% - 100vh * 0.817), color-mix(in oklch, var(--g3) 38.0%, var(--g4)) calc(100% - 100vh * 0.778), color-mix(in oklch, var(--g3) 68.8%, var(--g4)) calc(100% - 100vh * 0.739), var(--g3) calc(100% - 100vh * 0.700), color-mix(in oklch, var(--g2) 31.2%, var(--g3)) calc(100% - 100vh * 0.661), color-mix(in oklch, var(--g2) 62.0%, var(--g3)) calc(100% - 100vh * 0.622), color-mix(in oklch, var(--g2) 92.0%, var(--g3)) calc(100% - 100vh * 0.583), color-mix(in oklch, var(--g1) 20.9%, var(--g2)) calc(100% - 100vh * 0.544), color-mix(in oklch, var(--g1) 48.4%, var(--g2)) calc(100% - 100vh * 0.506), color-mix(in oklch, var(--g1) 74.1%, var(--g2)) calc(100% - 100vh * 0.467), color-mix(in oklch, var(--g1) 97.7%, var(--g2)) calc(100% - 100vh * 0.428), color-mix(in oklch, var(--e-paper) 19.0%, var(--g1)) calc(100% - 100vh * 0.389), color-mix(in oklch, var(--e-paper) 37.9%, var(--g1)) calc(100% - 100vh * 0.350), color-mix(in oklch, var(--e-paper) 54.2%, var(--g1)) calc(100% - 100vh * 0.311), color-mix(in oklch, var(--e-paper) 67.8%, var(--g1)) calc(100% - 100vh * 0.272), color-mix(in oklch, var(--e-paper) 78.7%, var(--g1)) calc(100% - 100vh * 0.233), color-mix(in oklch, var(--e-paper) 87.1%, var(--g1)) calc(100% - 100vh * 0.194), color-mix(in oklch, var(--e-paper) 93.1%, var(--g1)) calc(100% - 100vh * 0.156), color-mix(in oklch, var(--e-paper) 96.9%, var(--g1)) calc(100% - 100vh * 0.117), color-mix(in oklch, var(--e-paper) 99.1%, var(--g1)) calc(100% - 100vh * 0.078), var(--e-paper) calc(100% - 100vh * 0.039), var(--e-paper) calc(100% - 100vh * 0.000));
+}
+
+/* Images keep the page's tint until pointed at, everywhere: the work, the
+   opened cases and the written case studies. */
+.lp-block:hover .lp-pic::after, .lp-block:focus-visible .lp-pic::after { opacity: 0; }
+.lp-gallery figure, .lp-essay-figs { position: relative; isolation: isolate; }
+.lp-gallery figure::after, .lp-essay-figs::after { content: ""; position: absolute; inset: 0; background: var(--bg); mix-blend-mode: color; pointer-events: none; transition: opacity 0.9s ease; }
+.lp-gallery figure:hover::after, .lp-essay-figs:hover::after { opacity: 0; }
+
+/* The footer glyph's name above it, written in as each glyph comes. */
+.lp-foot-name { position: absolute; left: 0; width: calc(21.46% * 100 / 72); bottom: calc(100% + (100vw - 2 * var(--pad)) * 0.05); color: var(--text); font-family: var(--font-title); font-size: 1.05rem; text-align: center; pointer-events: none; opacity: 0; transition: opacity 0.5s ease; }
+.lp-foot-name.on { opacity: 1; }
+.lp-foot-name span { display: inline-block; white-space: pre; opacity: 0; filter: blur(6px); }
+.lp-foot-name.on span { animation: foot-name 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards; animation-delay: calc(var(--c) * 40ms); }
+@keyframes foot-name { to { opacity: 1; filter: none; } }
+@media (max-width: 700px) { .lp-foot-name { font-size: 0.85rem; } }
+
+/* A small card behind Scroll and Index, for contrast. */
+.lp-view { padding: 0.35rem 1.1rem; background: color-mix(in srgb, var(--e-card) 82%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+
+/* The top bar: a veil of the paper behind it and one thin line under it. */
+.lp-top { background: color-mix(in srgb, var(--e-paper) 72%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid color-mix(in srgb, var(--text) 14%, transparent); transition: background-color 0.9s ease, border-color 0.9s ease; }
+.nav-dark .lp-top { background: color-mix(in srgb, var(--e-clay) 60%, transparent); border-bottom-color: color-mix(in srgb, var(--e-cream) 16%, transparent); }
+.menu-open .lp-top { border-bottom: 0; }
+.lp-foot-name { bottom: calc(100% + (100vw - 2 * var(--pad)) * 0.012); }
+@media (max-width: 700px) { .lp-foot-name { bottom: calc(100% + (100vw - 2 * var(--pad)) * 0.02); } }
+.lp-foot-name { width: max-content; translate: -50% 0; white-space: nowrap; }

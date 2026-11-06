@@ -58,14 +58,15 @@ All in `grid.js` unless noted.
 - **Trusted by layout:** `SCATTER`, one `[x, y, phoneX, phoneY]` per place, in percent.
 - **Team, services, locations:** `TEAM`, `SERVICES`, `PLACES_AT`.
 - **Media page:** `MEDIA`, one `[title, note]` per item.
-- **Writing page:** the list is the `writing` JSON in `grid.html`; each piece's `quote` (a line taken word for word from the piece) is shown large above its row.
+- **Writing page:** the list is the `writing` JSON in `grid.html`, each piece with a `quote` taken word for word from it. Two views, chosen under the title and kept in `native-writing-view`: Spread (the title in the middle, the pieces round it in clear cards; `SPREAD_AT` places them) and Index (the pulled line above each row). Phones always get the index.
 - **About:** the column of sentences is set square (justified) under the centred tree and title; the email addresses under Inquiries are `INQUIRIES`.
 - **Top left:** the tree, small, is the link home.
 - **Opened case:** closed with the crossed glyph at the top right (drawn with `stem` into the `--x-g` mask).
 - **Dark mode:** the dot at the top, just before the place and time (`.lp-mid`). Dark turns the palette round (`darkOf` in `grid.js`): the paper becomes the ink and the ink the paper, Trusted by goes light with dark logos, and the glyphs glow a little (`.dark` rules at the end of `grid.css`). Light is the default; the choice is kept in `native-mode`.
-- **Footer word:** "Native" at the foot is sprayed on (`sprayFoot` in `grid.js`): solid at its base, breaking into speckle toward the top with a mist above, gathering in as the foot scrolls into view. It draws the wordmark from `assets/brand/native-wordmark-foot.png` speck by speck into `.lp-foot-spray`.
-- **Footer glyph:** once the place is known, the glyph at the foot cycles through its plants and creatures with each one's name above it; clicking it opens a short note (`NOTES` in `grid.js`, one line per glyph).
-- **Clients & Collaborations:** the logos section on the home page and About (`CLIENTS`). The way in and out of it passes through several colours worked out from the palette's haze (`--g1`…`--g5` on `.bg-still .lp-hex` at the end of `grid.css`).
+- **Footer glyph:** once the place is known, the glyph at the foot cycles through its plants and creatures, each one's name written in just above the top middle of its shape. Pointing at the glyph (a tap on a phone) opens a small card: its name, a line about it (`NOTES` in `grid.js`) and why it's native to the visitor; before the place is known, it offers to show them.
+- **Clients & Collaborations:** the logos section on the home page and About (`CLIENTS`). The way in and out of it is 1.4 screens of eased colour from the paper through the palette's haze to the dark (`--g1`…`--g5` on `.bg-still .lp-hex` at the end of `grid.css`, generated as many small steps so no band shows).
+- **Images** keep the page's tint until pointed at, on the home page, in opened cases and in the written case studies.
+- **Top bar:** a veil of the paper with one thin line under it; Scroll and Index sit on a small card.
 - **Inquire:** the email line above the footer (`.lp-ask`). Send checks the address, then opens the visitor's email app with a message to everyone in `INQUIRIES` (subject "Inquiry", their address in the body to reply to).
 - **Colours (Glacier palette, the default since 2026-11-06):**
   - Icy lavender paper `#e7eaf3`, cool near-black glyphs `#0a0d12` and text `#0c0e11`, soft lines in deep slate `#3a4353`.
