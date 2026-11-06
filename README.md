@@ -53,7 +53,7 @@ All in `grid.js` unless noted.
 - **Case studies:** the `work` JSON in `grid.html`. Each entry has `slug`, `name`, `line`, `pics` (`src`, `w`, `h`, `alt`), and optionally `url` and `urlLabel`. `"hidden": true` hides one (Behold is hidden).
   - Cover picture on the home page: `COVER` (the index into `pics`).
   - Case colours, only used with `#bg=change`: `CASE_COLOURS`.
-  - Written (essay) case studies: `ESSAYS`, keyed by slug. Their square on the home page shows a line pulled from the piece, large, with the title under it: `QUOTES`, keyed by slug. Body items are paragraphs (strings, may contain links), `{h: 'Heading'}`, or `{img: [{src, w, h}], cap: 'Caption'}`.
+  - Written (essay) case studies: `ESSAYS`, keyed by slug. Their square on the home page (and their row in the index) shows a line pulled from the piece, large, with the title under it: `QUOTES`, keyed by slug (Falcon, Fuser, AIVC, Basis). Body items are paragraphs (strings, may contain links), `{h: 'Heading'}`, or `{img: [{src, w, h}], cap: 'Caption'}`.
 - **Logos:** `MARKS` maps a slug to a file in `assets/clients/`. `CLIENTS` is the list shown in Clients & Collaborations (home and About), in order.
 - **Trusted by layout:** `SCATTER`, one `[x, y, phoneX, phoneY]` per place, in percent.
 - **Team, services, locations:** `TEAM`, `SERVICES`, `PLACES_AT`.
@@ -64,7 +64,7 @@ All in `grid.js` unless noted.
 - **Opened case:** closed with the crossed glyph at the top right (drawn with `stem` into the `--x-g` mask).
 - **Dark mode:** the dot at the top, just before the place and time (`.lp-mid`). Dark turns the palette round (`darkOf` in `grid.js`): the paper becomes the ink and the ink the paper, Trusted by goes light with dark logos, and the glyphs glow a little (`.dark` rules at the end of `grid.css`). Light is the default; the choice is kept in `native-mode`.
 - **Footer glyph:** once the place is known, the glyph at the foot cycles through its plants and creatures with each one's name above it; clicking it opens a short note (`NOTES` in `grid.js`, one line per glyph).
-- **Clients & Collaborations:** the logos section on the home page and About (`CLIENTS`).
+- **Clients & Collaborations:** the logos section on the home page and About (`CLIENTS`). The way in and out of it passes through several colours worked out from the palette's haze (`--g1`…`--g5` on `.bg-still .lp-hex` at the end of `grid.css`).
 - **Inquire:** the email line above the footer (`.lp-ask`). Send checks the address, then opens the visitor's email app with a message to everyone in `INQUIRIES` (subject "Inquiry", their address in the body to reply to).
 - **Colours (Glacier palette, the default since 2026-11-06):**
   - Icy lavender paper `#e7eaf3`, cool near-black glyphs `#0a0d12` and text `#0c0e11`, soft lines in deep slate `#3a4353`.

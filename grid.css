@@ -1156,3 +1156,23 @@ html.asking { overflow: hidden; }
 /* The glyph's note opens as a small card in the middle of the screen. */
 .lp-glyph-info { position: fixed; left: 50%; top: 50%; bottom: auto; z-index: 60; width: min(26rem, calc(100vw - 2 * var(--pad))); translate: -50% calc(-50% + 0.5rem); }
 .lp-glyph-info.on { translate: -50% -50%; }
+/* In the index, a written case study's pulled line, larger, above its description. */
+.lp-row-quote { display: block; margin-bottom: 0.6rem; color: var(--text); font-family: var(--font-text); font-size: 1.25rem; line-height: 1.35; text-wrap: balance; }
+@media (max-width: 700px) { .lp-row-quote { font-size: 1.1rem !important; } }
+
+/* The ways into and out of Clients & Collaborations pass through more
+   colours: from the paper through a pale tint of the haze, the haze itself,
+   the haze turned a little round the colour wheel and deepened, then a
+   dusk between it and the dark, over a full screen each way (mixed in
+   oklch so the colours stay clear, not grey). */
+.bg-still .lp-hex {
+  --g1: color-mix(in oklch, var(--e-haze) 35%, var(--e-paper));
+  --g2: var(--e-haze);
+  --g3: oklch(from var(--e-haze) calc(l * 0.85) calc(c * 1.8 + 0.03) calc(h + 38));
+  --g4: oklch(from var(--e-haze) calc(l * 0.62) calc(c * 1.5 + 0.03) calc(h - 22));
+  --g5: color-mix(in oklch, var(--g4) 45%, var(--e-clay));
+  background: linear-gradient(in oklch to bottom,
+    var(--e-paper) 0, var(--g1) calc(100vh * 0.2), var(--g2) calc(100vh * 0.38), var(--g3) calc(100vh * 0.56), var(--g4) calc(100vh * 0.72), var(--g5) calc(100vh * 0.86), var(--e-clay) 100vh,
+    var(--e-clay) calc(100% - 100vh),
+    var(--g5) calc(100% - 100vh * 0.86), var(--g4) calc(100% - 100vh * 0.72), var(--g3) calc(100% - 100vh * 0.56), var(--g2) calc(100% - 100vh * 0.38), var(--g1) calc(100% - 100vh * 0.2), var(--e-paper) 100%);
+}

@@ -1940,6 +1940,8 @@
   const QUOTES = {
     aivc: 'Someone who figures out how to do their work in half the time should be handed harder problems, not a layoff notice.',
     basis: 'It is not enough to use AI, no matter how many tokens you’re burning.',
+    fuser: 'Because the messy middle – the process of creativity – is where the magic happens.',
+    falcon: 'The best designers have always known what should exist.',
   };
   const essaySnap = (e, slug) => `<span class="lp-snap lp-quote" aria-hidden="true"><span class="lp-quote-q">“${esc(QUOTES[slug] || e.title)}”</span><span class="lp-quote-t">${esc(e.title)}</span></span>`;
   // One case study floating up: its picture, its mark and its line.
@@ -1951,7 +1953,7 @@
   // work=index: the case studies as a plain list, a name and its line on
   // each row, its picture coming up beside it when pointed at.
   const indexHTML = () => `<div class="lp-index" aria-label="Work">${WORK.map((p) => `<button type="button" class="lp-row" data-show="${p.slug}">
-        <span class="lp-row-name"><canvas class="lp-mark lp-row-mark" data-mark="${p.slug}" aria-hidden="true"></canvas><span>${esc(p.name)}</span></span><span class="lp-row-line">${esc(p.line || '')}</span>
+        <span class="lp-row-name"><canvas class="lp-mark lp-row-mark" data-mark="${p.slug}" aria-hidden="true"></canvas><span>${esc(p.name)}</span></span><span class="lp-row-line">${QUOTES[p.slug] ? `<span class="lp-row-quote">“${esc(QUOTES[p.slug])}”</span>` : ''}${esc(p.line || '')}</span>
         <span class="lp-row-view" aria-hidden="true">View</span></button>`).join('')}</div>`;
   function floatsHTML() {
     if (state.work === 'index') return indexHTML();
