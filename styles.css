@@ -1,0 +1,601 @@
+/* Edict Text for reading text: descriptions, summaries, captions. Trial
+   files for now; swap in the licensed web fonts before launch. */
+@font-face {
+  font-family: "Edict Text";
+  src: url("assets/fonts/EdictTextTrial-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Edict Text";
+  src: url("assets/fonts/EdictTextTrial-Medium.otf") format("opentype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --paper: #e3e2e0;        /* the page: pale grey paper, textured below */
+  --paper-texture: url("assets/paper.jpg");
+  --sand: #e3e2e0;
+  --ink: #2b2722;
+  --font-title: "Times New Roman", Times, serif;
+  --font-text: "Edict Text", Georgia, serif;
+  --gutter: clamp(12px, 1.4vw, 20px);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--paper) var(--paper-texture) 0 0 / 512px 512px;
+  color: var(--ink);
+  font-family: var(--font-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Titles: headings, the nav, the tagline and the labels that name things. */
+h1, h2, h3,
+.nav,
+.tagline,
+.section-label,
+.work-name {
+  font-family: var(--font-title);
+}
+
+a { color: inherit; }
+
+/* Plain links, set in the title face. */
+.nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: flex-end;
+  gap: 1.5rem;
+  padding: calc(var(--gutter) + 1rem) calc(var(--gutter) + 1.25rem);
+  font-size: 1.05rem;
+}
+
+.nav a {
+  text-decoration: none;
+  color: var(--ink);
+  text-underline-offset: 4px;
+  transition: color 0.3s;
+}
+
+.nav a:hover { color: var(--ink); }
+.nav a[aria-current="page"] { color: var(--ink); text-decoration: underline; text-decoration-color: currentColor; }
+.nav a:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Home: the sand logo at the top, on the page itself; the work right below it. */
+.stage {
+  position: relative;
+  overflow: hidden;
+  height: clamp(340px, 54vh, 600px);
+  margin: var(--gutter);
+}
+
+@media (max-width: 600px) { .stage { height: clamp(420px, 60vh, 560px); } }
+
+.stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.stage .fallback {
+  position: absolute;
+  top: 45%; left: 50%;
+  width: min(70%, 900px);
+  transform: translate(-50%, -50%);
+  mix-blend-mode: multiply;
+}
+
+/* Right under the mark (sand.js sets --mark-bottom). With the sand running,
+   sand.js presses it into the relief and the text itself goes invisible,
+   staying in place for screen readers and selection. */
+.tagline {
+  position: absolute;
+  top: calc(var(--mark-bottom, 62%) + 0.75rem);
+  left: 50%;
+  width: min(100% - 2rem, 40rem);
+  margin: 0;
+  transform: translateX(-50%);
+  text-align: center;
+  font-size: clamp(1.15rem, 0.9rem + 1vw, 1.75rem);
+  line-height: 1.3;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.stage.sanded .tagline { color: transparent; }
+
+/* The work. On wide screens it is one row that slides sideways as you
+   scroll down (work.js pins it); on phones it simply stacks. */
+.work { padding: 0 0 4rem; }
+
+.work-head-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 1rem calc(var(--gutter) + 0.25rem) 0;
+}
+
+.section-label {
+  margin: 0;
+  font-weight: 400;
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+
+.work-list {
+  list-style: none;
+  margin: 0;
+  padding: 1.5rem var(--gutter) 0;
+  display: grid;
+  gap: 4rem;
+}
+
+.work-item a { display: block; color: inherit; text-decoration: none; }
+
+.work-name {
+  margin: 0;
+  font-weight: 400;
+  font-size: clamp(1.35rem, 1.1rem + 0.7vw, 1.8rem);
+  line-height: 1.2;
+}
+
+/* The work itself, no card: each image is the object and its shadow. */
+.work-media { position: relative; }
+
+.work-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 0.8s ease;
+}
+
+.work-item a:hover .work-media img { transform: translateY(-4px); }
+
+.work-desc {
+  max-width: 32rem;
+  margin: 0.75rem 0 0;
+  font-size: clamp(1rem, 0.95rem + 0.3vw, 1.15rem);
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+@media (min-width: 900px) {
+  .work-pin { position: relative; }
+  .work-sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+  }
+  .work-list {
+    display: flex;
+    align-items: flex-start;
+    gap: 5vw;
+    width: max-content;
+    padding: 1.5rem calc(var(--gutter) + 0.25rem) 0;
+    will-change: transform;
+  }
+  .work-item { flex: none; }
+  .work-media { height: min(56vh, 620px); }
+  .work-media img { width: auto; height: 100%; }
+  .work-item .work-top,
+  .work-item .work-desc { max-width: none; }
+  .work-item > a { width: min-content; }
+  .work-item .work-desc { width: 100%; max-width: 34rem; }
+}
+
+/* Video in a browser frame drawn in CSS, floating with a soft shadow. */
+.screen {
+  display: grid;
+  place-items: center;
+}
+
+.screen-window {
+  overflow: hidden;
+  border-radius: 10px;
+  background: #ececea;
+  box-shadow: 6px 12px 30px rgba(70, 56, 38, 0.22), 2px 3px 6px rgba(70, 56, 38, 0.18);
+}
+
+.screen-window video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* In the work row the frame takes the row's height, leaving room for its
+   shadow; the video's own shape sets the width. */
+.work-media .screen { padding: 2% 3% 5%; }
+@media (min-width: 900px) {
+  /* The video's 16:9 shape, sized from the row's height. */
+  .work-media .screen { height: 100%; aspect-ratio: 1.68; padding: 0 0 5%; }
+  .work-media .screen-window { width: 94%; height: 94%; }
+  .work-media .screen-window video { width: 100%; height: 100%; object-fit: cover; }
+}
+
+/* Until the real work arrives: the client's name blind-embossed on a sheet. */
+.placeholder-media {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 5;
+  padding: 2rem;
+  border-radius: 6px;
+  background: var(--sand);
+  box-shadow: 6px 12px 30px rgba(70, 56, 38, 0.12);
+}
+
+@media (min-width: 900px) { .placeholder-media { aspect-ratio: auto; width: min(44vh, 500px); } }
+
+.placeholder-media span {
+  font-family: var(--font-title);
+  font-size: clamp(2rem, 1.2rem + 2.5vw, 3.6rem);
+  line-height: 1.05;
+  text-align: center;
+  color: var(--sand);
+  text-shadow: -1px -1px 1px rgba(255, 255, 255, 0.75), 1px 1px 2px rgba(60, 45, 25, 0.22);
+}
+
+.work-item a:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .work-media img { transition: none; }
+  .work-item a:hover .work-media img { transform: none; }
+}
+
+/* The written summary at the top of a case study. */
+.case-summary {
+  max-width: 44rem;
+  margin: 0 0 2.5rem;
+  font-size: clamp(1.2rem, 1rem + 0.7vw, 1.5rem);
+  line-height: 1.5;
+}
+
+/* Case study pages */
+.case {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 7.5rem 1rem 6rem;
+}
+
+.case-back {
+  display: inline-block;
+  margin-bottom: 2.5rem;
+  font-size: 0.95rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.case-back:hover { color: var(--ink); }
+
+.case h1 {
+  margin: 0 0 0.75rem;
+  font-weight: 400;
+  font-size: clamp(2.2rem, 1.6rem + 3vw, 3.6rem);
+  line-height: 1.1;
+}
+
+.case-services {
+  margin: 0 0 3rem;
+  font-size: 1.15rem;
+  color: var(--ink);
+}
+
+.case-figure { margin: 0 0 1.5rem; }
+
+.case-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.case-figure figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+
+.case-figure figcaption a { color: var(--ink); }
+
+.figure-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .figure-row { grid-template-columns: 1fr 1fr; }
+  .figure-row.three { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* Text on case pages keeps a readable measure inside the wider column. */
+.case .placeholder:not(.image), .case-services { max-width: 44rem; }
+
+/* Marked placeholders, so nothing reads as finished copy before it is. */
+.placeholder {
+  margin: 0 0 2rem;
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.placeholder strong {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 400;
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.placeholder-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0 1.5rem;
+}
+
+@media (min-width: 768px) { .placeholder-row { grid-template-columns: 1fr 1fr; } }
+
+/* Inner pages */
+.page {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 9rem 1rem 6rem;
+  font-size: 1.15rem;
+  line-height: 1.6;
+}
+
+.page h1 {
+  font-weight: 400;
+  font-size: 2.4rem;
+  margin: 0 0 2rem;
+}
+
+.page p { margin: 0 0 1.2rem; }
+
+.entries { list-style: none; padding: 0; margin: 0; }
+.entries li { padding: 1.1rem 0; display: flex; justify-content: space-between; gap: 1rem; }
+.entries .date { color: var(--ink); font-size: 0.95rem; white-space: nowrap; }
+.muted { color: var(--ink); }
+
+/* Pages that scroll: the nav scrolls away with them instead of floating over content. */
+.scrolling .nav { position: absolute; }
+
+/* Writing */
+.writing {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 7.5rem 1rem 5rem;
+}
+
+.writing-intro {
+  max-width: 40rem;
+  margin: 0 0 2rem;
+  font-size: clamp(1.15rem, 1rem + 0.6vw, 1.4rem);
+  line-height: 1.5;
+}
+
+.writing-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px 24px;
+}
+
+@media (min-width: 768px) { .writing-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 992px) { .writing-grid { grid-template-columns: repeat(3, 1fr); } }
+
+.writing-card {
+  position: relative;
+  overflow: hidden;
+  height: 320px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-radius: 11px;
+  text-decoration: none;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+/* A grain that comes up on hover. */
+.writing-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+
+.writing-card:hover,
+.writing-card:focus-visible {
+  transform: translateY(-4px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+}
+
+.writing-card:hover::before,
+.writing-card:focus-visible::before { opacity: 1; }
+
+.writing-card:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+.writing-card > div { position: relative; }
+
+.writing-card h2 {
+  margin: 0;
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 1.3;
+}
+
+.writing-card p {
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.writing-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  font-size: 13px;
+}
+
+.writing-meta small { font-size: inherit; }
+.writing-meta small:last-child { text-align: right; }
+
+/* The writing palette, in order; tiles take the colours in turn. */
+.writing-card.forest     { background: #24382c; color: #f3f0eb; }
+.writing-card.wheat      { background: #e9deb7; color: #1e1e1e; }
+.writing-card.slate      { background: #505c67; color: #ffffff; }
+.writing-card.rust       { background: #86523a; color: #f3f0eb; }
+.writing-card.khaki      { background: #c3b989; color: #1e1e1e; }
+.writing-card.ochre      { background: #ab7c58; color: #ffffff; }
+.writing-card.sage       { background: #888b6a; color: #f3f0eb; }
+.writing-card.plum       { background: #5c5351; color: #ffffff; }
+.writing-card.sand       { background: #ceb481; color: #1e1e1e; }
+.writing-card.terracotta { background: #bb7e67; color: #1e1e1e; }
+.writing-card.cocoa      { background: #56473a; color: #f8f6f1; }
+.writing-card.stone      { background: #bfb19e; color: #130a02; }
+
+@media (max-width: 575.98px) {
+  .writing-card { height: 260px; padding: 16px 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .writing-card, .writing-card::before { transition: none; }
+  .writing-card:hover, .writing-card:focus-visible { transform: none; }
+}
+
+/* A Safari screen recording shown as just its window: the frame's white
+   margin (window at x 43–1876, y 35–1028 of 1920×1080) is cropped here. */
+.clip {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1834 / 994;
+  border-radius: 0.6% / 1.1%;
+}
+
+.clip video {
+  position: absolute;
+  left: -2.345%;
+  top: -3.521%;
+  width: 104.69%;
+  height: auto;
+}
+
+/* Writing pages: the title, then the sections on the left beside the text. */
+html:has(.article-page) { scroll-behavior: smooth; }
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.article-page) { scroll-behavior: auto; }
+}
+
+.article {
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 7.5rem var(--gutter) 6rem;
+}
+
+.article-head { max-width: 46rem; margin: 0 0 3.5rem; }
+
+.article-head h1 {
+  margin: 0 0 1rem;
+  font-weight: 400;
+  font-size: clamp(2.4rem, 1.4rem + 3.6vw, 4.6rem);
+  line-height: 1.05;
+}
+
+.article-dek {
+  margin: 0 0 1rem;
+  font-size: clamp(1.15rem, 1rem + 0.6vw, 1.45rem);
+  line-height: 1.45;
+}
+
+.article-meta { margin: 0; font-size: 0.95rem; }
+
+.article-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+}
+
+@media (min-width: 900px) {
+  .article-grid { grid-template-columns: 15rem minmax(0, 40rem); gap: 4rem; }
+  .article-nav {
+    position: sticky;
+    top: 2rem;
+    align-self: start;
+    max-height: calc(100vh - 4rem);
+    overflow-y: auto;
+  }
+}
+
+.article-nav { font-family: var(--font-title); font-size: 1.05rem; line-height: 1.35; }
+.article-nav ul { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 0.6rem; }
+.article-nav a { color: var(--ink); text-decoration: none; text-underline-offset: 4px; }
+.article-nav a:hover,
+.article-nav a[aria-current] { text-decoration: underline; }
+.article-top { display: block; }
+
+.article-body {
+  font-size: clamp(1.08rem, 1rem + 0.25vw, 1.22rem);
+  line-height: 1.6;
+}
+
+.article-body p { margin: 0 0 1.2rem; }
+.article-body a { color: var(--ink); text-underline-offset: 3px; }
+
+.article-body h2 {
+  margin: 3rem 0 1rem;
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.2rem);
+  line-height: 1.15;
+  scroll-margin-top: 2rem;
+}
+
+.article-body img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 1.5rem 0 0.75rem;
+}
+
+.article-banner { margin-top: 0 !important; margin-bottom: 2.5rem !important; }
+
+.article-body .caption { font-size: 0.95rem; }
+
+.article-body ul, .article-body ol { margin: 0 0 1.2rem; padding-left: 1.2rem; }
+
+/* Videos: just the film, no frame, shadow or controls. */
+.film video { display: block; width: 100%; height: auto; }
+.work-media .film { height: 100%; }
+@media (min-width: 900px) {
+  .work-media .film video { width: auto; height: 100%; }
+}
+
+/* Some phones overlay a play button on silent autoplay video; never show it. */
+video::-webkit-media-controls,
+video::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; }

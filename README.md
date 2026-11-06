@@ -1,2 +1,143 @@
-# Native
-Native Website + Pitch Deck Website
+# Native — studio site
+
+The site for Native, a writing & design studio. It is plain HTML, CSS and
+JavaScript with no build step and no dependencies: open it through any static
+file server and it runs.
+
+## Run it locally
+
+```bash
+cd ~/Documents/Native
+python3 -m http.server 5240
+```
+
+Then open http://localhost:5240/grid.html.
+
+The site must be served, not opened as a file, because it fetches its own files
+(the writing articles, `assets/places.json`).
+
+### See it on a phone
+
+Either:
+
+- **Same Wi-Fi:** serve with `python3 -m http.server 5240 --bind 0.0.0.0`, then open
+  `http://<your Mac's IP>:5240/grid.html` on the phone. Find the IP with
+  `ipconfig getifaddr en0`. Guest networks usually block this.
+- **Any network (public link, anyone with it can see the site while it runs):**
+  ```bash
+  brew install cloudflared
+  cloudflared tunnel --url http://localhost:5240
+  ```
+  Open the printed `https://….trycloudflare.com` address with `/grid.html` added. Stop it with Ctrl+C.
+
+## The files that matter
+
+| File | What it is |
+| --- | --- |
+| `grid.html` | The page. Holds the **case studies** (`<script id="work">`, JSON) and the **Writing list** (`<script id="writing">`, JSON). |
+| `grid.js` | Everything that moves: the opening sentences, glyphs, case studies, pages, menu, location glyphs, clients. |
+| `grid.css` | All styling. Later rules deliberately override earlier ones; the newest decisions are near the bottom. |
+| `writing-*.html`, `styles.css`, `article.js` | The Writing articles. `grid.js` loads each one's body into the site. |
+| `assets/` | Images, logos, fonts, `places.json`. |
+| `tools/` | Build and check scripts (below). |
+
+This folder holds only the current version; older versions were removed on 2026-11-05.
+
+## Where to change things
+
+All in `grid.js` unless noted.
+
+- **Opening sentences:** `LINES` near the top. The About page shows the same sentences in three paragraphs, set from the left in a narrow column.
+  - **Skip** sits along the bottom while they play and goes straight to the work.
+  - Once the work is reached (or skipped to), the sentences **fold away** (`fold()` in `grid.js`): scrolling back up stops at the work, with the first sentence and a "Read from the start" link above it (`unfold()`).
+- **Case studies:** the `work` JSON in `grid.html`. Each entry has `slug`, `name`, `line`, `pics` (`src`, `w`, `h`, `alt`), and optionally `url` and `urlLabel`. `"hidden": true` hides one (Behold is hidden).
+  - Cover picture on the home page: `COVER` (the index into `pics`).
+  - Case colours, only used with `#bg=change`: `CASE_COLOURS`.
+  - Written (essay) case studies: `ESSAYS`, keyed by slug. Their square on the home page shows a line pulled from the piece, large, with the title under it: `QUOTES`, keyed by slug. Body items are paragraphs (strings, may contain links), `{h: 'Heading'}`, or `{img: [{src, w, h}], cap: 'Caption'}`.
+- **Logos:** `MARKS` maps a slug to a file in `assets/clients/`. `CLIENTS` is the list shown in Clients & Collaborations (home and About), in order.
+- **Trusted by layout:** `SCATTER`, one `[x, y, phoneX, phoneY]` per place, in percent.
+- **Team, services, locations:** `TEAM`, `SERVICES`, `PLACES_AT`.
+- **Media page:** `MEDIA`, one `[title, note]` per item.
+- **Writing page:** the list is the `writing` JSON in `grid.html`; each piece's `quote` (a line taken word for word from the piece) is shown large above its row.
+- **About:** the column of sentences is set square (justified) under the centred tree and title; the email addresses under Inquiries are `INQUIRIES`.
+- **Top left:** the tree, small, is the link home.
+- **Opened case:** closed with the crossed glyph at the top right (drawn with `stem` into the `--x-g` mask).
+- **Dark mode:** the dot at the top, just before the place and time (`.lp-mid`). Dark turns the palette round (`darkOf` in `grid.js`): the paper becomes the ink and the ink the paper, Trusted by goes light with dark logos, and the glyphs glow a little (`.dark` rules at the end of `grid.css`). Light is the default; the choice is kept in `native-mode`.
+- **Footer glyph:** once the place is known, the glyph at the foot cycles through its plants and creatures with each one's name above it; clicking it opens a short note (`NOTES` in `grid.js`, one line per glyph).
+- **Clients & Collaborations:** the logos section on the home page and About (`CLIENTS`).
+- **Inquire:** the email line above the footer (`.lp-ask`). Send checks the address, then opens the visitor's email app with a message to everyone in `INQUIRIES` (subject "Inquiry", their address in the body to reply to).
+- **Colours (Glacier palette, the default since 2026-11-06):**
+  - Icy lavender paper `#e7eaf3`, cool near-black glyphs `#0a0d12` and text `#0c0e11`, soft lines in deep slate `#3a4353`.
+  - Trusted by sits on a near-black `#0c1116` with pale lavender logos; the glow round the glyphs is a lavender grey.
+  - `STILL_BG`, `INK`, `INK_SOFT`, `GLYPH_GREEN` (the glyph ink, whatever its name) and `CREAM` in `grid.js` hold the first-paint values; the first entry of `PALETTES` is the default.
+  - Every colour is a CSS variable (`--e-paper`, `--e-ink`, `--e-glyph`, `--e-clay`, `--e-haze` and so on, at the bottom of `grid.css`), so a palette is one set of values.
+  - **Palette explorer:** open `grid.html?palettes`. A panel at the bottom left lists twelve earthy palettes (`PALETTES` in `grid.js`, none green); click one to see it live. "Shuffle an earthy one" makes a new one from warm reds, rusts, browns and ochres. The colour pickers adjust paper, text, glyphs, Trusted by and haze. "Copy values" copies the CSS variables to paste into `grid.css`. Palettes ending in `1` in `PALETTES` (the Copper ones) cast the glyphs in bronze like the copper Native logo: bevelled edges lit from the upper left, a dark rim and a cast grain (`castBronze` / `COPPER` in `grid.js`); "Copper glyphs on or off" adds it to any palette. Other palettes come from the references sent in: Glacier 2 and Glacier 2, light (the blue colour field), Field (oxblood, green ground, light; from the red and green colour field), Envelope, Trainer, Riso navy, Glacier, Tile & towel and Moth. Glaze (from the tiles: orange rim, speckled blue-grey, plum pools) and Wing (from the mourning cloak: butter edge, black band dotted blue, maroon body) are glyph finishes like copper, with their own palettes and buttons. **Text is always worked out from the accent** (`inkFromAccent`): a deep shade of the glyph colour on light grounds, a pale tint on dark ones. The last seven of the earlier set (Night & ember, Ink & bone, Midnight riso, Plum night & rose, Oxblood & butter, Charcoal & coral, Umber & gold) turn it round: a very dark ground with light text and bright glyphs. The choice is remembered in that browser (`native-palette`); clear it with `localStorage.removeItem('native-palette')` in the console.
+
+## Glyphs
+
+The morphing shapes are drawn in code on a 100×100 square. They are in `EMBLEMS` (the site's own) and `PLANTS` (native plants), all in `grid.js`. Each is turned into a distance field so any two can morph into each other.
+
+- **Drawing helpers:** `blob` (soft oval), `leaf` (brush-drawn leaf), `stem` (pen stroke that swells and ends in a teardrop), `cut` (erase), `petal`.
+- **Ink texture:** a speckle that travels with the shape. It is in `drawMorph` and `drawMorphHi`.
+- **Phone menu glyph:** cycles through `reeds`, `twigs`, `pods`, `flatStones`, `ripples` and `willow`.
+
+### Glyphs native to where the visitor is
+
+1. Two seconds after a first visit (and any time the place and time at the top are clicked), a card asks "See glyphs native to where you are".
+2. If the visitor allows it, the site reads only the device's **time zone**. It does not use the browser's location permission, and nothing is sent anywhere.
+3. `assets/places.json` maps every time zone name to a country and a region.
+4. `REGIONS` gives each region ten glyphs: seven plants, a fish and two other creatures (the fish are drawn with `fish()`, the creatures beside them in `PLANTS`). The answer is kept in the visitor's browser (`native-place-3`).
+
+To rebuild `places.json` (it checks that every ISO country has a region):
+
+```bash
+python3 tools/build_places.py
+```
+
+`glyphs-by-country.pdf` shows every country's seven glyphs.
+
+## Address-bar switches (for comparing)
+
+| Add to the URL | Effect |
+| --- | --- |
+| `?place=eastAsia` (any region key) | Preview a region's glyphs |
+| `?place=ask` | Show the location card again |
+| `#bg=change` | Bring back the background that changes colour per case |
+| `#work=index` | Show the work as an index (always the case on phones) |
+| `#sel=hf0` (any slug) | Open on a case study |
+| `#page=about` / `writing` / `contact` | Open a page |
+| `?palettes` | Open the earthy palette explorer |
+| `#tool=1` | Show the old colour-picker panel |
+
+## Checking for bugs
+
+Needs Node 22+ and Google Chrome, with the site served on port 5240.
+
+```bash
+node tools/check/sweep.mjs 1400 860      # desktop: every page, case and view; prints ERRORS n
+```
+
+```bash
+node tools/check/sweep.mjs 390 844 1     # phone
+```
+
+```bash
+node tools/check/flows.mjs 390 844 1     # phone: card, menu, View, gallery, essays, About
+```
+
+`shot.mjs`, `shotm.mjs` (phone) and `shotfull.mjs` take screenshots; `grab-full.mjs` captures a whole live web page.
+
+## House rules for this site
+
+- **Images are never re-compressed or downscaled.** Convert to lossless WebP (`cwebp -lossless -exact`) or copy as is.
+- **Don't invent copy.** Text comes from the studio. The location card's wording and the region names were written while building and are fine to change.
+- **Avoid:** tags/pills, italics, bordered boxes, dividers between items, numbering, opacity shades of one colour, code-like breadcrumbs, periods at the end of titles, negative letter-spacing.
+- **Phone:** one text size (0.95rem) and one title size (1.35rem) everywhere.
+
+## Before launch
+
+- **Fonts:** `assets/fonts/ItemsTextTrial-Regular.otf` and `EdictTextTrial-Regular.otf` are **trial** fonts. Buy licences, or swap them, before the site goes public.
+- **Copy marked "to come":** the Contact page and Jihad's line in Team.
+- **The Behold case** is hidden until it's ready.
+- **Writing pieces** reproduce articles. Make sure each one's rights are cleared.
+- **Hosting:** any static host works (Netlify, Vercel, GitHub Pages, Cloudflare Pages). Upload this folder and point the domain's home page at `grid.html`, or rename it to `index.html`.

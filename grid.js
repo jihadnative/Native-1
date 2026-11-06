@@ -1,0 +1,2713 @@
+// Native, the letterhead: the whole site in one cloth colour, laid out on a
+// letterhead's columns. Every tone comes from that one colour; the words are
+// a lighter tone of it (darker on the pale cloths).
+(() => {
+  // A case marked hidden is kept in the list but left off the site for now.
+  const WORK = JSON.parse(document.getElementById('work').textContent).filter((p) => !p.hidden);
+  const WRITING = JSON.parse(document.getElementById('writing').textContent);
+  // The sentences written into the stage, one at a time, as the page scrolls.
+  const LINES = [
+    'Native is a writing & design studio that helps technology companies articulate what they believe and find their believers.',
+    'A founder’s job is to clearly articulate what the world should look like and bring it to life in every medium they touch.',
+    'Our work takes two forms.',
+    'We work with teams to build a writing culture: asking better questions, sharpening ideas, and creating beautiful and effective published work.',
+    // The design form says what design can mean in the same breath.
+    'We also help teams bring that culture to life through design. That can mean a new brand identity, making a magazine, developing a new creative campaign, or coordinating storytelling across video and events.',
+    'We only work with companies with strong convictions on what the future should become.',
+    'We believe that philosophy is the final moat.',
+    'Our goal is to help you bring that philosophy to life, and help your believers find you.',
+    // The last, held in the middle while the case studies pass.
+    'Our goal is to help you find your believers.',
+  ];
+  // The two forms the work takes: under "Our work takes two forms." (which
+  // stays, with its shape), writing comes in below on the left and then
+  // design on the right, each a shape with its sentence, so the two sit side
+  // by side; with the next sentence they go and it's one shape again.
+  const FORMS = [3, 4], FORMS_AT = FORMS[0] - 1;
+  // flow=para (or para-tree): the sentences as one paragraph instead.
+  const paraFlow = () => state.flow === 'para' || state.flow === 'para-tree';
+  const formsIn = (key) => (!paraFlow() && key.startsWith('line:') ? FORMS.filter((f) => +key.slice(5) >= f && +key.slice(5) <= FORMS.at(-1)) : []);
+
+  // The cloth palette, as supplied, read off the swatches.
+  const PALETTE = [
+    ['Mustard', '#c99f1d'], ['Navy', '#0f2d4c'], ['Sea green', '#4f8c7b'], ['Aubergine', '#2c0a21'],
+    ['Black brown', '#1f0c0d'], ['Blue grey', '#7b8b97'], ['Cream', '#f3e9cc'], ['Mauve', '#8c6584'],
+    ['Crimson', '#8c1c26'], ['Terracotta', '#c96a50'], ['Cerulean', '#1f8ab4'], ['Brick', '#984733'],
+    // More, after indigo-dyed and other plant-dyed cloths.
+    ['Indigo', '#1e2347'], ['Persimmon', '#8a5a3b'], ['Matcha', '#6d7346'], ['Sumi', '#2a2a2c'],
+    ['Hanada blue', '#3b6c8c'], ['Plum', '#6b2d43'], ['Forest', '#24382c'], ['Sand', '#c9b48e'],
+    // Darks: the palette's own hues taken down to the depth of black brown.
+    ['Dark navy', '#0c1e31'], ['Dark cerulean', '#0c2731'], ['Dark hanada', '#12212b'], ['Dark blue grey', '#1b1f22'],
+    ['Dark sea green', '#162722'], ['Dark matcha', '#242617'], ['Dark mustard', '#31280c'], ['Dark terracotta', '#2f150e'],
+    ['Oxblood', '#310c10'], ['Dark plum', '#2b121b'], ['Dark mauve', '#241a22'],
+    ['Olive', '#424021'],
+    // A third value gives the words their own hue: light, and greener than
+    // the cloth.
+    ['Dark olive', '#2c2b16', 88],
+  ];
+  // Work that is an essay rather than pictures: a title and its text, shown
+  // in the work cell like a piece of writing. Placeholder text until it's written.
+  const LOREM = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.';
+  const ESSAYS = { basis: {"title": "A coding agent isn’t enough – you need dedicated AI teammates", "url": "https://www.getbasis.ai/blogs/a-coding-agent-isnt-enough-you-need-dedicated-ai-teammates", "body": ["Basis’s Atlas team formed last year with <a href=\"https://www.getbasis.ai/blogs/building-a-company-for-the-agi-era\" target=\"_blank\" rel=\"noopener\">the sole mandate</a> of making everyone at Basis 100x more productive.", "Our first mission was to build a core internal AI platform all our agents could use. This includes a <a href=\"https://www.getbasis.ai/blogs/your-team-needs-a-unified-mcp-heres-a-recipe\" target=\"_blank\" rel=\"noopener\">unified MCP layer</a>, shared skill library, self-healing trace analysis, and a memory system. It has been instrumental in enabling Basis to operate as an AI-native company.", "While this platform enables agents to automate more work, for the first half of 2026, most tasks were still initiated by humans. But with the release of GPT 5.6 in July, AI suddenly became smart enough to manage itself. The idea of a true “AI teammate” became possible.", "Over the last quarter, we’ve come to believe that AI teammates are the highest leverage step toward building an AI-native organization. Making individual tasks more efficient does not, by itself, free up attention. That shift only happens when a team can entrust an ongoing responsibility to AI and then turn that reclaimed human attention toward newwork.", "We’ve since built AI teammates for engineering, sales, marketing, deployed intelligence, and onboarding. We wanted to outline a few learnings that led to our conclusion that dedicated AI teammates are the only way to fundamentally transform your team’s productivity.", {"h": "Agents vs. teammates"}, "Before diving into what we learned, let’s first define the difference between an AI agent and an AI teammate.", "AI agents, like Claude Code or Codex, do work for humans on-demand. For example, you might ask it to build a feature and it’ll go off and build that feature. Or you could ask it to create a slide deck and it’ll create a slide deck with whatever relevant context it can gather based on your prompt.", "AI teammates, on the other hand, own responsibilities. In our case, that might mean maintaining and upgrading our internal tools or keeping our CRM up to date. To fulfill their responsibility, a teammate will do a series of tasks, but they’ve moved up a layer of abstraction.", "While the term “AI teammate” has been around for a while, we are in the very early innings of seeing them actually work within organizations.", {"h": "Electra, our first AI teammate"}, "Once it became clear AI teammates were possible, we decided the best place to start was to build an AI teammate for ourselves.", "Atlas is a team of 5 people supporting a company of roughly 180. While we spend most of our time developing new products, one of our responsibilities is to maintain the tools and agents we’ve already built. This internal maintenance seemed like the perfect place for us to experiment with an AI teammate. If we could truly offload this responsibility to AI we’d easily free up 20% of our time for future-facing bets, allowing us to continue pushing the frontier of what it means to be an AI-native organization.", "So we built Electra, our first AI teammate.", {"img": [{"src": "assets/work/basis-slack.webp", "w": 1421, "h": 568}], "cap": "Electra lives in Slack so she can communicate with her human teammates"}, "Electra’s mandate is to maintain and improve the tools and agents owned by Atlas. She monitors our products, determines what to work on, writes up requirements docs, and manages her own ticket board in Notion. Once a ticket is written, she kicks off a Devin session, spins up a preview environment, and tests the code. When it’s ready to go live, she ships it to production and alerts relevant teammates in Slack.", {"img": [{"src": "assets/work/basis-board.webp", "w": 2000, "h": 979}], "cap": "Electra’s ticket board which she manages herself like a human software engineer"}, "The amazing thing about Electra is that, like a human teammate, she will unblock herself when she gets stuck. For example, she was working on a Salesforce integration when she realized she couldn’t continue without a Salesforce API key. Instead of stopping like a coding agent would, she searched our company directory, found our Salesforce admin, and messaged them on Slack to securely request the key. Once she obtained it, she continued with her work.", "Electra even reviews traces of other internal agents, fixing tool call failures and system prompt discrepancies.", "In other words, Electra does the full end-to-end job of a software engineer responsible for maintaining internal products. As long as Electra is working on an internal product, and not something that impacts external customers, she can deploy completely independently.", "Today, that includes maintaining our:", "company wiki<br>internal directory<br><a href=\"https://www.getbasis.ai/blogs/clueso-how-we-built-an-agent-that-autonomously-resolves-78-of-bugs\" target=\"_blank\" rel=\"noopener\">bug investigation agent</a><br>AI teammate platform (a bit meta)", "She also develops features for <a href=\"https://www.getbasis.ai/blogs/your-team-needs-a-unified-mcp-heres-a-recipe\" target=\"_blank\" rel=\"noopener\">Satellite, our platform for shared MCPs and skills</a>, and handles our internal support queue. Electra is able to do all of this on her own.", {"h": "Teammates use agents, too"}, "So how is this different from coding agents like Devin, which we also use at Basis?", "Electra isn’t a competitor to Devin, she is a user of it. Just like a human engineer, Electra spins up a coding agent to write code and focuses her time on everything else. We don’t see any value in rebuilding the efforts of multi-billion dollar companies like Devin and Anthropic. Instead, our effort goes toward enabling Electra to take on responsibility for the work around coding that turns a request into a maintained product.", "Without Electra, a human normally has to prompt a coding agent, wait for a PR, test the changes, coordinate deployment, and tell the team when it’s live. Those handoffs require human attention.", "Electra owns the ongoing responsibility of maintaining products end to end. We judge her success by whether we can trust her with that responsibility and spend our limited time on other problems.", {"h": "Learning to trust an AI teammate"}, "One of the surprises of turning maintenance responsibility over to Electra was that internal support requests actually went up. At first we didn’t know if employees would stop asking for help knowing that AI was going to answer them in Slack. Instead, once our team saw their requests being handled faster by Electra they started requesting more. Many of those “nice to have” type features that typically never make it into internal tools exist for us because our non-engineers are fully empowered to direct Electra.", "Of course, all of the freedom Electra has was not given on day one. Like a new hire, you don’t simply hand them a laptop and walk away.", "In the early days, we reviewed every one of Electra’s traces. We used what we found to iterate on her harness. Once we were broadly happy with her decisions and output, we tracked the share of bugs and feature requests she handled end-to-end without human intervention, changes in the health scores of the products she maintained, and how often we had to undo a change she made to an agent.", "As she proved reliable on those measures, we began managing her more like an engineering teammate. Of course, we’ll still monitor the numbers and read her traces each week, but the larger questions are whether she is owning her responsibilities well and whether she is ready to take on more.", {"h": "The reward for good work is more work"}, "For Atlas, the recovered capacity has enabled us to spend time building new teammates and deploying AI into more parts of the org like recruiting and sales. We’ve begun asking ourselves, what else can we trust Electra and other AI teammates to take over? What new work does this newfound attention unlock?", "It is not enough to use AI, no matter how many tokens you’re burning. Becoming an AI-native company requires building an organization that can entrust coherent responsibilities to AI teammates and reliably turn the attention they return toward new work. That gives us more room to tackle problems that need human ownership, judgment, and exploration.", "Alongside Electra, we have:", "Jah for Deployed Intelligence,<br>Topi for Sales,<br>Elara for new employee onboarding, and<br>Nike for Marketing", "With more AI teammates to come for our other teams like Finance and Recruiting. Across Basis, we estimate we’ve delegated 40–60% of all work to agents. We’ll share more on these efforts soon."]}, aivc: {"title": "What should The Company become?", "url": "https://aivc.com/perspectives/what-should-the-company-become", "body": [{"h": "The Company Is the Atomic Unit of Capitalism, and It Was Not Designed for Compute"}, "The company is where intelligence meets reality. It is the structure through which ideas become products and where the economy generates most of its value. Whatever you believe about the trajectory of AI, the company, as opposed to the research lab or the government, is the place where that future will either be built or squandered.", "Adam Smith's most famous insight was the power of division of labor. Fragment work into narrow, repeatable tasks, he said, and you’ll multiply output. For two and a half centuries, every major organizational structure has followed from that premise, and underneath it sits a single assumption: that human capacity is the binding constraint on what an organization can do.", "These structures made sense when coordination was expensive and cognition was scarce. AI collapsed both conditions at once.", "Right now, most organizations punish that collapse. If you double your output and the company responds by cutting your team in half, you will never touch AI again. As such, enterprise AI spending produces failure rates that would be treated as scandalous in any other category of investment. For example, a RAND study noted that 80% of enterprise AI initiatives fail against their stated goals, twice the rate of ordinary IT projects. Likewise, Gallup's February 2026 survey of 23,717 U.S. employees found that 65% of workers in AI-adopting organizations say AI has improved their productivity, but only about 10% strongly agree that AI has changed how work gets done across the organization.", "The gains are real at the level of the task and absent at the level of the organization. Some workers have found leverage. The company has not yet redesigned itself around that leverage, because the organization was never designed for compute.", {"h": "Compression Is a Means, Not the Goal"}, "Compression is the reduction of time and effort that routine work demands, achieved through AI augmentation. Automation implies replacement. Compression implies concentration. When you compress a file, the information does not disappear; it occupies less space. When you compress human work, the routine recedes and what remains is the judgment, the relationships, and the creative decisions that the routine was consuming time and attention away from.", "Compression is where our work begins. Left alone, it produces a smaller version of the same job, which is why so many AI deployments stall after the first efficiency gain. But the point of compression is to clear room for everything that has to happen next. What workflows will get redesigned? What operating models must change? The person doing the work is now freed up to do more human work, the work that matters more. Compression that opens into redesign is how an organization reinvents itself.", "Someone who figures out how to do their work in half the time should be handed harder problems, not a layoff notice.", "Consider a recruiter who can now manage 600 hires instead of 300. The structure that fragmented her work gets rebuilt around evaluating candidates and building relationships with hiring managers. AI handles the screening, the scheduling, and the data entry, and she keeps the parts of the job that require her to be a person. Her output doubles, and the work itself gets more interesting.", "Or consider a nurse freed from end-of-shift charting who spends those hours at the bedside instead of in front of a screen. Or a building superintendent whose tacit knowledge of a property gets captured in a system can finally take a week off without the building falling apart, because the institution no longer depends on what lives only in his head. Each person becomes more valuable the moment AI removes the low-value work that was crowding out their judgment and care.", "Of course, maybe this work that we’re compressing wasn’t perceived as “low value” to begin with. Rapid advancements in LLMs over the last few years have forced us to reconsider what work humans should do in an age of abundant, raw intelligence.", "Alex Imas, Director of AGI Economics at Google DeepMind, has argued that as AI compresses routine production, spending migrates toward goods and services where human involvement is itself part of the value. Drawing on a 2021 Econometrica paper by Comin, Lashkari, and Mestieri, Imas notes that income effects, not price effects, account for more than 75% of historical patterns of sectoral reallocation. This means that when people get richer, they do not simply buy more of the same things at lower prices. A larger share of their spending moves toward goods where the identity of the producer matters: education, healthcare, hospitality, craftsmanship, anything where you are buying the story and the humanity behind the product and not only its function.", "AI pushes the economy toward a post-commodity shape. A growing share of expenditure flows to goods and services whose value is inseparable from the human who provided them.", {"h": "The Silicon Valley Story Is the Wrong Story"}, "This is why the “one-person billion-dollar company” that Silicon Valley has fascinated itself with is the wrong ambition. A single person has a hard ceiling on judgment and context, and a truly AI-native organization would need more humans in order to grow and succeed.", "What happens when every person in an organization operates at a hundred times their current output? The organization becomes more powerful with each person you add. Each marginal member of the team brings judgment and relationships that AI cannot replicate, and compression makes all of it more valuable.", "Another dominant account of AI and work runs in a straight line: AI produces productivity, productivity produces layoffs, and the leverage concentrates in the hands of a small elite who command the machines, forming a “permanent underclass.” Some actors have promised abundance so large that the transition costs stop mattering. Others warn of mass displacement to be managed through taxation and redistribution. In both of these stories, AI happens to people. The economy is a system to be steered from the outside, in a very Seeing Like a State-esque fashion.", "AIVC tells a different story. AI compresses the routine, the routine compression opens into organizational redesign, the redesign produces expansion, and the expansion creates new work, new companies, and new opportunity. The first story ends with fewer people doing the same work for less. Our belief is that the story continues with more people doing better work than they could before. This is only possible if someone redesigns the organization so that the people inside it receive the upside of the compression.", "Our core belief is that the view from inside the company is the most important.", "The AI industry recognized this gap and decided to enter as a vendor. So far, the assumption has held that building the model was the hard part and everything downstream is distribution. Of course, the labs then ran into a deployment bottleneck, so in May 2026, the leading labs launched deployment companies and structured around forward-deployed engineers who embed inside portfolio companies.", "The incentives of this approach are all wrong. These ventures are built so that the real revenue engine is the explosion of API calls and inference that follows each deployment. The consulting is the customer acquisition cost and the tokens are the margin.", "Nobody in that chain is asking the question that matters: what should this organization become, and what do the people inside it need to align around compression?", {"h": "Compression Is Already Working"}, "Compression-driven flourishing sounds great in theory, but is it actually happening in the real world?", "Healthcare seems to be the best example so far. A JAMA study of ambient AI scribes across five academic medical centers found that they cut documentation time by 16 minutes per clinician per day and were associated with 0.49 more visits per week. Mass General Brigham saw burnout prevalence fall by 21.2 percent after 84 days. Obviously, efficiency is the headline here. But the deeper story is that clinical attention moves back toward the patient and the practice can spend recovered capacity on follow-up and services it previously could not justify staffing. The human becomes more available for real care.", "The same is true beyond medicine. In a field experiment across 5,172 support agents, Erik Brynjolfsson, Danielle Li, and Lindsey Raymond found that a generative AI assistant raised issues resolved per hour by about 15%. The best customer service is the right routing of human attention, and compression lets the function stop spending people on repeated friction and reserve them for the moments where a customer needs a person.", "These examples are early, and they do not prove that AI automatically produces better companies. The good outcome appears only where the routine layer is compressed and the organization knows what to do with the capacity that comes back. AI can make human work more valuable, but only if the company is redesigned so the human gets the upside of the compression.", {"h": "The Knowledge Inside Companies Cannot Be Accessed From Outside"}, "We believe that we should be seeing many more examples like the above, though. The technology has not unlocked the abundance we were promised. This is because companies contain decades of accumulated context: tacit knowledge embedded in workflows and relationships and workarounds and institutional memory that is poorly documented.", "The CFO's spreadsheet contradicts the ERP and everyone knows which one to trust. The scheduling coordinator memorizes every clinician's preference because the system never captured them. Three downstream reports depend on a field corrupted in a 2019 data migration, and one person knows why. The senior account manager has a relationship with the client's procurement lead that has saved three contracts over a decade.", "No API call retrieves any of this. No model trained on public data contains it. The people who carry this knowledge are the documentation, and they will not hand it to a vendor whose incentive is to automate them out of a job.", "Timothy Williamson, in Knowledge and Its Limits, argues that knowing is a fundamental state rather than a composite that can be assembled from more basic ingredients like belief plus justification. You are not always in a position to know whether you are in a state of knowing. A condition can fully obtain while remaining invisible to the person standing closest to it, and no outside observer can reliably recover what has not been made legible. The knowledge inside a company behaves this way. Intelligence is not the same thing as usable context. A model can reason over what it can see, but the facts that matter most inside a company stay invisible until trust and proximity and operational contact make them available. Context is a living account of how work actually gets done.", "There is a reason the labs started with code: code has cheap, open verifiers in compilers and test suites, so you can tell whether the output is correct. Business operations have no public equivalent, and the verification environment is the company itself. Parachuting engineers in for ninety days, deploying a model, and leaving won’t work. An outside team optimizing for inference revenue on a short clock has no way to earn what the work requires.", "All of these observations make the firm more important. If cognition gets cheaper, the scarce asset is trusted access to the context that makes an answer useful and the accountability to own what happens after the answer becomes systematic action. The company is the container for the tacit knowledge, institutional memory, liability, and human judgment that turn intelligence into value.", "The knowledge that makes a company work lives in the people who do the work, and unlocking it requires earning their trust. That means being on their side. It means designing the compression so that the person who reveals how the work actually gets done is rewarded with a better role, not a termination meeting. The traditional consulting model cannot do this because the vendor's incentive is perpendicular to the employee's interest.", {"h": "The Company's Side of the Table"}, "Every institution entering this space has a business model that points away from the company's interest:", "Labs earn on token consumption.<br>Consulting firms earn on billable hours.<br>Platform vendors earn on adoption metrics.", "This would never pass in other industries. A commission-based advisor earns more when you trade more, while a fee-only fiduciary's return is tied to your outcome. Every firm in this space today is structurally a commission-based advisor: it earns more when you consume more compute, cut more cost, or exit at a higher multiple. We believe that return should only be tied to the company itself getting better over years.", "The companies that most need to evolve, the ones with deep institutional knowledge and real workforces and genuine room for compression, will not hand the keys to a partner whose incentive is to maximize consumption on someone else's exit timeline.", "Transformation of this kind requires trust, and trust requires that your return depend on the company's outcome.", {"h": "AIVC: Rebuilding the Company From the Inside"}, "AIVC rebuilds companies so that every person inside them does the most valuable work of their career.", "AIVC partners with a company, redesigns its organizational architecture so that compression is rewarded and the work on the other side is better, and ties its own return to whether the transformation actually works. Advice alone is fee-for-service, the same incentive structure as everyone else.", "Our transformation work generates knowledge about the market. The upside is captured in the company's own outcome. One loop.", "Three structural features make this work.", "Economically unaffiliated. AIVC has no inference revenue to protect, no model ecosystem to feed, and no platform to lock anyone into. It has strong views about how the work should change, but it is economically non-aligned with any vendor, which means that if the right answer for a company is less compute and better organizational design, that is the answer AIVC gives.", "Accountability through real downside. Consultants get paid to advise, and the lab-backed ventures guarantee returns to their financial sponsors rather than to the companies being transformed. AIVC's position is structured so that its own return depends on the company getting better over years. When the transformation fails, AIVC absorbs the consequence.", "A compounding world model for work. Every company AIVC goes inside becomes a structured data point in a continuously updated model of how organizations actually create value: where the constraints sit, what changes when you redesign around compression, what breaks, and what the downstream effects look like over months and years. Better models help, but the accumulated understanding of how companies actually change, and where the design has to flex and where it has to hold, is what widens the gap between AIVC and anyone who starts later. The world model for work is an evolving understanding of the relationship between organizational architecture and human capacity, built one company at a time.", {"h": "What the Company Becomes"}, "The corporation was designed by the logic of the division of labor. For two and a half centuries the human at work was a unit of capacity slotted into a process, and the corporation's job was to coordinate those units efficiently. That relationship has been fraying for decades. The shift from lifetime employment to gig work, from institutional loyalty to personal brand, from office to remote, all signals the same movement: people compressing their dependence on any single organization. Work is already compressing, but the corporation has not caught up as a form capable of capturing that energy.", "AI accelerates the transition by compressing the routine, the repetitive, and the administratively burdensome all at once. A company designed around that compression accelerates everyone who walks in the door rather than shrinking its workforce. The AIVC response to someone automating half their job is harder problems and broader scope, more human than what came before.", "The labs proved intelligence is abundant. The deployment ventures proved the gap between model capability and enterprise adoption is real. Neither is asking the question that matters: what does a company look like when its people actually want to compress themselves? Answering it requires being inside the company, redesigning how work is structured, giving people a reason to embrace compression, and owning the results.", "The company is the atomic unit of capitalism.", "If cognition is cheap, what should the company become?", "The answer will not come from a lab or a platform or a financial sponsor. It will come from the companies that figure out how to make every person inside them do the most valuable work of their career. AIVC exists to build those companies from the inside."]}, fuser: { title: 'Building the Tools for Creative Evolution', url: 'https://fuser.studio/blog/building-the-tools-for-creative-evolution', body: ["“Design is being commoditized.”<br>“Great design is the last remaining moat.”<br>“The only differentiator is your personal taste.”", "We (Dalena &amp; Hirad) have been working as professional creatives, across mediums and industries, for over a dozen years. It’s clear to us that the nature of creative work is changing. AI makes it easier than ever to produce something, but simply producing things was never the core of creative work. Speed, reps, quantity – these have always been a means to an end other than just output.", "At the heart of creative work is the process. More and more, the process – the sketches, references, and unexpected discoveries – gets treated as inefficiency. But for people doing this work seriously, that’s the part that matters most.", {"h": "The Problem of “Slop” and Why Process Matters"}, "Many critiques of AI boil down to the idea that it creates “slop,” that is, low-effort, mass-generated content. But slop didn’t start with AI. Even before AI, content had been stagnant for years: endless superhero sequels, safe bets, no risk. “One-shot” AI tools just accelerated that phenomenon by allowing us to make slop at much faster and cheaper rates.", "AI slop is the product of a certain kind of process. When you’re locked into single-prompt workflows, you end up reacting to a stream of guesses by AI rather than building something intentional at each step. You prompt, tweak, regenerate, and save the outputs that look promising. But in the process, you end up ceding a lot of creative control.", "Creative work actually happens in the shaping of an idea – the decisions, iterations, and reasoning that lead to the final form. That’s how your taste emerges. But most generative tools skip over this entirely, flooding you with outputs without structure.", "There’s nothing wrong with speed. But when speed short-circuits the process, you lose the ability to say what you’re actually trying to say.", "The good news? The same tools that produce slop in one-shot workflows can be used to push creative boundaries when you have the right processes and constraints. And this is where Fuser comes in.", {"img": [{"src": "assets/work/fuser-essay-1.webp", "w": 2400, "h": 1800}], "cap": ""}, "Fuser is a workspace for evolving ideas. We aim to strike a balance between pure generation and granular control, maintaining accessibility without sacrificing creativity.", "We empower creatives to use frontier technology while actively avoiding the one-shot processes that lead to slop. Because the messy middle – the process of creativity – is where the magic happens.", {"h": "What Is Fuser?"}, "Fuser is a workspace built to support the part of the creative process where you’re thinking, exploring, and evolving your ideas.", "More concretely, Fuser is a node-based interface where you can connect different generative models from various providers and build workflows with your own prompts, references, styles, and assets. As your workflows take shape, they become “recipes” that you can reuse, remix, and share with others.", "Rather than locking you into one format or one tool, Fuser lets you work fluidly across image, video, 3D, sound, and various AI models, all in a single, structured environment.", "With Fuser, you can explore different directions without starting over, swap in new models or styles without rebuilding everything, and reuse earlier outputs as inputs in a system you control.", "Fuser opens new windows for exploration. Not about input and output, but also discovery, refinement, and going down rabbit holes in a systematic way.", "It’s because we come from the creative world that we know that you need control in order to get work done.", {"h": "Who Is Fuser for?"}, "Fuser is built for creative professionals who want to work with generative tools without losing the styles and standards that make their work their own. It’s for people who have to ship without sacrificing quality.", "Our users are creatively ambitious and unafraid of new technology. With Fuser, they leverage the same AI models that others are using to produce slop. But instead of slop, they create net-new work, net-new aesthetics, and net-new processes.", "Fuser is for people who are curious about how AI can fit into their workflow and how their workflow can evolve with AI. These are creatives who understand that new technology pushes creative boundaries and who want to be at the frontier of creative work. After all, being on the frontier forces you to be more creative.", {"img": [{"src": "assets/work/fuser-essay-2.webp", "w": 1970, "h": 1449}, {"src": "assets/work/fuser-essay-3.webp", "w": 2048, "h": 1453}], "cap": "The traditional flow of creative work (left) vs the creative process with Fuser (right)"}, {"h": "Staying at the Frontier"}, "We’ve always been interested in innovation and invention. Speaking your voice has always meant fighting for it.", "Hirad was one of the first artists to use game engines to make award-winning music videos. Dalena made one of the first controllable music videos with generative AI by combining video techniques that weren’t meant to work together. It is only through testing new tools and capabilities that our practice has persisted.", "We’ve always asked: How can we hack or leverage this in service of expression? How can we use it to speak to the times, to be in conversation with our tools and with ourselves? What are this tool’s limitations and affordances, and how can we use them in ways only this tool could allow?", "But the frontier will always move, and so will Fuser. We’ve built a modular, node-based product to allow for the most cutting-edge models and workflows. We want to be pulling in emerging interactions, trends, and technologies and put them into the hands of creative professionals in controlled and thoughtful ways.", "A lot of people ask, with the advent of LLMs and diffusion models, “What’s left for us?” With Fuser, we believe there’s still so much more to discover about what can be made and communicated. The process is just different now.", {"h": "Where Are We Headed?"}, "We believe that if Fuser works, the creative process becomes something you can see, share, and build on.", "Ideas will have a clear lineage, from the first spark to the final product. Moodboards will evolve into living systems of references, styles, and experiments. Outputs will be traceable, so you can revisit decisions, remix past work, or hand off a process that others can build from.", {"img": [{"src": "assets/work/fuser-essay-4.webp", "w": 2275, "h": 2261}], "cap": ""}, "“Recipes” will replace one-off prompts – shared, forked, and refined like open-source code. Designers will move across image, motion, 3D, and sound without leaving their creative environment or giving up control. Designing how you design will become a core skill for creatives.", "This shift toward structured creative processes will restore something that’s been missing. The best work often comes from building on others’ foundations – from having lineage you can trace and context you can share.", "More importantly, people will be able to make the most of their ideas without losing their voice in the process. Instead, Fuser will be the place you hone your unique taste.", "The frontier of creative work is still unwritten.", "Start your own process with Fuser — and show us what the future of making looks like."] }, falcon: { title: 'Design is Worth Fighting For', url: 'https://falcon.so/blog/design-is-worth-fighting-for', body: ["Every decade a new application comes along, unlocking new possibilities for designers. Photoshop’s mind-bending features like the magic wand, clone-stamp, and liquify tool minted a whole new generation of digital designers. Sketch took the baton by shipping a radically simple tool for the purpose of designing user interfaces that helped us become focused UI/UX designers. Figma took the world by storm by compounding design with the power of real-time collaboration.", "Many people say it’s the skill, not the tool, that makes a designer – and they’re right. But what a designer can become can either be accelerated or throttled by their tool of choice. Tools shape thought. \"The medium is the message,\" as they say. Now we find ourselves standing at another inflection point where design wishes to evolve but is lacking the tools to do so thoughtfully.", {"h": "From Toronto, with Conviction"}, "A new and exciting school of design thinking is being born in Toronto. Not in Silicon Valley. Not in New York. Here. Today, Falcon – a product of The Design Compute Company Inc. – announces its Alpha launch alongside a $1.5M USD pre-seed funding round co-led by BDC, White Star Capital, and MaRS IAF. Canadian capital is backing a Canadian vision that will be exported to the world.", "It took me a long time to earn the grit, point-of-view, and tenacity to start a company. I wanted it to be the product of my philosophy on work and life, and while I've felt that philosophy for a long time, I wasn’t able to articulate it until now.", "I set out to build a new genre of software – to reimagine the very foundations of how we think about design tools. I wanted to draw from different pools of inspiration and come up with something new. Something strange. Something you've never seen or felt before.", {"h": "A New Philosophy of Design"}, "The first issue I realized was that the primitives in design tools are all wrong. We design products and software, but our tools have no understanding of such concepts. When you design, there is data, business logic, products, features, states. In today's tools, there are projects, pages, and layers. The mismatch represents a deep epistemological problem. The rift isn't simply between design and code, but between the concepts that exist within design tools and the concepts that exist in real-world software.", "In my search for answers, I looked to dev tools. Back in 2015, my dear friend and co-founder of Shepherd Mohammed El-Mahallawy taught me front-end, and I realized my experience with dev tools had been superior to design tools: IDEs that lint your code for syntax errors, hot reload so you see changes in real-time, terminal commands that automate tasks. Having an idea, building it, and seeing it play out in real time was euphoric. It brought me back to using Kid Pix all those years ago. In hindsight, that's where my philosophy really began to mature. I knew that code and command lines – computing in the purest sense – would have a critical role in the future of design.", "Many have observed that something about Falcon is fundamentally different. It's because we question everything. From design to operations to finance to legal, we leave no stone unturned. We set out to lay new primitives and pioneer our own philosophy on how to think about design.", {"h": "Design is Worth Fighting For"}, "Design is not simply what exists or what could be. Design is what should be.", "Today's design landscape is far too passive, treating design solely as decoration or optimization. Design is not simply \"aura.\" If design is to fulfill its potential as a force for change, it must reclaim its active, aggressive stance toward shaping reality.", "The best designers have always known what should exist. They can see it, articulate it, defend it. They need the ability to execute that vision without compromise. I continuously return a quote by Paolo Antonelli: “Good design is a renaissance attitude that combines technology, cognitive science, human need, and beauty to produce something that the world didn’t know it was missing.”", "Design engineering represents the next evolution, moving design from the world of thinking to the world of doing. Design engineers are opinionated, intellectual, and possess a clear point of view. They understand that true design power comes from controlling the entire creative stack, from concept to production-ready code, refusing to surrender agency at the moment of implementation.", "Despite the clear need for this evolution, today's design landscape actively prevents the emergence of the design engineer.", "Design today is isolated. It sits apart from other disciplines. That isolation creates low-context design: design that looks good but doesn't understand the system it lives in. \"AI-native\" design tools let designers move faster, but they fail to put the designer on the pedestal they deserve. Most tools chase \"simplicity,\" but what they really mean is reduction. They offer one-shot prompts and magic boxes – gimmicks that chase short-term attention rather than long-term mastery. They hide complexity instead of teaching you to shape it.", "Designers work in one environment, engineers in another, with handoffs that lose fidelity, intention, and precious time. You spend weeks perfecting an interaction only to watch it dissolve in translation. By the time feedback cycles complete, the original vision has been negotiated away, death by a thousand compromises.", "The fragmentation of tools mirrors a fragmentation of identity, leaving designers without full agency and engineers without full context. Designers are neutered at the moment their work matters most: when it becomes real.", "We need a new guard of people, new designers, completely new products, and new brands that reflect this integrated vision. This new guard is emerging from Toronto: a city building its own philosophy, on its own terms. What starts here will be exported to the world. The role can't exist if the environment doesn't support it.", {"h": "Compound Design: The Future Ahead"}, "Design becomes powerful when it has high context, when it can see into other disciplines. We imagine a world where you can design a piece of software, edit the code, work on the motion elements, add sound, and tune the motion all in the same place. We call this compound design. When design stops being a narrow skill and becomes a full way of working, new possibilities start to appear.", "Design has always been trapped inside its own box. Falcon opens that box. Compound design is what happens when all creative disciplines sit side by side. You can move between them freely. You can build something that feels alive. Falcon merges disciplines until the boundaries disappear.", "The future is one place to craft ideas. A place where design, data, motion, and code come together. Falcon makes design engineers.", "Falcon is not about ease. It's about literacy. The more you use Falcon, the more you learn to think in systems, not mockups.", "\"People want godlike results without godlike effort.\" We've watched a wave of products chase gimmicks. We're not playing that game. We know where the dead bodies are. We know what people say they want and what they actually use. Falcon is a long-term bet. We expect to be wrong in the short term. That's fine. But excellence is the capacity to take pain. The way we handle that pain will decide our outcome. We'll build what we believe in, stay patient, and let time do its work.", "Falcon engineers serendipity. We build systems that make creativity inevitable. Not through magic prompts or one-click solutions, but through tools that respect your capacity to grow, to master complexity, to become world-class.", "Design is what should be.", "And Falcon will be the tool to pioneer that change."] } };
+  // The questions the opening sentences answer, for the band at the very top:
+  // each with the sentence it starts at ('case' for the work).
+  // The opening sentences are on white, the words and shapes in Dark olive;
+  // the white takes on the faintest green with each sentence.
+  const LIGHTS = ['#fefefc', '#fdfdfb', '#fbfcf8', '#f9faf5', '#f7f8f2', '#f5f6ef', '#f3f4ec', '#f1f2e9', '#eff0e6', '#edeee3'];
+  let INK = '#0c0e11', INK_SOFT = '#3a4353';
+  let STILL_BG = '#e7eaf3';
+  // Each case study's own colour from the palette: picking one, the whole
+  // site fades slowly into it, and back to the chosen colour when it's closed.
+  // Each case study's colour: a dark version of its own brand colour.
+  // HF0 charcoal; Spellbook's midnight; The Toronto Society's brown (its dark
+  // home page); Falcon a deep green; Rubric Labs a deep blue from its sky-blue
+  // accent; Fuser a deep indigo from its periwinkle.
+  const CASE_COLOURS = { hf0: '#1d1d1f', spellbook: '#121c26', 'toronto-society': '#2b1812', falcon: '#16261d', 'rubric-labs': '#0e2233', fuser: '#1d1c3a', aivc: '#1c1c1b', basis: '#1a1a18', behold: 'Dark plum' };
+  const DEFAULTS = { color: '32', emblem: '', sel: '', page: '', hero: '', work: '', flow: '', bg: '' };
+
+  const state = { ...DEFAULTS, ...Object.fromEntries(new URLSearchParams(location.hash.slice(1))) };
+  // On a phone the work is only ever shown as the index.
+  const phone = matchMedia('(max-width: 700px)');
+  if (phone.matches) state.work = 'index';
+  if (!PALETTE[+state.color]) state.color = DEFAULTS.color;
+
+  // Colour --------------------------------------------------------------
+  const hexToRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  function rgbToHsl([r, g, b]) {
+    r /= 255; g /= 255; b /= 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2;
+    if (max === min) return [0, 0, l * 100];
+    const d = max - min, s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    const h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return [h * 60, s * 100, l * 100];
+  }
+  function hslToRgb(h, s, l) {
+    s /= 100; l /= 100;
+    const k = (n) => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+    return [0, 8, 4].map((n) => Math.round(255 * (l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)))));
+  }
+  const css = (rgb) => `rgb(${rgb.join(' ')})`;
+  const lum = (rgb) => {
+    const c = rgb.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  };
+  const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+
+  function tones(hex, inkHue) {
+    const base = hexToRgb(hex);
+    const [h, s, l] = rgbToHsl(base);
+    // Dark words or light ones, whichever stands out more on this colour.
+    const darkT = hslToRgb(h, s * 0.55, Math.max(6, Math.min(30, l - 60))), lightT = hslToRgb(h, s * 0.5, Math.min(97, Math.max(l + 42, 86)));
+    const pale = contrast(darkT, base) > contrast(lightT, base);
+    // The grid lines: a few steps darker than the cloth.
+    const lo = hslToRgb(h, s, Math.max(0, l - (l < 20 ? Math.max(3, l * 0.45) : 9)));
+    // Words: a lighter tone of the same colour, a little less saturated.
+    const tl = pale ? Math.max(6, Math.min(30, l - 60)) : Math.min(97, Math.max(l + 42, 86));
+    const ih = inkHue ?? h, is = inkHue == null ? s : Math.max(s, 40);
+    const text = hslToRgb(ih, is * (pale ? 0.55 : 0.5), tl);
+    const soft = hslToRgb(ih, is * (pale ? 0.45 : 0.55), pale ? tl + (l - tl) * 0.3 : l + (tl - l) * 0.74);
+    // An accent: the cloth's own hue, brighter and fuller, for outlines and
+    // glows that should read as the colour rather than as white.
+    const accent = hslToRgb(h, Math.min(70, Math.max(38, s * 1.5)), pale ? 38 : 58);
+    return { base, lo, text, soft, accent };
+  }
+
+  // Pieces --------------------------------------------------------------
+  const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  function media(x) {
+    if (x.video) return `<video src="${x.video}" poster="${x.poster}" width="${x.w}" height="${x.h}" muted loop playsinline autoplay preload="metadata" aria-label="${esc(x.alt)}"></video>`;
+    return `<img src="${x.src}" width="${x.w}" height="${x.h}" alt="${esc(x.alt)}" decoding="async">`;
+  }
+  function well(p, x) {
+    if (x) return `<div class="well">${media(x)}</div>`;
+    // No pictures yet: the client's own logo, or its name.
+    if (p.logo) return `<div class="well"><span class="stamp mark" role="img" aria-label="${esc(p.name)}" style="--mask: url(${p.logo.src}); aspect-ratio: ${p.logo.w} / ${p.logo.h}"></span></div>`;
+    return `<div class="well"><span class="mark-name">${esc(p.name)}</span></div>`;
+  }
+
+  // The home page: the tree and the first sentence held in the middle of the
+  // screen. As the page scrolls, the tree changes into one shape of nature
+  // after another and each sentence gives way to the next, written in where
+  // the last one was. The last sentence stays, the tree back above it, while
+  // the case studies float past on either side; whichever is across the
+  // middle turns the site its colour. Steps: line:i each sentence, case:slug
+  // each case study.
+  let step = 'line:0', arrived = true, steps, heading = '';
+  // A sentence as letters, each fading in a moment after the one before, so
+  // it reads as being written; or already there, after a redraw.
+  const chars = (t, write) => [...t].map((c, i) => `<span${write ? ` style="--c: ${i}"` : ''}>${c === ' ' ? ' ' : esc(c)}</span>`).join('');
+  const line = (t, write, extra = '') => `<p class="lp-line${extra}${write ? ' writing' : ''}">${chars(t, write)}</p>`;
+  // What the middle says on a step: the case studies keep the last sentence.
+  const heroKey = (key) => (key.startsWith('case:') ? `line:${LINES.length - 1}` : key);
+  const heroHTML = (key, write) => line(LINES[+key.slice(5)], write);
+  // A case study opened: all its pictures together, or, for written work,
+  // its title and text.
+  function caseHTML(p) {
+    const essay = ESSAYS[p.slug];
+    if (essay) return `<article class="lp-shown lp-essay" tabindex="0"><h2>${esc(essay.title)}</h2>${essay.body.map((t) => (t.h ? `<h3>${esc(t.h)}</h3>` : t.img ? `<figure class="lp-essay-fig"><span class="lp-essay-figs">${t.img.map((x) => `<img src="${x.src}" width="${x.w}" height="${x.h}" alt="${esc(t.cap || '')}" loading="lazy">`).join('')}</span>${t.cap ? `<figcaption>${esc(t.cap)}</figcaption>` : ''}</figure>` : `<p>${t}</p>`)).join('')}${essay.url ? `<p class="lp-essay-source"><a href="${essay.url}" target="_blank" rel="noopener">Read it on ${new URL(essay.url).hostname}</a></p>` : ''}</article>`;
+    if (!p.pics.length) return `<div class="lp-shown" tabindex="0" aria-label="${esc(p.name)}">${well(p)}</div>`;
+    // The pictures in one row, large, side by side, to swipe or scroll
+    // through; under them, in the middle, the name and its line.
+    return `<div class="lp-shown lp-works" tabindex="0" aria-label="${esc(p.name)}">
+      <div class="lp-gallery">${p.pics.map((x) => `<figure style="--r: ${(x.w / x.h).toFixed(4)}">${media(x)}</figure>`).join('')}</div>
+      <div class="lp-works-info"><h2>${esc(p.name)}</h2>${p.line ? `<p>${esc(p.line)}</p>` : ''}${p.url ? `<p><a class="lp-visit" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.urlLabel || 'Visit the site')}</a></p>` : ''}</div></div>`;
+  }
+  // What the middle says: through the two forms it keeps "two forms".
+  const sayKey = (key) => (formsIn(key).length ? `line:${FORMS_AT}` : heroKey(key));
+  // Each form's shape grows in from its core (or shrinks back into it), then
+  // its sentence is written under it.
+  const formOn = [];
+  function forms(on) {
+    const hero = main.querySelector('.lp-hero');
+    if (!hero) return;
+    hero.classList.toggle('forms', on.length > 0);
+    main.querySelectorAll('.lp-form').forEach((el, f) => {
+      const want = on.includes(FORMS[f]);
+      if (!!formOn[f] === want) return;
+      formOn[f] = want;
+      el.classList.toggle('on', want);
+      const cv = el.querySelector('canvas'), say = el.querySelector('.lp-form-say'), t0 = performance.now(), ms = want ? 1600 : 900;
+      clearTimeout(el.t);
+      const tick = (now) => {
+        if (formOn[f] !== want || !cv.isConnected || !fields) return;
+        const u = Math.min(1, Math.max(0, now - t0) / ms), g = want ? u : 1 - u;
+        drawEmblem(cv, shapeFor(FORMS[f], LINES.length), g * g * (3 - 2 * g));
+        if (u < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+      if (want) { say.innerHTML = ''; el.t = setTimeout(() => { say.innerHTML = line(LINES[FORMS[f]], true); }, 600); }
+      else el.t = setTimeout(() => { if (!formOn[f]) say.innerHTML = ''; }, 500);
+    });
+  }
+  function show(key, again) {
+    const say = main.querySelector('.lp-say');
+    if (!say || (key === step && !again)) return;
+    const was = sayKey(step);
+    step = key;
+    paint();
+    main.querySelectorAll('[data-step]').forEach((el) => el.toggleAttribute('data-here', el.dataset.step === step));
+    root.classList.toggle('at-work', step.startsWith('case:'));
+    forms(formsIn(step));
+    if (paraFlow()) { para(+heroKey(step).slice(5)); return; }
+    // From one case study to the next the sentence stays as it is, and so
+    // does "two forms" while the forms come in under it.
+    if (sayKey(step) === was && !again) return;
+    say.classList.add('out');
+    clearTimeout(show.t);
+    show.t = setTimeout(() => {
+      say.innerHTML = heroHTML(sayKey(step), true);
+      requestAnimationFrame(() => say.classList.remove('out'));
+    }, 450);
+  }
+  // To compare (flow=para): the sentences as one paragraph, small as the
+  // pages along the top, with no tree. Each fades in where the last left off
+  // with a small shape growing in after it; the ones before grey out but
+  // stay, so the paragraph builds up with only the newest in full.
+  function para(v) {
+    const say = main.querySelector('.lp-say');
+    if (!say) return;
+    let p = say.querySelector('.lp-para');
+    if (!p) { say.innerHTML = '<p class="lp-para"></p>'; p = say.firstChild; }
+    [...p.children].slice(v + 1).forEach((el) => el.remove());
+    for (let i = p.children.length; i <= v; i++) {
+      const el = document.createElement('span');
+      el.className = 'pl';
+      // flow=para-tree: no shape after each sentence; the one shape above
+      // the paragraph changes instead, as the tree did.
+      el.innerHTML = state.flow === 'para-tree' ? `${chars(LINES[i], true)} ` : `${chars(LINES[i], true)} <canvas class="pl-mark" aria-hidden="true"></canvas> `;
+      p.append(el);
+      if (state.flow !== 'para-tree') growIn(el.querySelector('canvas'), mainShape(i, LINES.length), LINES[i].length * 14);
+    }
+    requestAnimationFrame(() => [...p.children].forEach((el, i) => el.classList.toggle('now', i === v)));
+    // At the very end the earlier sentences fade away and the last one glides
+    // from where it was written to the middle; going back, they return.
+    const end = v === LINES.length - 1;
+    clearTimeout(para.t);
+    if (!end) { p.classList.remove('ending', 'ended'); p.style.transform = ''; return; }
+    if (p.classList.contains('ending')) return;
+    p.classList.add('ending');
+    para.t = setTimeout(() => {
+      const last = p.lastElementChild, a = last.getBoundingClientRect();
+      p.classList.add('ended');
+      const b = last.getBoundingClientRect();
+      p.style.transition = 'none';
+      p.style.transform = `translate(${a.left - b.left}px, ${a.top - b.top}px)`;
+      requestAnimationFrame(() => requestAnimationFrame(() => { p.style.transition = ''; p.style.transform = ''; }));
+    }, 1200);
+  }
+  // A shape growing in from its core, after a wait (for its sentence to be written).
+  function growIn(cv, shape, wait) {
+    makeFields().then(() => {
+      const t0 = performance.now() + wait;
+      const tick = (now) => {
+        if (!cv.isConnected) return;
+        const g = Math.min(1, Math.max(0, now - t0) / 1400);
+        drawMorph(cv, shape, shape, 0, g * g * (3 - 2 * g));
+        if (g < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  }
+  // A glyph that keeps turning from one shape into the next, holding each a
+  // moment, drawn sharp; it runs only while its canvas is on screen (the
+  // foot's tree).
+  const GLYPH_HOLD = 1900, GLYPH_MORPH = 1500;
+  function cycleGlyph(cv, colour, start = 0, list = null, S = 2.6) {
+    if (!cv || cv.cycling) return;
+    cv.cycling = true;
+    let seen = false, raf = 0, t0 = 0;
+    const tick = (now) => {
+      if (!cv.isConnected || !seen || !fields) { raf = 0; return; }
+      const C = list || cycle(), per = GLYPH_HOLD + GLYPH_MORPH, u = Math.max(0, now - t0), n = start + Math.floor(u / per), k = C[n % C.length], w = (u % per) - GLYPH_HOLD;
+      const t = w > 0 ? w / GLYPH_MORPH : 0;
+      if (t > 0 || cv.k !== k) { if (!fields[k] || !fields[C[(n + 1) % C.length]]) ensureFields([k, C[(n + 1) % C.length]]); drawMorphHi(cv, k, C[(n + 1) % C.length], t, typeof colour === 'function' ? colour() : colour, S); cv.k = t > 0 ? -1 : k; }
+      const cur = t > 0 ? -1 : k;
+      if (cur !== cv.lastShown) { cv.lastShown = cur; cv.onShape?.(cur, C[(n + 1) % C.length]); }
+      raf = requestAnimationFrame(tick);
+    };
+    new IntersectionObserver(([e]) => {
+      seen = e.isIntersecting;
+      if (seen && !raf) makeFields().then(() => { if (!t0) t0 = performance.now(); raf = requestAnimationFrame(tick); });
+    }).observe(cv);
+  }
+  // In the footer, when the visitor's place is known, the name of each of
+  // its glyphs shows above the changing glyph; clicking the glyph or its
+  // name opens a line about it.
+  function watchFoot() {
+    const cv = main.querySelector('.lp-foot-tree'), name = main.querySelector('.lp-foot-name'), info = main.querySelector('.lp-glyph-info');
+    if (cv && name) {
+      let held = -1;
+      cv.onShape = (k) => {
+        const key = KEY_OF[k], known = PLACE && k > 0 && NOTES[key];
+        if (k === -1) { name.classList.remove('on'); return; }
+        held = known ? k : -1;
+        if (known) { name.textContent = plantName(key); name.classList.add('on'); if (!info.hidden) { info.querySelector('h3').textContent = plantName(key); info.querySelector('p').textContent = NOTES[key]; } }
+      };
+      const open = () => {
+        if (held < 0) return;
+        const key = KEY_OF[held];
+        info.querySelector('h3').textContent = plantName(key);
+        info.querySelector('p').textContent = NOTES[key];
+        info.hidden = false; requestAnimationFrame(() => info.classList.add('on'));
+      };
+      cv.addEventListener('click', open); name.addEventListener('click', open);
+      const shut = () => { info.classList.remove('on'); setTimeout(() => { info.hidden = true; }, 400); };
+      info.querySelector('[data-info-close]').addEventListener('click', shut);
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !info.hidden) shut(); });
+      document.addEventListener('click', (e) => { if (!info.hidden && !e.target.closest('.lp-glyph-info, .lp-foot-tree, .lp-foot-name')) shut(); });
+      cv.classList.toggle('lp-foot-live', !!PLACE);
+    }
+    cycleGlyph(main.querySelector('.lp-foot-tree'), () => GLYPH_GREEN);
+  }
+  // How far the work has come up under the words: 0 until the first case
+  // study enters the bottom of the screen, 1 once it reaches the top, and
+  // back down as the last one leaves. Eased toward each frame so a wheel
+  // jump still reads as a glide.
+  let riseAt = 0, riseTo = 0, riseRaf = 0, leaveAt = 0, leaveTo = 0;
+  // Once the work has been reached, the opening sentences fold away behind
+  // it, so scrolling back up stops at the work; the first sentence and a
+  // "Read from the start" link sit above it to play them again. Skip, along
+  // the bottom during the sentences, folds them and goes straight to the work.
+  let folded = false;
+  function fold() {
+    if (folded) return;
+    const fl = main.querySelector('.lp-float, .lp-index'), before = fl ? fl.getBoundingClientRect().top : 0;
+    folded = true;
+    root.classList.add('folded');
+    drawFoldTree();
+    step = `line:${LINES.length - 1}`;
+    if (fl) window.scrollTo(0, window.scrollY + fl.getBoundingClientRect().top - before);
+  }
+  // The tree above the first sentence where the opening folded away.
+  function drawFoldTree() {
+    const cv = main.querySelector('.lp-fold-tree');
+    if (cv) makeFields().then(() => { if (cv.isConnected) drawMorph(cv, 0, 0, 0, 1); });
+  }
+  function unfold() {
+    folded = false;
+    root.classList.remove('folded');
+    window.scrollTo(0, 0);
+    show('line:0', true);
+    rise();
+  }
+  function rise() {
+    const fl = main.querySelectorAll('.lp-float, .lp-index');
+    if (state.page || !fl.length) { riseTo = 0; } else {
+      const vh = innerHeight, a = fl[0].getBoundingClientRect();
+      const c = (x) => Math.min(1, Math.max(0, x));
+      const up = c((vh - a.top) / (vh * 0.75));
+      if (!folded && a.top <= vh * 0.25 && !root.classList.contains('gliding')) { fold(); return rise(); }
+      // Once the work has come, the opening wash stays gone to the end.
+      const u = up;
+      riseTo = u * u * (3 - 2 * u);
+      // The tree and the sentence fade out as "Companies we've worked with"
+      // comes up through the lower half of the screen.
+      const cl = main.querySelector('.lp-clients');
+      const v = cl ? c((vh * 0.95 - cl.getBoundingClientRect().top) / (vh * 0.45)) : 0;
+      leaveTo = v * v * (3 - 2 * v);
+    }
+    if (state.page) leaveTo = 0;
+    // Over the white foot the pages along the top turn dark green.
+    const ft = main.querySelector('.lp-footer');
+    root.classList.toggle('at-foot', !!ft && !state.page && (ft.getBoundingClientRect().top < 40 || ft.getBoundingClientRect().bottom < innerHeight + 4));
+    // Over the dark of Trusted by (the ground under the pages along the top
+    // more than half dark), the pages turn a glowing white.
+    const hx = !state.page && main.querySelector('.lp-hex');
+    let dark = false;
+    if (hx) { const r = hx.getBoundingClientRect(), off = 20 - r.top, fade = innerHeight; dark = off > fade * 0.5 && off < r.height - fade * 0.5; }
+    root.classList.toggle('nav-dark', dark);
+    if (!riseRaf) riseRaf = requestAnimationFrame(function go() {
+      riseAt += (riseTo - riseAt) * 0.12;
+      if (Math.abs(riseTo - riseAt) < 0.001) riseAt = riseTo;
+      leaveAt += (leaveTo - leaveAt) * 0.12;
+      if (Math.abs(leaveTo - leaveAt) < 0.001) leaveAt = leaveTo;
+      root.style.setProperty('--rise', riseAt.toFixed(4));
+      root.style.setProperty('--leave', leaveAt.toFixed(4));
+      root.classList.toggle('work-near', riseAt > 0.5 && leaveAt < 0.5);
+      root.classList.toggle('can-skip', !state.page && !folded && riseAt < 0.5);
+      riseRaf = riseAt === riseTo && leaveAt === leaveTo ? 0 : requestAnimationFrame(go);
+    });
+  }
+  window.addEventListener('scroll', rise, { passive: true });
+  window.addEventListener('resize', rise);
+  // Each case's logo sits over the middle of its words: the lines wrap
+  // short of the column, so the logo is moved to the centre of the widest.
+  function centreMarks() {
+    main.querySelectorAll('.lp-cap').forEach((cap) => {
+      const mark = cap.querySelector('.lp-mark'), line = cap.querySelector('.line');
+      if (!mark) return;
+      if (!line || !root.classList.contains('hero-top') || root.classList.contains('work-cols') || root.classList.contains('work-split')) { mark.style.removeProperty('--shift'); return; }
+      const r = document.createRange(); r.selectNodeContents(line);
+      let l = Infinity, rt = -Infinity;
+      for (const b of r.getClientRects()) { if (b.width) { l = Math.min(l, b.left); rt = Math.max(rt, b.right); } }
+      if (!isFinite(l)) return;
+      const c = cap.getBoundingClientRect();
+      mark.style.setProperty('--shift', `${((l + rt) / 2 - (c.left + c.width / 2)).toFixed(1)}px`);
+    });
+  }
+  window.addEventListener('resize', centreMarks);
+  document.fonts?.ready.then(centreMarks);
+  // Each case study marked once it has come into view, for those that fade in.
+  let floats;
+  function watchFloats() {
+    floats?.disconnect();
+    floats = new IntersectionObserver((entries) => entries.forEach((e) => e.isIntersecting && e.target.classList.add('seen')), { threshold: 0.12 });
+    main.querySelectorAll('.lp-float').forEach((el) => floats.observe(el));
+    rise();
+    requestAnimationFrame(centreMarks);
+  }
+  // Whichever step crosses the middle of the screen.
+  function watchSteps() {
+    steps?.disconnect();
+    steps = new IntersectionObserver((entries) => {
+      const e = entries.find((x) => x.isIntersecting);
+      if (!e) return;
+      const key = e.target.dataset.step;
+      // On the way to a case study picked by name, pass the others by.
+      if (heading) { if (key !== heading) return; heading = ''; }
+      show(key);
+    }, { rootMargin: '-50% 0px -50% 0px' });
+    main.querySelectorAll('[data-step]').forEach((el) => steps.observe(el));
+    const head = main.querySelector('.lp-head');
+    root.style.setProperty('--head-h', `${head ? head.offsetHeight : 0}px`);
+  }
+  function syncPicked() {
+    main.querySelectorAll('[data-show]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.show === state.sel));
+    history.replaceState(null, '', '#' + new URLSearchParams(state));
+  }
+
+  // Emblems of nature, drawn as the tree in the logo is: solid silhouettes
+  // with a ragged, leafy edge. Each is drawn on a 100 × 100 square, made a
+  // distance field (how far each point is from its edge), and the shape on
+  // screen is the blend of two neighbouring fields, so as the page scrolls
+  // the tree's outline changes into a sprout's, a leaf's, and on.
+  // Organic outlines: a wobbly oval (radius swayed by a few slow waves), a
+  // pointed leaf, and a stem drawn as a soft curve.
+  function blob(c, cx, cy, rx, ry, rot, seed, wob = 0.12) {
+    c.beginPath();
+    for (let i = 0; i <= 64; i++) {
+      const a = i / 64 * Math.PI * 2;
+      const k = 1 + wob * (Math.sin(a * 2 + seed) * 0.6 + Math.sin(a * 3 + seed * 1.7) * 0.3 + Math.sin(a * 5 + seed * 2.3) * 0.15);
+      const x = Math.cos(a) * rx * k, y = Math.sin(a) * ry * k;
+      c.lineTo(cx + x * Math.cos(rot) - y * Math.sin(rot), cy + x * Math.sin(rot) + y * Math.cos(rot));
+    }
+    c.fill();
+  }
+  // Drawn as a brush would lay it: one side fuller near the base, the
+  // other near the tip, and the point flicked a little past the line.
+  function leaf(c, x, y, len, w, ang, bend = 0.15) {
+    const ux = Math.cos(ang), uy = Math.sin(ang), nx = -uy, ny = ux, b = len * bend;
+    const tx = x + ux * len + nx * b * 0.35, ty = y + uy * len + ny * b * 0.35;
+    const P = (f, side, k) => [x + ux * len * f + nx * (b * Math.sin(Math.PI * f) + side * w * k), y + uy * len * f + ny * (b * Math.sin(Math.PI * f) + side * w * k)];
+    const a1 = P(0.22, 1, 0.78), a2 = P(0.66, 1, 0.52), b2 = P(0.7, -1, 0.74), b1 = P(0.3, -1, 0.5);
+    c.beginPath(); c.moveTo(x, y);
+    c.bezierCurveTo(a1[0], a1[1], a2[0], a2[1], tx, ty);
+    c.bezierCurveTo(b2[0], b2[1], b1[0], b1[1], x, y);
+    c.fill();
+  }
+  // A stem drawn as a pen would: it swells through its middle and thins
+  // toward its ends, finishing in a small teardrop, as in Art Nouveau
+  // lettering. (Cut into a shape, as a vein, it only tapers.)
+  function stem(c, pts, width) {
+    c.lineWidth = width; c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = '#000';
+    const pieces = [], P = pts;
+    let cur = P[0];
+    for (let i = 1; i < P.length - 1; i++) { const end = [(P[i][0] + P[i + 1][0]) / 2, (P[i][1] + P[i + 1][1]) / 2]; pieces.push([cur, P[i], end]); cur = end; }
+    pieces.push([cur, null, P[P.length - 1]]);
+    const at = ([a, k, b], t) => (k ? [(1 - t) ** 2 * a[0] + 2 * (1 - t) * t * k[0] + t * t * b[0], (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * k[1] + t * t * b[1]] : [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+    const dots = [];
+    pieces.forEach((pc) => { const len = Math.hypot(pc[2][0] - pc[0][0], pc[2][1] - pc[0][1]) + (pc[1] ? Math.hypot(pc[1][0] - pc[0][0], pc[1][1] - pc[0][1]) * 0.3 : 0), n = Math.max(2, Math.ceil(len / 0.35)); for (let j = 0; j < n; j++) dots.push(at(pc, j / n)); });
+    dots.push(P[P.length - 1]);
+    const cutting = c.globalCompositeOperation === 'destination-out', R = width / 2, N = dots.length - 1;
+    c.beginPath();
+    dots.forEach(([x, y], j) => { const t = N ? j / N : 0, r = Math.max(0.45, R * (0.3 + 0.95 * Math.pow(Math.sin(Math.PI * (0.06 + t * 0.8)), 0.65))); c.moveTo(x + r, y); c.arc(x, y, r, 0, Math.PI * 2); });
+    c.fill();
+    if (!cutting && width >= 1.5) { const [x, y] = P[P.length - 1], [px, py] = dots[Math.max(0, N - 3)], a = Math.atan2(y - py, x - px); blob(c, x + Math.cos(a) * R * 0.3, y + Math.sin(a) * R * 0.3, R * 0.95, R * 0.72, a, 1, 0); }
+  }
+  // A point a fraction t along a quadratic curve, and the curve's direction there.
+  const along = (p0, p1, p2, t) => [
+    (1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0], (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1],
+    Math.atan2(2 * (1 - t) * (p1[1] - p0[1]) + 2 * t * (p2[1] - p1[1]), 2 * (1 - t) * (p1[0] - p0[0]) + 2 * t * (p2[0] - p1[0])),
+  ];
+  const EMBLEMS = [
+    (c, logo) => c.drawImage(logo, 0, 0, 144, 142, 14, 13, 72, 71),
+    (c) => {   // an olive branch
+      const P = [[16, 90], [40, 40], [86, 14]];
+      stem(c, P, 2.6);
+      for (let i = 1; i < 10; i++) {
+        const [x, y, a] = along(...P, i / 10), side = i % 2 ? 1 : -1;
+        leaf(c, x, y, 20 - i * 0.8, 5, a + side * (0.75 + (i % 3) * 0.1), side * 0.12);
+      }
+      blob(c, 58, 44, 4.5, 6, 0.4, 2, 0.05); blob(c, 34, 66, 4, 5.5, -0.3, 5, 0.05);
+    },
+    (c) => {   // a fern frond
+      const P = [[50, 96], [44, 50], [70, 8]];
+      stem(c, P, 2.4);
+      for (let i = 1; i < 16; i++) {
+        const t = i / 16, [x, y, a] = along(...P, t), size = 18 * (1 - t * 0.75);
+        leaf(c, x, y, size, 3.4 * (1 - t * 0.5), a - 1.25, -0.25);
+        leaf(c, x, y, size, 3.4 * (1 - t * 0.5), a + 1.25, 0.25);
+      }
+    },
+    (c) => {   // mushrooms
+      stem(c, [[44, 94], [40, 70], [46, 46]], 11);
+      blob(c, 46, 40, 30, 15, -0.12, 1, 0.08);
+      c.fillRect(14, 40, 64, 4);
+      stem(c, [[74, 94], [76, 82], [72, 70]], 6);
+      blob(c, 72, 67, 13, 7, 0.2, 4, 0.1);
+      blob(c, 56, 95, 30, 3.5, 0, 3, 0.2);
+    },
+    (c) => {   // a pair of maple seeds
+      blob(c, 50, 70, 7, 6, 0, 1, 0.1);
+      for (const s of [-1, 1]) {
+        c.beginPath();
+        c.moveTo(50 + s * 3, 66);
+        c.bezierCurveTo(50 + s * 10, 46, 50 + s * 30, 18, 50 + s * 40, 14);
+        c.bezierCurveTo(50 + s * 44, 24, 50 + s * 34, 44, 50 + s * 6, 74);
+        c.fill();
+      }
+      stem(c, [[50, 76], [52, 86], [48, 96]], 1.8);
+    },
+    (c) => {   // a pinecone: rows of pointed scales, widest a third of the way down
+      stem(c, [[50, 16], [52, 9], [57, 4]], 3);
+      blob(c, 50, 52, 19, 32, 0, 3, 0.04);
+      for (let row = 0; row < 10; row++) {
+        const y = 22 + row * 7, w = Math.sin((row + 1.2) / 11.5 * Math.PI) * 22 + 4;
+        for (let k = -2; k <= 2; k++) {
+          const x = 50 + k * w * 0.45 + (row % 2 ? 3 : -3);
+          leaf(c, x, y - 3, 9 + w * 0.12, 3.6, Math.PI / 2 + k * 0.32, k * 0.05);
+        }
+      }
+    },
+    (c) => {   // a dandelion clock
+      stem(c, [[50, 96], [54, 70], [50, 46]], 2.4);
+      for (let i = 0; i < 30; i++) {
+        const a = i / 30 * Math.PI * 2 + Math.sin(i * 7) * 0.05, r = 26 + Math.sin(i * 3.1) * 2;
+        stem(c, [[50, 32], [50 + Math.cos(a) * r, 32 + Math.sin(a) * r]], 1.4);
+        blob(c, 50 + Math.cos(a) * (r + 3), 32 + Math.sin(a) * (r + 3), 3.4, 2.2, a, i, 0.2);
+      }
+      blob(c, 50, 32, 6, 6, 0, 0, 0.1);
+      leaf(c, 51, 84, 22, 6, -0.5, -0.2); leaf(c, 51, 90, 18, 5, Math.PI + 0.4, 0.2);
+    },
+    (c) => {   // a stack of river stones
+      blob(c, 50, 82, 32, 12, 0.04, 1, 0.08);
+      blob(c, 46, 60, 23, 10, -0.1, 3, 0.1);
+      blob(c, 54, 41, 16, 8, 0.12, 5, 0.12);
+      blob(c, 49, 27, 9, 6, -0.05, 7, 0.12);
+    },
+    (c) => {   // a poppy seed head
+      stem(c, [[52, 96], [46, 72], [50, 50]], 3);
+      blob(c, 50, 38, 17, 15, 0, 2, 0.06);
+      for (let i = 0; i < 7; i++) leaf(c, 50, 24, 9, 2.6, -Math.PI / 2 + (i - 3) * 0.42, 0);
+      leaf(c, 49, 80, 24, 7, Math.PI + 0.55, 0.25);
+    },
+    (c) => {   // a rosette: soft rounded pads, each on its own curving stalk, turning about a centre
+      const cx = 50, cy = 51;
+      for (let i = 0; i < 6; i++) {
+        const a = i / 6 * Math.PI * 2 - 1.2 + Math.sin(i * 2.3) * 0.12, r = 23 + Math.sin(i * 1.7) * 2.5;
+        const px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r, bend = a - 0.55;
+        stem(c, [[cx, cy], [cx + Math.cos(bend) * r * 0.45, cy + Math.sin(bend) * r * 0.45], [px, py]], 3.6);
+        blob(c, cx + Math.cos(a) * (r + 6), cy + Math.sin(a) * (r + 6), 13 + Math.sin(i * 3.1) * 1.4, 10, a, i * 1.3, 0.1);
+      }
+      blob(c, cx, cy, 5, 5, 0, 2, 0.1);
+    },
+    (c) => {   // a spiral star: a soft coil at the heart, its arms drawn out to tapering points
+      for (let i = 0; i < 5; i++) {
+        const a = i / 5 * Math.PI * 2 - Math.PI / 2 + 0.3 + Math.sin(i * 1.9) * 0.15;
+        leaf(c, 50 + Math.cos(a) * 6, 52 + Math.sin(a) * 6, 32 + Math.sin(i * 2.7) * 4, 13, a, 0.3);
+      }
+      blob(c, 50, 52, 16, 15, 0.3, 4, 0.06);
+      c.save(); c.globalCompositeOperation = 'destination-out';
+      c.lineWidth = 2.4; c.lineCap = 'round'; c.beginPath();
+      for (let t = 0; t <= 1; t += 0.01) { const a = t * Math.PI * 5.2, r = 1.5 + t * 11; c.lineTo(50 + Math.cos(a) * r, 52 + Math.sin(a) * r); }
+      c.stroke(); c.restore();
+    },
+    (c) => {   // a disc cut through with curving slits, like rings and a branch drawn into it
+      blob(c, 50, 50, 42, 42, 0, 1, 0.025);
+      c.save(); c.globalCompositeOperation = 'destination-out';
+      c.lineCap = 'round'; c.lineWidth = 3.2;
+      const arc = (r, a0, a1) => { c.beginPath(); for (let t = 0; t <= 1; t += 0.04) { const a = a0 + (a1 - a0) * t, rr = r + Math.sin(a * 3 + r) * 0.8; c.lineTo(50 + Math.cos(a) * rr, 50 + Math.sin(a) * rr); } c.stroke(); };
+      [[35, 0.3, 1.5], [35, 1.9, 2.9], [35, 3.3, 4.2], [35, 4.6, 5.9], [26, -0.4, 0.9], [26, 1.4, 2.4], [26, 3.0, 4.6], [17, 0.6, 2.2], [17, 3.4, 5.1]].forEach(([r, a0, a1]) => arc(r, a0, a1));
+      c.lineWidth = 2.8;
+      stem(c, [[31, 70], [44, 50], [66, 28]], 2.8); stem(c, [[47, 46], [56, 44], [63, 49]], 2.6); stem(c, [[56, 37], [55, 29], [50, 24]], 2.4);
+      c.beginPath(); c.arc(50, 50, 1.8, 0, Math.PI * 2); c.fill();
+      c.restore();
+    },
+    (c) => {   // a daisy: a ring of soft long petals about a round heart
+      for (let i = 0; i < 13; i++) { const a = i / 13 * Math.PI * 2 + Math.sin(i * 2.1) * 0.06; blob(c, 50 + Math.cos(a) * 24, 50 + Math.sin(a) * 24, 15 + Math.sin(i * 1.3) * 1.5, 5.2, a, i, 0.12); }
+      blob(c, 50, 50, 11, 11, 0, 3, 0.08);
+    },
+    (c) => {   // a tulip: a cupped flower of three petals on a leaning stem, one long leaf
+      stem(c, [[50, 96], [47, 76], [50, 52]], 3.2);
+      leaf(c, 49, 92, 34, 8, -1.15, -0.3);
+      blob(c, 50, 38, 15, 18, 0, 2, 0.06);
+      leaf(c, 50, 54, 32, 9, -Math.PI / 2 - 0.42, -0.15); leaf(c, 50, 54, 32, 9, -Math.PI / 2 + 0.42, 0.15);
+      leaf(c, 50, 52, 30, 7, -Math.PI / 2, 0);
+    },
+    (c) => {   // a four-leaf clover: heart-shaped leaves about a short curling stem
+      for (let i = 0; i < 4; i++) {
+        const a = i / 4 * Math.PI * 2 + Math.PI / 4, ax = Math.cos(a), ay = Math.sin(a), nx = -ay, ny = ax;
+        blob(c, 50 + ax * 15 + nx * 6, 46 + ay * 15 + ny * 6, 10, 9, a, i, 0.08);
+        blob(c, 50 + ax * 15 - nx * 6, 46 + ay * 15 - ny * 6, 10, 9, a, i + 5, 0.08);
+        leaf(c, 50, 46, 21, 7, a, 0);
+      }
+      stem(c, [[50, 48], [54, 72], [62, 92]], 3);
+    },
+    (c) => {   // a sprig of berries: a bowed stem, round fruit along it, two leaves
+      const P = [[20, 88], [44, 44], [84, 22]];
+      stem(c, P, 2.6);
+      for (let i = 1; i < 8; i++) { const [x, y, a] = along(...P, i / 8.5), s2 = i % 2 ? 1 : -1; blob(c, x + Math.cos(a + s2 * 1.57) * 8, y + Math.sin(a + s2 * 1.57) * 8, 6.2 - i * 0.3, 6.2 - i * 0.3, 0, i, 0.06); }
+      leaf(c, 28, 76, 22, 7, -2.6, 0.2); leaf(c, 70, 30, 20, 6, -0.4, -0.2);
+    },
+    (c) => {   // a quatrefoil: four soft lobes about an open heart
+      for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2; blob(c, 50 + Math.cos(a) * 17, 50 + Math.sin(a) * 17, 19, 19, a, i, 0.04); }
+      c.save(); c.globalCompositeOperation = 'destination-out'; blob(c, 50, 50, 8, 8, 0, 2, 0.05); c.restore();
+    },
+    (c) => {   // a sun: a round heart with soft, rounded rays
+      for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; blob(c, 50 + Math.cos(a) * 31, 50 + Math.sin(a) * 31, 9, 4.6, a, i, 0.1); }
+      blob(c, 50, 50, 20, 20, 0, 4, 0.04);
+    },
+    (c) => {   // a ring of seeds: a soft annulus, a heart, and a circle of dots
+      blob(c, 50, 50, 26, 26, 0, 1, 0.03);
+      c.save(); c.globalCompositeOperation = 'destination-out'; blob(c, 50, 50, 17, 17, 0, 3, 0.03); c.restore();
+      blob(c, 50, 50, 8, 8, 0, 5, 0.05);
+      for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + 0.31; blob(c, 50 + Math.cos(a) * 40, 50 + Math.sin(a) * 40, 4.4, 4.4, 0, i, 0.08); }
+    },
+  ];
+  // Plants that grow wild in one part of the world or another, drawn in the
+  // same soft hand as the shapes above (on a 100 by 100 square).
+  const cut = (c, f) => { c.save(); c.globalCompositeOperation = 'destination-out'; f(); c.restore(); };
+  // A petal with a thin gap cut round it first, so petals laid over one
+  // another still read apart.
+  const petal = (c, x, y, len, w, ang, bend = 0, gap = 2.2) => { cut(c, () => leaf(c, x, y, len + gap, w + gap, ang, bend)); leaf(c, x, y, len, w, ang, bend); };
+  const PLANTS = {
+    trillium(c) {   // three broad petals, three narrow sepals between them
+      for (let i = 0; i < 3; i++) { const a = -Math.PI / 2 + Math.PI / 3 + i * Math.PI * 2 / 3; leaf(c, 50, 54, 30, 4.5, a, 0.05); }
+      for (let i = 0; i < 3; i++) { const a = -Math.PI / 2 + i * Math.PI * 2 / 3; leaf(c, 50, 54, 40, 17, a, 0); }
+      cut(c, () => blob(c, 50, 54, 6, 6, 0, 1, 0.1));
+      blob(c, 50, 54, 3.4, 3.4, 0, 2, 0.1);
+    },
+    mapleLeaf(c) {   // five pointed lobes, the top three long, a toothed edge
+      const lobe = (len, w, a) => { leaf(c, 50, 62, len, w, a, 0); const tx = 50 + Math.cos(a) * len * 0.62, ty = 62 + Math.sin(a) * len * 0.62; leaf(c, tx, ty, len * 0.3, 3.2, a - 0.75, 0); leaf(c, tx, ty, len * 0.3, 3.2, a + 0.75, 0); };
+      lobe(52, 15, -Math.PI / 2); lobe(42, 13, -Math.PI / 2 - 0.95); lobe(42, 13, -Math.PI / 2 + 0.95);
+      lobe(22, 8, -Math.PI / 2 - 1.95); lobe(22, 8, -Math.PI / 2 + 1.95);
+      blob(c, 50, 56, 13, 12, 0, 2, 0.05);
+      stem(c, [[50, 62], [50, 80], [53, 96]], 2.6);
+    },
+    oak(c) {   // a lobed oak leaf on a short stalk, an acorn beside it
+      const P = [[34, 92], [36, 56], [44, 12]];
+      leaf(c, 35, 84, 74, 12, -1.53, 0.02);
+      for (let i = 0; i < 4; i++) { const [x, y, a] = along(...P, 0.3 + i * 0.17), w = 11 - Math.abs(i - 1.3) * 1.6; for (const s of [-1, 1]) blob(c, x + Math.cos(a + s * 1.57) * (w + 2), y + Math.sin(a + s * 1.57) * (w + 2), w, w * 0.78, a + s * 0.5, i + s, 0.08); }
+      cut(c, () => stem(c, [[35, 86], [37, 50], [43, 18]], 1.4));
+      stem(c, [[35, 84], [34, 92], [32, 98]], 2.4);
+      blob(c, 74, 76, 8.5, 10.5, 0.15, 2, 0.04); blob(c, 72.5, 65, 11, 6.2, 0.15, 4, 0.12); stem(c, [[72, 60], [71, 54], [66, 51]], 2);
+    },
+    dogwood(c) {   // four broad bracts, each with a notch at its tip
+      for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2 + Math.PI / 4; blob(c, 50 + Math.cos(a) * 20, 50 + Math.sin(a) * 20, 19, 14, a, i, 0.06); }
+      cut(c, () => { for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2 + Math.PI / 4; blob(c, 50 + Math.cos(a) * 39, 50 + Math.sin(a) * 39, 4.5, 4.5, 0, i, 0.1); } blob(c, 50, 50, 10, 10, 0, 2, 0.05); });
+      for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; blob(c, 50 + Math.cos(a) * 4.5, 50 + Math.sin(a) * 4.5, 2.6, 2.6, 0, i, 0.1); }
+    },
+    saguaro(c) {   // a tall column with two raised arms
+      stem(c, [[50, 92], [50, 50], [50, 14]], 16);
+      stem(c, [[44, 64], [26, 64], [27, 34]], 11);
+      stem(c, [[56, 52], [74, 52], [73, 28]], 10);
+      cut(c, () => { c.lineWidth = 1.3; [[46, 20, 46, 86], [54, 20, 54, 86]].forEach(([a, b, x, y]) => { c.beginPath(); c.moveTo(a, b); c.lineTo(x, y); c.stroke(); }); });
+      blob(c, 50, 94, 30, 3.5, 0, 3, 0.2);
+    },
+    agave(c) {   // a rosette of long pointed leaves fanning up from the ground
+      const n = 9;
+      for (let i = 0; i < n; i++) { const u = i / (n - 1), a = -Math.PI + 0.3 + u * (Math.PI - 0.6), len = 30 + Math.sin(u * Math.PI) * 18; petal(c, 50, 86, len, 6.5, a, (u - 0.5) * 0.25, 1.6); }
+      for (let i = 0; i < 4; i++) { const a = -Math.PI / 2 + (i - 1.5) * 0.4; petal(c, 50, 86, 26, 5.5, a, 0, 1.6); }
+      blob(c, 50, 88, 26, 4, 0, 3, 0.2);
+    },
+    pricklyPear(c) {   // flat round pads on pads, fruit along their tops
+      blob(c, 50, 74, 15, 20, 0, 1, 0.05);
+      cut(c, () => { blob(c, 35, 44, 14, 18, -0.45, 2, 0.05); blob(c, 65, 42, 14, 18.5, 0.42, 3, 0.05); });
+      blob(c, 35, 44, 12.5, 16.5, -0.45, 2, 0.05); blob(c, 65, 42, 12.5, 17, 0.42, 3, 0.05);
+      blob(c, 28, 26, 4.6, 5.4, -0.4, 4, 0.05); blob(c, 40, 26, 4.2, 5, 0.1, 5, 0.05); blob(c, 70, 23, 4.6, 5.4, 0.3, 6, 0.05);
+      cut(c, () => [[50, 66], [45, 80], [55, 82], [34, 40], [38, 52], [62, 36], [68, 48]].forEach(([x, y]) => blob(c, x, y, 1.4, 1.4, 0, 1, 0)));
+    },
+    calPoppy(c) {   // a wide open cup of four silky petals over feathery leaves
+      stem(c, [[50, 96], [49, 76], [50, 58]], 2.8);
+      for (const s of [-1, 1]) { stem(c, [[50, 88], [50 + s * 14, 82], [50 + s * 26, 70]], 1.6); leaf(c, 50 + s * 14, 82, 12, 2.4, -Math.PI / 2 + s * 0.4, 0); leaf(c, 50 + s * 22, 76, 10, 2.2, -Math.PI / 2 + s * 0.6, 0); }
+      for (const a of [-1.15, 1.15]) blob(c, 50 + Math.sin(a) * 15, 40 - Math.cos(a) * 9, 15, 19, a * 0.8, 2, 0.08);
+      for (const a of [-0.38, 0.38]) { cut(c, () => blob(c, 50 + Math.sin(a) * 12, 36, 15, 21, a, 3, 0.08)); blob(c, 50 + Math.sin(a) * 12, 36, 13.5, 19.5, a, 3, 0.08); }
+      blob(c, 50, 58, 7, 5, 0, 1, 0.05);
+    },
+    monstera(c) {   // a heart-shaped leaf split along its sides and holed beside its rib
+      blob(c, 50, 46, 39, 34, 0, 1, 0.02);
+      cut(c, () => {
+        blob(c, 50, 11, 6, 6, 0, 1, 0);
+        c.lineWidth = 3.6; c.lineCap = 'round';
+        for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const a = -Math.PI / 2 + s * (0.55 + i * 0.55); c.beginPath(); c.moveTo(50 + Math.cos(a) * 42, 48 + Math.sin(a) * 38); c.lineTo(50 + Math.cos(a) * 21, 48 + Math.sin(a) * 19); c.stroke(); }
+        for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const a = -Math.PI / 2 + s * (0.85 + i * 0.6); blob(c, 50 + Math.cos(a) * 13, 48 + Math.sin(a) * 12, 3, 2.2, a, i, 0.1); }
+      });
+      stem(c, [[50, 76], [52, 88], [56, 98]], 3.4);
+    },
+    hibiscus(c) {   // five broad ruffled petals and a long column out of the middle
+      for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 - Math.PI / 2 + 0.3; cut(c, () => blob(c, 46 + Math.cos(a) * 19, 54 + Math.sin(a) * 19, 21, 17, a, i, 0.14)); blob(c, 46 + Math.cos(a) * 19, 54 + Math.sin(a) * 19, 19.5, 15.5, a, i, 0.14); }
+      cut(c, () => { blob(c, 46, 54, 5, 5, 0, 1, 0); c.lineWidth = 5.4; c.lineCap = 'round'; c.beginPath(); c.moveTo(46, 54); c.lineTo(74, 22); c.stroke(); });
+      stem(c, [[46, 54], [60, 40], [72, 24]], 2.2);
+      for (let i = 0; i < 6; i++) { const a = -Math.PI / 4 + (i - 2.5) * 0.45; blob(c, 74 + Math.cos(a) * 5, 22 + Math.sin(a) * 5, 1.9, 1.9, 0, i, 0); }
+    },
+    palm(c) {   // a leaning trunk and a crown of arching fronds
+      stem(c, [[42, 98], [36, 66], [52, 34]], 5.5);
+      for (let i = 0; i < 8; i++) { const a = -Math.PI + 0.15 + i / 7 * (Math.PI - 0.3) + Math.sin(i * 2.1) * 0.06, len = 34 + Math.sin(i * 1.7) * 5; leaf(c, 52, 32, len, 6, a + (a < -Math.PI / 2 ? -0.35 : 0.35) * 0.6, a < -Math.PI / 2 ? 0.35 : -0.35); }
+      blob(c, 52, 36, 4, 4, 0, 1, 0); blob(c, 47, 38, 3.6, 3.6, 0, 2, 0); blob(c, 57, 38, 3.6, 3.6, 0, 3, 0);
+    },
+    passionflower(c) {   // a ring of petals, a fringe of fine threads, a crown at the centre
+      for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; blob(c, 50 + Math.cos(a) * 28, 50 + Math.sin(a) * 28, 14, 6.5, a, i, 0.08); }
+      cut(c, () => blob(c, 50, 50, 22, 22, 0, 1, 0));
+      for (let i = 0; i < 30; i++) { const a = i / 30 * Math.PI * 2 + 0.05, r = 18 + Math.sin(i * 2.7) * 1.5; stem(c, [[50 + Math.cos(a) * 7, 50 + Math.sin(a) * 7], [50 + Math.cos(a) * r, 50 + Math.sin(a) * r]], 1.2); }
+      blob(c, 50, 50, 6, 6, 0, 1, 0.05);
+      for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 - Math.PI / 2; leaf(c, 50, 50, 11, 2.6, a, 0); }
+    },
+    thistle(c) {   // a round prickled head under a tuft of spines, a jagged leaf below
+      for (let i = 0; i < 17; i++) { const a = -Math.PI / 2 + (i - 8) * 0.1; stem(c, [[50, 46], [50 + Math.cos(a) * 26, 46 + Math.sin(a) * 26]], 2); }
+      blob(c, 50, 52, 13, 11, 0, 1, 0.05);
+      cut(c, () => { for (let r = 0; r < 3; r++) for (let k = -2; k <= 2; k++) blob(c, 50 + k * 5 + (r % 2) * 2.5, 48 + r * 5, 1.1, 1.1, 0, 1, 0); });
+      stem(c, [[50, 62], [51, 80], [50, 98]], 3);
+      for (const s of [-1, 1]) { leaf(c, 50, 82, 26, 6, -Math.PI / 2 + s * 1.05, s * 0.1); for (let k = 1; k <= 3; k++) leaf(c, 50 + s * k * 6, 82 - k * 3.5, 8, 2, -Math.PI / 2 + s * 0.35, 0); }
+    },
+    lavender(c) {   // three slender spikes of small florets
+      [[[50, 96], [44, 56], [34, 12]], [[50, 96], [50, 54], [52, 8]], [[50, 96], [58, 58], [70, 16]]].forEach((P) => {
+        stem(c, P, 1.8);
+        for (let i = 0; i < 9; i++) { const t = 0.52 + i * 0.055, [x, y, a] = along(...P, Math.min(1, t)); for (const s of [-1, 1]) blob(c, x + Math.cos(a + s * 1.57) * 2.4, y + Math.sin(a + s * 1.57) * 2.4, 2.8 - i * 0.1, 2.2, a, i, 0.1); }
+      });
+      leaf(c, 50, 92, 22, 2.6, -Math.PI / 2 - 0.9, -0.1); leaf(c, 50, 92, 22, 2.6, -Math.PI / 2 + 0.9, 0.1);
+    },
+    pomegranate(c) {   // a round fruit with a crown at its top, a leaf on its stem
+      blob(c, 50, 60, 29, 28, 0, 1, 0.03);
+      for (let i = 0; i < 6; i++) { const a = -Math.PI / 2 + (i - 2.5) * 0.32; leaf(c, 50, 36, 13, 3.6, a, 0); }
+      blob(c, 50, 34, 7, 4, 0, 2, 0.05);
+      stem(c, [[44, 33], [38, 22], [30, 18]], 2); leaf(c, 36, 22, 22, 6, -2.7, 0.2);
+    },
+    rose(c) {   // a round bloom of wrapped petals on a short stem with two leaves
+      stem(c, [[50, 96], [48, 80], [50, 66]], 2.8);
+      leaf(c, 49, 84, 22, 7, -2.6, 0.25); leaf(c, 50, 78, 22, 7, -0.5, -0.25);
+      for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 + 0.6; blob(c, 50 + Math.cos(a) * 14, 42 + Math.sin(a) * 14, 15, 13, a, i, 0.08); }
+      cut(c, () => { c.lineWidth = 2.2; c.lineCap = 'round'; c.beginPath(); for (let t = 0; t <= 1; t += 0.01) { const a = t * Math.PI * 4.4 + 1, r = 2 + t * 20; c.lineTo(50 + Math.cos(a) * r, 42 + Math.sin(a) * r * 0.9); } c.stroke(); });
+    },
+    jasmine(c) {   // small five-petalled stars, buds, and a pair of leaves
+      const star = (x, y, s, r0) => { for (let i = 0; i < 5; i++) { const a = r0 + i / 5 * Math.PI * 2; leaf(c, x, y, 13 * s, 5 * s, a, 0.12); } cut(c, () => blob(c, x, y, 2 * s, 2 * s, 0, 1, 0)); };
+      stem(c, [[50, 96], [46, 70], [40, 42]], 2); stem(c, [[47, 72], [58, 60], [64, 50]], 1.8); stem(c, [[47, 76], [42, 64], [30, 66]], 1.6);
+      star(40, 36, 1.15, 0.2); star(65, 45, 1, 0.6); star(28, 63, 0.85, 0.1);
+      leaf(c, 70, 18, 14, 3.4, -1.2, 0); leaf(c, 56, 22, 13, 3.2, -1.9, 0); stem(c, [[44, 40], [56, 30], [56, 24]], 1.4); stem(c, [[44, 40], [62, 30], [68, 20]], 1.4);
+      leaf(c, 49, 84, 20, 6, -0.25, -0.2); leaf(c, 48, 88, 18, 5.5, Math.PI + 0.3, 0.2);
+    },
+    lotus(c) {   // tiers of pointed petals opening over the water
+      blob(c, 50, 82, 40, 3.5, 0, 3, 0.15);
+      [[1.35, 30, 10], [0.95, 36, 11], [0.5, 40, 12], [0, 44, 13]].forEach(([s, len, w]) => { for (const k of s ? [-1, 1] : [0]) petal(c, 50, 76, len, w, -Math.PI / 2 + k * s, -k * 0.12, 2); });
+    },
+    peepal(c) {   // a heart-shaped leaf drawn out into a long tip
+      c.beginPath(); c.moveTo(50, 22);
+      c.bezierCurveTo(28, 6, 6, 34, 24, 58); c.bezierCurveTo(34, 70, 46, 76, 51, 95);
+      c.bezierCurveTo(55, 76, 66, 70, 76, 58); c.bezierCurveTo(94, 34, 72, 6, 50, 22); c.fill();
+      cut(c, () => { c.lineWidth = 1.6; c.lineCap = 'round'; stem(c, [[50, 24], [50, 56], [51, 86]], 1.6); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const y = 30 + i * 11; c.beginPath(); c.moveTo(50, y); c.quadraticCurveTo(50 + s * 14, y - 2, 50 + s * (24 - i * 4), y - 9 + i); c.stroke(); } });
+      stem(c, [[50, 24], [48, 14], [42, 4]], 2.4);
+    },
+    cherryBlossom(c) {   // five round petals, each notched at its tip, and fine stamens
+      for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 - Math.PI / 2; blob(c, 50 + Math.cos(a) * 21, 50 + Math.sin(a) * 21, 17, 13, a, i, 0.05); }
+      cut(c, () => { for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 - Math.PI / 2; leaf(c, 50 + Math.cos(a) * 44, 50 + Math.sin(a) * 44, 9, 3.4, a + Math.PI, 0); } blob(c, 50, 50, 12, 12, 0, 1, 0); });
+      for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + 0.3; stem(c, [[50, 50], [50 + Math.cos(a) * 9.5, 50 + Math.sin(a) * 9.5]], 1.1); blob(c, 50 + Math.cos(a) * 10.5, 50 + Math.sin(a) * 10.5, 1.7, 1.7, 0, i, 0); }
+    },
+    ginkgo(c) {   // a fan leaf split down its middle, on a long stalk
+      c.beginPath(); c.moveTo(50, 70);
+      for (let t = 0; t <= 1; t += 0.02) { const a = -Math.PI / 2 - 1.05 + t * 2.1, d = Math.abs(t - 0.5), r = 42 + Math.sin(t * 22) * 1.2 - (d < 0.05 ? (0.05 - d) * 300 : 0); c.lineTo(50 + Math.cos(a) * r, 68 + Math.sin(a) * r); }
+      c.closePath(); c.fill();
+      cut(c, () => { c.lineWidth = 0.9; for (let i = 1; i < 12; i++) { if (i === 6) continue; const a = -Math.PI / 2 - 0.95 + i / 12 * 1.9; c.beginPath(); c.moveTo(50 + Math.cos(a) * 12, 68 + Math.sin(a) * 12); c.lineTo(50 + Math.cos(a) * 38, 68 + Math.sin(a) * 38); c.stroke(); } });
+      stem(c, [[50, 66], [51, 82], [56, 98]], 2.6);
+    },
+    bamboo(c) {   // two jointed canes and narrow leaves at their joints
+      stem(c, [[38, 98], [38, 50], [40, 6]], 8.5); stem(c, [[62, 98], [63, 60], [66, 22]], 7.5);
+      cut(c, () => { c.lineWidth = 1.6; [[38, 80], [38, 56], [39, 32], [62, 78], [63, 52]].forEach(([x, y]) => { c.beginPath(); c.moveTo(x - 6, y); c.lineTo(x + 6, y); c.stroke(); }); });
+      leaf(c, 39, 32, 30, 4.4, -0.55, 0.12); leaf(c, 39, 32, 26, 4, -2.7, -0.12); leaf(c, 38, 56, 24, 4, Math.PI - 0.35, -0.1);
+      leaf(c, 64, 52, 28, 4.2, -0.35, 0.12); leaf(c, 65, 34, 26, 4, -1.0, 0.1); leaf(c, 63, 78, 22, 3.8, 0.2, -0.1);
+    },
+    frangipani(c) {   // five rounded petals turning like a pinwheel
+      for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 - Math.PI / 2, o = a + 0.55; cut(c, () => blob(c, 50 + Math.cos(o) * 18, 50 + Math.sin(o) * 18, 23, 12.5, a + 1.0, i, 0.05)); blob(c, 50 + Math.cos(o) * 18, 50 + Math.sin(o) * 18, 21.5, 11, a + 1.0, i, 0.05); }
+      cut(c, () => blob(c, 50, 50, 4.5, 4.5, 0, 1, 0));
+    },
+    protea(c) {   // a dome ringed by tall pointed bracts, on a stout stem
+      stem(c, [[50, 98], [49, 86], [50, 74]], 4.4); leaf(c, 49, 90, 24, 6, -2.5, 0.2); leaf(c, 50, 86, 22, 6, -0.6, -0.2);
+      blob(c, 50, 46, 15, 20, 0, 1, 0.05);
+      [[1.15, 30, 8], [0.75, 38, 9], [0.38, 44, 9]].forEach(([s, len, w]) => { for (const k of [-1, 1]) petal(c, 50, 76, len, w, -Math.PI / 2 + k * s, -k * 0.2, 2); });
+      cut(c, () => { for (let r = 0; r < 4; r++) for (let k = -1; k <= 1; k++) blob(c, 50 + k * 6 + (r % 2) * 3 - 1.5, 34 + r * 6, 1.1, 1.1, 0, 1, 0); });
+    },
+    baobab(c) {   // a broad bottle trunk and short crooked branches
+      c.beginPath(); c.moveTo(30, 92); c.bezierCurveTo(26, 70, 36, 52, 38, 38); c.lineTo(62, 38); c.bezierCurveTo(64, 52, 74, 70, 70, 92); c.closePath(); c.fill();
+      [[[42, 40], [32, 30], [20, 26]], [[46, 38], [40, 24], [34, 12]], [[50, 38], [52, 22], [50, 8]], [[55, 38], [62, 24], [68, 12]], [[58, 40], [70, 30], [82, 26]]].forEach((P) => stem(c, P, 4.2));
+      [[20, 26, 14, 20], [34, 12, 28, 6], [68, 12, 74, 6], [82, 26, 88, 20], [50, 8, 56, 4]].forEach(([x, y, u, v]) => stem(c, [[x, y], [u, v]], 2.2));
+      blob(c, 50, 93, 36, 3.5, 0, 3, 0.2);
+    },
+    eucalyptus(c) {   // round coin leaves, one either side, down a hanging stem
+      const P = [[40, 2], [66, 46], [46, 98]];
+      for (let i = 0; i < 5; i++) { const [x, y, a] = along(...P, 0.1 + i * 0.2), s = i % 2 ? 1 : -1, r = 10.5 - i * 0.7; blob(c, x + Math.cos(a + s * 1.57) * (r + 2), y + Math.sin(a + s * 1.57) * (r + 2), r, r * 0.9, a, i, 0.04); blob(c, x - Math.cos(a + s * 1.57) * (r * 0.8 + 2), y - Math.sin(a + s * 1.57) * (r * 0.8 + 2), r * 0.8, r * 0.72, a, i + 3, 0.04); }
+      cut(c, () => stem(c, P, 4.4)); stem(c, P, 1.8);
+    },
+    wattle(c) {   // fluffy round blossoms along a bowed sprig, with slender leaves
+      const P = [[18, 92], [36, 40], [86, 18]];
+      stem(c, P, 2.2);
+      for (let i = 1; i < 9; i++) { const [x, y, a] = along(...P, i / 9.5), s = i % 2 ? 1 : -1, d = 10; stem(c, [[x, y], [x + Math.cos(a + s * 1.2) * d, y + Math.sin(a + s * 1.2) * d]], 1.1); blob(c, x + Math.cos(a + s * 1.2) * (d + 4), y + Math.sin(a + s * 1.2) * (d + 4), 5.4, 5.4, 0, i, 0.28); }
+      leaf(c, 24, 80, 28, 3, -2.3, 0.15); leaf(c, 30, 64, 26, 3, 0.1, -0.15); leaf(c, 60, 28, 24, 2.8, -1.3, 0.1);
+    },
+    banksia(c) {   // an upright spike of tight flowers and saw-edged leaves
+      blob(c, 50, 42, 13, 30, 0, 1, 0.03);
+      cut(c, () => { for (let r = 0; r < 11; r++) for (let k = -2; k <= 2; k++) { const y = 18 + r * 4.8, w = Math.sqrt(Math.max(0, 1 - ((y - 42) / 30) ** 2)) * 11; if (Math.abs(k * 4.6 + (r % 2) * 2.3) < w) blob(c, 50 + k * 4.6 + (r % 2) * 2.3, y, 1.2, 0.9, 0, 1, 0); } });
+      stem(c, [[50, 72], [50, 86], [50, 98]], 4);
+      for (const s of [-1, 1]) { leaf(c, 50, 78, 36, 6, -Math.PI / 2 + s * 1.1, -s * 0.1); cut(c, () => { for (let k = 0; k < 5; k++) { const d = 8 + k * 5.4, x = 50 + Math.cos(-Math.PI / 2 + s * 1.1) * d, y = 78 + Math.sin(-Math.PI / 2 + s * 1.1) * d; blob(c, x + s * 2 + 3.2, y + 5, 2.2, 2.2, 0, 1, 0); } }); }
+    },
+    koru(c) {   // a fern frond still curled at its tip, unrolling
+      c.lineCap = 'round';
+      for (let t = 0; t <= 1; t += 0.006) { const a = t * Math.PI * 3.1, r = 3 + t * 24, x = 54 + Math.cos(a + 0.6) * r, y = 34 + Math.sin(a + 0.6) * r * 0.95, w = 2 + t * 4; c.beginPath(); c.arc(x, y, w, 0, Math.PI * 2); c.fill(); }
+      const end = [54 + Math.cos(Math.PI * 3.1 + 0.6) * 27, 34 + Math.sin(Math.PI * 3.1 + 0.6) * 27 * 0.95];
+      stem(c, [end, [end[0] - 2, 72], [46, 98]], 6);
+      for (let i = 0; i < 4; i++) { const y = 66 + i * 7; leaf(c, end[0] - 1, y, 16 - i * 2, 3.4, Math.PI + 0.5, 0.2); leaf(c, end[0] - 1, y, 16 - i * 2, 3.4, -0.5 + 0.0, -0.2); }
+    },
+    edelweiss(c) {   // a star of woolly pointed bracts around a cluster of small heads
+      for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2 - Math.PI / 2 + Math.sin(i * 1.9) * 0.08; leaf(c, 50, 50, 38 + Math.sin(i * 2.3) * 5, 10, a, 0.04); }
+      cut(c, () => blob(c, 50, 50, 15, 15, 0, 1, 0.06));
+      [[50, 50], [43, 45], [57, 45], [44, 56], [56, 56], [50, 41], [50, 59]].forEach(([x, y], i) => { cut(c, () => blob(c, x, y, 5.2, 5.2, 0, i, 0.1)); blob(c, x, y, 4, 4, 0, i, 0.1); });
+    },
+    heliconia(c) {   // lobster-claw bracts stepping up a zigzag stem
+      const pts = [];
+      for (let i = 0; i < 6; i++) pts.push([50 + (i % 2 ? 4 : -4), 88 - i * 13]);
+      stem(c, [[50, 98], ...pts], 2.6);
+      pts.forEach(([x, y], i) => { const s = i % 2 ? 1 : -1; leaf(c, x, y, 28 - i * 2.6, 7.5 - i * 0.5, s > 0 ? -0.35 : -Math.PI + 0.35, s * 0.28); });
+    },
+    pineapple(c) {   // a scaled fruit under a crown of stiff leaves
+      for (let i = 0; i < 9; i++) { const a = -Math.PI / 2 + (i - 4) * 0.2, len = 30 - Math.abs(i - 4) * 2.5; leaf(c, 50, 42, len, 4, a, (i - 4) * 0.03); }
+      blob(c, 50, 66, 19, 27, 0, 2, 0.03);
+      cut(c, () => { c.lineWidth = 1.4; for (let k = -4; k <= 4; k++) { c.beginPath(); c.moveTo(30 + k * 9, 40); c.lineTo(70 + k * 9, 94); c.stroke(); c.beginPath(); c.moveTo(70 + k * 9, 40); c.lineTo(30 + k * 9, 94); c.stroke(); } });
+    },
+    banana(c) {   // a long paddle leaf, torn along its veins by the wind
+      leaf(c, 18, 90, 84, 18, -0.95, 0.06);
+      cut(c, () => {
+        stem(c, [[20, 88], [46, 52], [66, 22]], 1.6);
+        c.lineWidth = 1.6;
+        for (let i = 0; i < 6; i++) { const t = 0.25 + i * 0.11, x = 18 + Math.cos(-0.95) * 84 * t, y = 90 + Math.sin(-0.95) * 84 * t, s = i % 2 ? 1 : -1; c.beginPath(); c.moveTo(x + s * 4, y + 3); c.lineTo(x + s * 16 + 6, y + 12 * s * 0.4 + 6); c.stroke(); }
+      });
+      stem(c, [[18, 90], [14, 96]], 3);
+    },
+    pitcher(c) {   // a pitcher plant's cup on its tendril, lid raised
+      stem(c, [[22, 8], [14, 26], [30, 36], [40, 44]], 2);
+      blob(c, 52, 64, 16, 27, 0.08, 2, 0.04);
+      cut(c, () => blob(c, 52, 40, 11, 4.2, 0.08, 1, 0));
+      c.lineWidth = 2.6; c.strokeStyle = '#000'; c.beginPath(); c.ellipse(52, 40, 12.5, 5, 0.08, 0, Math.PI * 2); c.stroke();
+      blob(c, 60, 28, 12, 5.5, -0.4, 3, 0.06);
+      stem(c, [[56, 36], [58, 32]], 2);
+    },
+    aloe(c) {   // thick toothed leaves, and a spike of tubular flowers
+      stem(c, [[56, 80], [60, 46], [62, 10]], 2.2);
+      for (let i = 0; i < 9; i++) { const y = 12 + i * 4.2; leaf(c, 62, y, 9, 2.4, Math.PI / 2 + 0.25, 0); }
+      const n = 7;
+      for (let i = 0; i < n; i++) { const u = i / (n - 1), a = -Math.PI + 0.35 + u * (Math.PI - 0.7), len = 26 + Math.sin(u * Math.PI) * 14; petal(c, 50, 88, len, 7.5, a, (0.5 - u) * 0.35, 1.6); }
+      cut(c, () => { for (let i = 0; i < n; i++) { const u = i / (n - 1), a = -Math.PI + 0.35 + u * (Math.PI - 0.7), len = 26 + Math.sin(u * Math.PI) * 14; for (let k = 1; k < 4; k++) { const d = len * k / 4.4, x = 50 + Math.cos(a) * d, y = 88 + Math.sin(a) * d; blob(c, x + Math.cos(a + 1.57) * 6.5, y + Math.sin(a + 1.57) * 6.5, 1.3, 1.3, 0, k, 0); } } });
+      blob(c, 50, 89, 24, 3.5, 0, 3, 0.2);
+    },
+    birdOfParadise(c) {   // a beaked bract with a crest of pointed petals
+      stem(c, [[30, 62], [36, 80], [40, 98]], 3.4);
+      leaf(c, 22, 60, 62, 9, -0.12, 0.16);
+      [[-1.45, 32], [-1.12, 36], [-0.82, 30]].forEach(([a, len]) => leaf(c, 48, 54, len, 5, a, 0.05));
+      leaf(c, 52, 54, 28, 2.6, -0.45, -0.05);
+      leaf(c, 40, 92, 30, 7, -2.4, 0.2);
+    },
+    kangarooPaw(c) {   // fuzzy curled flowers, like paws, at the ends of a branching stem
+      stem(c, [[50, 98], [50, 60], [48, 30]], 2.6);
+      [[[50, 56], [36, 44], [30, 34]], [[49, 44], [62, 34], [70, 26]], [[48, 32], [44, 20], [40, 12]]].forEach((P) => {
+        stem(c, P, 2); const [x, y] = P[2], a = Math.atan2(P[2][1] - P[1][1], P[2][0] - P[1][0]);
+        for (let k = 0; k < 3; k++) { const ox = x + Math.cos(a + (k - 1) * 0.5) * 2, oy = y + Math.sin(a + (k - 1) * 0.5) * 2; leaf(c, ox, oy, 14, 3.6, a + (k - 1) * 0.35, 0.35); }
+      });
+      leaf(c, 50, 96, 34, 3.2, -Math.PI / 2 - 0.5, -0.1); leaf(c, 50, 96, 30, 3.2, -Math.PI / 2 + 0.55, 0.1);
+    },
+    pohutukawa(c) {   // brushes of fine stamens at the tips, two leathery leaves
+      stem(c, [[50, 98], [48, 74], [50, 60]], 3);
+      leaf(c, 49, 80, 24, 7, -2.6, 0.15); leaf(c, 49, 76, 24, 7, -0.55, -0.15);
+      [[50, 40, 15], [26, 52, 11], [74, 50, 11]].forEach(([x, y, r], i) => {
+        if (i) stem(c, [[50, 62], [x, y]], 2);
+        for (let k = 0; k < 22; k++) { const a = k / 22 * Math.PI * 2 + i, rr = r + Math.sin(k * 2.7) * 1.5; stem(c, [[x, y], [x + Math.cos(a) * rr, y + Math.sin(a) * rr]], 1.1); blob(c, x + Math.cos(a) * (rr + 1.4), y + Math.sin(a) * (rr + 1.4), 1.5, 1.5, 0, k, 0); }
+        blob(c, x, y, r * 0.3, r * 0.3, 0, i, 0.1);
+      });
+    },
+    kowhai(c) {   // curved hanging flowers along an arching branch, small leaflets
+      const P = [[12, 30], [50, 12], [90, 30]];
+      stem(c, P, 2.4);
+      for (let i = 0; i < 6; i++) { const [x, y] = along(...P, 0.12 + i * 0.15); stem(c, [[x, y], [x + 1, y + 6]], 1.4); leaf(c, x + 1, y + 6, 24 - Math.abs(i - 2.5) * 2, 5.5, Math.PI / 2 + 0.2, -0.3); }
+      const Q = [[30, 26], [24, 60], [16, 92]];
+      stem(c, Q, 1.4);
+      for (let i = 1; i < 7; i++) { const [x, y, a] = along(...Q, i / 7); blob(c, x - 4, y, 3.2, 2.2, a + 1.2, i, 0.08); blob(c, x + 4, y, 3.2, 2.2, a - 1.2, i + 2, 0.08); }
+    },
+    tiare(c) {   // seven narrow petals turning like a pinwheel
+      for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2 - Math.PI / 2, o = a + 0.45; cut(c, () => blob(c, 50 + Math.cos(o) * 21, 50 + Math.sin(o) * 21, 21, 8, a + 0.9, i, 0.05)); blob(c, 50 + Math.cos(o) * 21, 50 + Math.sin(o) * 21, 19.5, 6.8, a + 0.9, i, 0.05); }
+      cut(c, () => blob(c, 50, 50, 5, 5, 0, 1, 0));
+      blob(c, 50, 50, 2.4, 2.4, 0, 2, 0);
+    },
+    arcticPoppy(c) {   // a small round cup on a fine stem, a nodding bud beside it
+      stem(c, [[46, 98], [44, 70], [48, 44]], 1.8);
+      for (const a of [-0.9, 0.9]) blob(c, 48 + Math.sin(a) * 12, 32 - Math.cos(a) * 5, 12, 14, a * 0.7, 2, 0.08);
+      cut(c, () => blob(c, 48, 30, 13, 16, 0, 3, 0.06)); blob(c, 48, 30, 11.5, 14.5, 0, 3, 0.06);
+      stem(c, [[45, 82], [60, 60], [72, 58], [74, 66]], 1.6); blob(c, 74, 70, 4.2, 6, 0.2, 1, 0.05);
+      for (let i = 0; i < 4; i++) leaf(c, 46, 96, 16 + i * 2, 3.6, -Math.PI / 2 + (i - 1.5) * 0.6, 0);
+    },
+    cloudberry(c) {   // one round berry of many beads, beside a lobed leaf
+      stem(c, [[40, 98], [40, 70], [34, 50]], 2.2);
+      for (let r = 0; r < 4; r++) for (let k = 0; k <= r + 2; k++) { const x = 34 - (r + 2) * 4 + k * 8, y = 26 + r * 6.5; blob(c, x, y, 4.4, 4.2, 0, r * 3 + k, 0.08); }
+      leaf(c, 30, 46, 10, 3, -2.4, 0); leaf(c, 38, 46, 10, 3, -0.7, 0);
+      stem(c, [[40, 88], [58, 78], [64, 68]], 1.8);
+      for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + (i - 2) * 0.62; blob(c, 66 + Math.cos(a) * 12, 58 + Math.sin(a) * 12, 9, 7, a, i, 0.14); }
+      blob(c, 66, 60, 9, 9, 0, 1, 0.1);
+    },
+    gentian(c) {   // a deep trumpet opening into five points
+      stem(c, [[50, 98], [50, 90], [50, 82]], 3);
+      leaf(c, 50, 92, 22, 7, -2.6, 0.15); leaf(c, 50, 92, 22, 7, -0.55, -0.15);
+      c.beginPath(); c.moveTo(44, 84); c.bezierCurveTo(40, 66, 34, 50, 28, 36); c.lineTo(72, 36); c.bezierCurveTo(66, 50, 60, 66, 56, 84); c.closePath(); c.fill();
+      for (let i = 0; i < 5; i++) { const x = 28 + i * 11; leaf(c, x, 38, 14, 5.5, -Math.PI / 2 + (i - 2) * 0.32, 0); }
+      cut(c, () => { c.lineWidth = 1.1; for (let i = 1; i < 5; i++) { c.beginPath(); c.moveTo(50, 80); c.lineTo(28 + i * 8.8, 40); c.stroke(); } });
+    },
+    mango(c) {   // a leaning fruit on its stalk, long pointed leaves above
+      stem(c, [[40, 8], [44, 22], [48, 36]], 2);
+      leaf(c, 44, 22, 36, 6, -0.45, -0.1); leaf(c, 43, 18, 34, 6, -2.5, 0.12); leaf(c, 44, 26, 30, 5.5, 0.2, -0.15);
+      blob(c, 54, 66, 21, 28, -0.45, 2, 0.04);
+      blob(c, 46, 42, 6, 6, 0, 1, 0.05);
+    },
+    fig(c) {   // a broad lobed leaf, and a ripe fig on the branch
+      blob(c, 46, 52, 18, 18, 0, 1, 0.05);
+      blob(c, 46, 26, 12, 17, 0, 2, 0.08); blob(c, 24, 38, 11, 15, -0.75, 3, 0.08); blob(c, 68, 38, 11, 15, 0.75, 4, 0.08); blob(c, 28, 62, 10, 11, -0.5, 5, 0.08); blob(c, 64, 62, 10, 11, 0.5, 6, 0.08);
+      cut(c, () => { c.lineWidth = 1.3; [[46, 14], [16, 32], [76, 32], [22, 66], [70, 66]].forEach(([x, y]) => { c.beginPath(); c.moveTo(46, 66); c.quadraticCurveTo((46 + x) / 2, (66 + y) / 2 + 4, x * 0.8 + 46 * 0.2, y * 0.8 + 66 * 0.2); c.stroke(); }); });
+      stem(c, [[46, 66], [48, 82], [44, 98]], 2.6);
+      stem(c, [[48, 84], [66, 80], [76, 78]], 1.8); blob(c, 80, 84, 7.5, 9, -0.4, 2, 0.05); blob(c, 77, 75, 2, 2, 0, 1, 0);
+    },
+    // Three lines, as a menu's mark, found in nature: for the phone's menu.
+    // Each line a little different from the others (length, lean, sway), so
+    // they read as grown rather than ruled.
+    reeds(c) {   // three long blades, swaying, tapering to their tips
+      [[14, 27, 74, -0.03, 0.12], [20, 50, 66, 0.02, -0.16], [11, 73, 78, -0.01, 0.1]].forEach(([x, y, len, a, b]) => leaf(c, x, y, len, 6, a, b));
+    },
+    twigs(c) {   // three crooked twigs, a bud and a small leaf on each
+      [[[12, 29], [44, 21], [88, 28]], [[16, 52], [52, 57], [84, 48]], [[12, 74], [48, 70], [86, 77]]].forEach((P, i) => {
+        stem(c, P, 4.6 - i * 0.3);
+        const [x, y, a] = along(...P, 0.35 + i * 0.12); leaf(c, x, y, 13, 4, a - 0.9 * (i % 2 ? -1 : 1), 0.2);
+        blob(c, P[2][0], P[2][1], 3.4, 3, 0, i, 0.15);
+      });
+    },
+    pods(c) {   // three pea pods, curved, each with its seeds showing
+      [[50, 27, 37, 0.06, 1], [47, 51, 32, -0.08, 2], [52, 74, 35, 0.04, 3]].forEach(([x, y, w, r, k]) => {
+        leaf(c, x - w, y, w * 2, 9, r, r > 0 ? -0.08 : 0.08);
+        cut(c, () => { for (let n = 0; n < 5; n++) blob(c, x - w * 0.62 + n * w * 0.31, y + Math.sin(n * 1.3 + k) * 0.8, 2.9, 2.6, 0, n, 0.1); });
+        for (let n = 0; n < 5; n++) blob(c, x - w * 0.62 + n * w * 0.31, y + Math.sin(n * 1.3 + k) * 0.8, 1.9, 1.8, 0, n, 0.1);
+        stem(c, [[x + w, y + r * w], [x + w + 4, y - 3], [x + w + 2, y - 7]], 1.6);
+      });
+    },
+    flatStones(c) {   // three flat river stones, none quite level
+      [[50, 27, 31, 8.5, -0.04], [47, 50, 37, 9.5, 0.03], [53, 73, 33, 8.5, -0.02]].forEach(([x, y, w, h, r], i) => blob(c, x, y, w, h, r, i * 2 + 1, 0.16));
+    },
+    ripples(c) {   // three ripples, thick in the middle, thinning to their ends
+      [[27, 0.9, 0], [50, 1.1, 2], [73, 0.8, 4]].forEach(([y, amp, ph]) => {
+        for (let x = 12; x <= 88; x += 1) { const u = (x - 12) / 76, w = 1 + Math.sin(u * Math.PI) * 3.4; c.beginPath(); c.arc(x, y + Math.sin((x + ph * 7) / 8.5) * 3 * amp, w, 0, Math.PI * 2); c.fill(); }
+      });
+    },
+    willow(c) {   // three slender willow leaves, bowed this way and that
+      [[13, 28, 72, -0.06, 0.16], [17, 50, 70, 0.04, -0.2], [10, 72, 78, -0.02, 0.14]].forEach(([x, y, len, a, b]) => { leaf(c, x, y, len, 9, a, b); cut(c, () => stem(c, [[x + 4, y + a * 4], [x + len * 0.5, y + b * len * 0.5 + a * len * 0.5], [x + len - 8, y + a * len]], 0.9)); });
+    },
+  };
+  // The site's own shapes come first; each wild plant is added after them.
+  const BASE = EMBLEMS.length;
+  // Fish and other creatures of each part of the world, drawn in the same
+  // hand as the plants: a fish is a body, a tail, fins, an eye and gill cut
+  // in, with each kind's own marks (spots, bands, whiskers, spines).
+  function fish(c, o) {
+    const { L = 62, H = 15, x = 55, y = 50, tail = 'fork', seed = 1 } = o, nose = x + L / 2, back = x - L / 2;
+    // Fins under the body, so the body sits over their roots.
+    if (o.dorsal !== 0) leaf(c, x + L * (o.dx ?? 0.08), y - H * 0.7, H * (o.dorsal || 1) * 1.15, H * 0.42, -Math.PI / 2 - (o.sweep ?? 0.85), 0.25);
+    if (o.anal !== 0) leaf(c, x - L * 0.12, y + H * 0.7, H * (o.anal || 0.75), H * 0.32, Math.PI / 2 + (o.sweep ?? 0.85), -0.25);
+    if (o.second) leaf(c, x - L * 0.26, y - H * 0.6, H * 0.6, H * 0.22, -Math.PI / 2 - 1, 0.2);
+    // The tail.
+    const tl = L * (o.tl || 0.3);
+    if (tail === 'fork') { leaf(c, back + 5, y, tl, H * 0.42, Math.PI - 0.55, -0.12); leaf(c, back + 5, y, tl, H * 0.42, Math.PI + 0.55, 0.12); }
+    else if (tail === 'fan') { for (const a of [-0.5, -0.17, 0.17, 0.5]) leaf(c, back + 6, y, tl * (1.05 - Math.abs(a) * 0.3), H * 0.36, Math.PI + a, a * 0.4); }
+    else if (tail === 'round') blob(c, back - tl * 0.05, y, tl * 0.55, H * 0.75, 0, seed + 3, 0.08);
+    else if (tail === 'trail') { leaf(c, back + 6, y, tl * 1.2, H * 0.5, Math.PI - 0.35, -0.3); leaf(c, back + 6, y, tl * 1.1, H * 0.45, Math.PI + 0.3, 0.3); }
+    // The body: fuller toward the head, drawn out toward the tail.
+    blob(c, x + L * 0.06, y, L * 0.44, H, o.tilt || 0, seed, 0.05);
+    leaf(c, x + L * 0.1, y, L * 0.55, H * 0.85, Math.PI, 0);
+    if (o.hump) blob(c, x + L * 0.05, y - H * 0.5, L * 0.22, H * 0.6, -0.15, seed + 2, 0.06);
+    cut(c, () => {
+      // Eye, gill line, then the kind's marks.
+      blob(c, nose - L * 0.13, y - H * 0.25, 2.3, 2.3, 0, 1, 0);
+      c.lineWidth = 1.4; c.lineCap = 'round'; c.beginPath();
+      for (let t = 0; t <= 1; t += 0.1) { const a = -0.9 + t * 1.8; c.lineTo(nose - L * 0.26 + Math.cos(a) * -H * 0.25, y + Math.sin(a) * H * 0.6); }
+      c.stroke();
+      (o.spots || []).forEach(([u, v, r]) => blob(c, x + u * L / 2, y + v * H, r, r, 0, u * 9, 0.1));
+      (o.bands || []).forEach((u) => stem(c, [[x + u * L / 2, y - H * 1.1], [x + u * L / 2 + 2, y], [x + u * L / 2, y + H * 1.1]], 2.2));
+      if (o.lateral) stem(c, [[back + 8, y + 1], [x, y - 1], [nose - L * 0.3, y - 2]], 1.2);
+    });
+    if (o.pec !== 0) leaf(c, nose - L * 0.3, y + H * 0.25, H * (o.pec || 0.6), H * 0.24, Math.PI * 0.82, 0.2);
+    if (o.whiskers) { stem(c, [[nose - 2, y + 2], [nose + 6, y + 8], [nose + 4, y + 18]], 1.4); stem(c, [[nose - 3, y + 3], [nose + 2, y + 12], [nose - 4, y + 20]], 1.2); }
+    if (o.barbels) { stem(c, [[nose - 1, y + 1], [nose + 5, y + 5]], 1.2); }
+    if (o.jaw) leaf(c, nose - 6, y + H * 0.15, 10, 3, 0.5, -0.3);
+    if (o.spines) for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; leaf(c, x + L * 0.06 + Math.cos(a) * L * 0.42, y + Math.sin(a) * H * 0.95, 6, 1.8, a, 0); }
+  }
+  Object.assign(PLANTS, {
+    lakeTrout(c) { fish(c, { L: 66, H: 13, seed: 2, spots: [[0.1, -0.4, 1.4], [0.35, -0.5, 1.3], [-0.15, -0.3, 1.3], [-0.4, -0.2, 1.2], [0.2, 0.15, 1.2], [-0.25, 0.25, 1.1], [0.5, -0.1, 1.1]], second: 1 }); },
+    salmon(c) { fish(c, { L: 70, H: 14, seed: 4, jaw: 1, hump: 1, tl: 0.26, spots: [[-0.2, -0.45, 1.3], [-0.45, -0.25, 1.2], [0.05, -0.55, 1.2]], second: 1, lateral: 1 }); },
+    sardine(c) { fish(c, { L: 66, H: 11, seed: 5, dorsal: 0.8, anal: 0.5, lateral: 1, spots: [[0.42, -0.2, 1.3], [0.28, -0.25, 1.1], [0.14, -0.28, 1]] }); },
+    herring(c) { fish(c, { L: 68, H: 12.5, seed: 6, dorsal: 0.85, anal: 0.5, tl: 0.33, lateral: 1 }); },
+    catfish(c) { fish(c, { L: 68, H: 12, seed: 7, tail: 'round', tl: 0.24, dorsal: 0.8, anal: 1.1, sweep: 1.2, whiskers: 1 }); },
+    angelfish(c) { fish(c, { L: 44, H: 21, x: 58, seed: 8, tail: 'fan', tl: 0.5, dorsal: 1.45, anal: 1.35, sweep: 1.1, dx: -0.05, bands: [0.15, -0.3] }); },
+    piranha(c) { fish(c, { L: 56, H: 20, seed: 9, tl: 0.32, dorsal: 0.8, anal: 0.9, jaw: 1, spots: [[0.1, -0.3, 1.2], [-0.15, -0.1, 1.2], [0.25, 0.1, 1.1], [-0.3, 0.2, 1.1], [0, 0.35, 1.1]] }); },
+    koi(c) { fish(c, { L: 64, H: 15, seed: 10, tail: 'trail', tl: 0.32, dorsal: 1.4, pec: 1.2, barbels: 1, spots: [[0.15, -0.3, 4.5], [-0.25, 0.1, 3.8]] }); },
+    carp(c) { fish(c, { L: 64, H: 17, seed: 11, tl: 0.3, dorsal: 1.2, barbels: 1, lateral: 1 }); },
+    clownfish(c) { fish(c, { L: 54, H: 17, seed: 12, tail: 'round', tl: 0.28, dorsal: 1.1, anal: 0.9, sweep: 1, bands: [0.48, 0.0, -0.5] }); },
+    tilapia(c) { fish(c, { L: 58, H: 19, seed: 13, tail: 'round', tl: 0.26, dorsal: 1.3, anal: 1, sweep: 1.15, bands: [0.3, -0.05, -0.35] }); },
+    barramundi(c) { fish(c, { L: 68, H: 15, seed: 14, tail: 'round', tl: 0.24, hump: 1, second: 1, jaw: 1, lateral: 1 }); },
+    snapper(c) { fish(c, { L: 60, H: 18, seed: 15, tl: 0.3, dorsal: 1.2, hump: 1, spots: [[0.1, -0.35, 1.3], [-0.12, -0.25, 1.2], [-0.32, -0.1, 1.1], [0.3, -0.45, 1.1]] }); },
+    pufferfish(c) { fish(c, { L: 46, H: 21, x: 56, seed: 16, tail: 'fan', tl: 0.35, dorsal: 0.5, anal: 0.5, spines: 1, spots: [[0.1, -0.4, 1.5], [-0.2, -0.3, 1.4], [0.25, 0.2, 1.3], [-0.15, 0.25, 1.4]] }); },
+    arcticChar(c) { fish(c, { L: 68, H: 13, seed: 17, second: 1, spots: [[0.15, -0.2, 1.6], [-0.1, 0.1, 1.5], [-0.35, -0.15, 1.5], [0.38, 0.05, 1.4], [-0.5, 0.1, 1.2]] }); },
+    monarchButterfly(c) {   // four wings, veined and dotted at the edges, about a slim body
+      blob(c, 34, 38, 22, 15, -0.55, 1, 0.08); blob(c, 66, 38, 22, 15, 0.55, 2, 0.08);
+      blob(c, 38, 64, 15, 12, 0.5, 3, 0.08); blob(c, 62, 64, 15, 12, -0.5, 4, 0.08);
+      cut(c, () => {
+        for (const s of [-1, 1]) {
+          [[-0.9, 30], [-0.45, 34], [-0.05, 30]].forEach(([a, r]) => stem(c, [[50 + s * 4, 44], [50 + s * (6 + Math.cos(a) * r * 0.5), 44 + Math.sin(a) * r * 0.5], [50 + s * Math.cos(a) * r, 44 + Math.sin(a) * r]], 1.4));
+          [[0.5, 22], [1.0, 20]].forEach(([a, r]) => stem(c, [[50 + s * 4, 52], [50 + s * Math.cos(a) * r, 52 + Math.sin(a) * r]], 1.3));
+          for (let i = 0; i < 6; i++) { const a = -1.3 + i * 0.32; blob(c, 50 + s * (Math.cos(a) * 36 - 2), 40 + Math.sin(a) * 22, 1.3, 1.3, 0, i, 0); }
+        }
+        stem(c, [[50, 24], [50, 80]], 7);
+      });
+      stem(c, [[50, 30], [50, 76]], 4.4); blob(c, 50, 27, 3.4, 3.4, 0, 1, 0);
+      stem(c, [[49, 25], [44, 14], [40, 10]], 1.2); stem(c, [[51, 25], [56, 14], [60, 10]], 1.2);
+    },
+    dragonfly(c) {   // a long body, a round head, two pairs of long veined wings
+      for (const s of [-1, 1]) { leaf(c, 50, 33, 42, 8.5, s > 0 ? -0.2 : Math.PI + 0.2, s * 0.1); leaf(c, 50, 39, 38, 7.5, s > 0 ? 0.25 : Math.PI - 0.25, -s * 0.1); }
+      cut(c, () => { for (const s of [-1, 1]) { stem(c, [[52 * 1, 33], [50 + s * 36, 33 - 6]], 1.1); stem(c, [[50, 39], [50 + s * 32, 39 + 8]], 1.1); } stem(c, [[50, 22], [50, 94]], 7); });
+      stem(c, [[50, 30], [51, 62], [50, 94]], 4); blob(c, 50, 24, 5.5, 4.6, 0, 2, 0.05);
+    },
+    snail(c) {   // a coiled shell on a long soft body, two feelers raised
+      stem(c, [[14, 80], [48, 82], [80, 76]], 10); stem(c, [[78, 78], [84, 66], [86, 62]], 7);
+      stem(c, [[84, 64], [86, 52], [88, 46]], 1.6); stem(c, [[86, 64], [92, 54], [97, 52]], 1.5);
+      cut(c, () => blob(c, 44, 52, 26, 25, 0, 2, 0.04));
+      blob(c, 44, 52, 24, 23, 0, 2, 0.04);
+      cut(c, () => { c.lineWidth = 2.4; c.lineCap = 'round'; c.beginPath(); for (let t = 0; t <= 1; t += 0.01) { const a = t * Math.PI * 4.4, r = 2 + t * 19; c.lineTo(44 + Math.cos(a) * r, 52 + Math.sin(a) * r * 0.95); } c.stroke(); });
+    },
+    starfish(c) {   // five tapering arms about a soft heart, dotted
+      for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i * Math.PI * 2 / 5 + Math.sin(i * 2.1) * 0.06; leaf(c, 50 + Math.cos(a) * 4, 52 + Math.sin(a) * 4, 42 + Math.sin(i * 1.7) * 3, 14, a, 0.12 * Math.sin(i * 3)); }
+      blob(c, 50, 52, 13, 13, 0, 3, 0.08);
+      cut(c, () => { for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i * Math.PI * 2 / 5; for (let j = 1; j < 5; j++) blob(c, 50 + Math.cos(a) * (6 + j * 7), 52 + Math.sin(a) * (6 + j * 7), 1.5 - j * 0.15, 1.5 - j * 0.15, 0, j, 0); } blob(c, 50, 52, 2, 2, 0, 1, 0); });
+    },
+    scallop(c) {   // a ribbed fan with a scalloped edge, two small ears at the hinge
+      c.beginPath(); c.moveTo(50, 82); c.arc(50, 82, 42, -Math.PI + 0.32, -0.32); c.closePath(); c.fill();
+      for (let i = 0; i <= 10; i++) { const a = -Math.PI + 0.32 + i / 10 * (Math.PI - 0.64); blob(c, 50 + Math.cos(a) * 41, 82 + Math.sin(a) * 41, 5.2, 5.2, 0, i, 0.05); }
+      blob(c, 38, 84, 9, 5.5, 0.15, 3, 0.06); blob(c, 62, 84, 9, 5.5, -0.15, 4, 0.06);
+      cut(c, () => { for (let i = 1; i < 10; i++) { const a = -Math.PI + 0.32 + i / 10 * (Math.PI - 0.64); stem(c, [[50 + Math.cos(a) * 7, 80 + Math.sin(a) * 7], [50 + Math.cos(a) * 40, 82 + Math.sin(a) * 40]], 1.8); } });
+    },
+    hummingbird(c) {   // a small body tilted up, a long needle beak, one wing raised, a forked tail
+      leaf(c, 42, 64, 26, 5, 2.2, 0.15); leaf(c, 42, 64, 22, 4.5, 2.6, -0.1);
+      blob(c, 52, 56, 18, 9, -0.6, 1, 0.06); blob(c, 65, 41, 8, 7.5, 0, 2, 0.05);
+      stem(c, [[70, 38], [82, 33], [95, 28]], 1.8);
+      petal(c, 50, 52, 40, 11, -1.95, 0.3, 2.4);
+      cut(c, () => blob(c, 66.5, 39.5, 1.7, 1.7, 0, 1, 0));
+    },
+    gecko(c) {   // a curving body and tail, four splayed legs with round toe pads
+      stem(c, [[50, 18], [48, 48], [54, 72], [42, 92], [26, 88]], 9);
+      blob(c, 50, 16, 7, 9, 0, 2, 0.05);
+      [[[49, 34], [36, 30], [28, 20]], [[50, 34], [64, 30], [72, 20]], [[52, 62], [66, 66], [72, 78]], [[51, 62], [38, 68], [32, 80]]].forEach((P) => {
+        stem(c, P, 3.6); const [ex, ey] = P[2], [px, py] = P[1], a = Math.atan2(ey - py, ex - px);
+        for (const d of [-0.7, 0, 0.7]) blob(c, ex + Math.cos(a + d) * 5, ey + Math.sin(a + d) * 5, 2, 2, 0, d * 3, 0);
+      });
+      cut(c, () => { blob(c, 46.5, 12, 1.5, 1.5, 0, 1, 0); blob(c, 53.5, 12, 1.5, 1.5, 0, 1, 0); });
+    },
+    honeyBee(c) {   // a banded body, round head, two clear wings outlined
+      for (const s of [-1, 1]) { blob(c, 50 + s * 18, 38, 16, 10, s * 0.55, 2, 0.06); cut(c, () => blob(c, 50 + s * 18, 38, 13.5, 7.6, s * 0.55, 2, 0.06)); }
+      cut(c, () => blob(c, 50, 60, 15, 22, 0, 1, 0.05));
+      blob(c, 50, 60, 13, 20, 0, 1, 0.05); blob(c, 50, 34, 8.5, 8, 0, 3, 0.05);
+      cut(c, () => [52, 61, 70].forEach((y) => stem(c, [[36, y], [50, y + 2], [64, y]], 3)));
+      leaf(c, 50, 79, 8, 3, Math.PI / 2, 0);
+      stem(c, [[47, 28], [42, 18], [36, 15]], 1.3); stem(c, [[53, 28], [58, 18], [64, 15]], 1.3);
+    },
+    seaTurtle(c) {   // a domed shell marked with plates, a head and four flippers
+      leaf(c, 32, 40, 30, 10, -2.45, 0.2); leaf(c, 68, 40, 30, 10, -0.7, -0.2);
+      leaf(c, 36, 72, 16, 6, 2.35, 0); leaf(c, 64, 72, 16, 6, 0.8, 0);
+      blob(c, 50, 15, 7, 9, 0, 2, 0.05); leaf(c, 50, 82, 9, 3, Math.PI / 2, 0);
+      cut(c, () => blob(c, 50, 52, 27, 31, 0, 1, 0.04));
+      blob(c, 50, 52, 25, 29, 0, 1, 0.04);
+      cut(c, () => { c.lineWidth = 1.6; c.lineJoin = 'round'; c.beginPath(); for (let i = 0; i <= 6; i++) { const a = i / 6 * Math.PI * 2 + Math.PI / 6; c.lineTo(50 + Math.cos(a) * 10, 52 + Math.sin(a) * 12); } c.stroke(); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + Math.PI / 6; c.beginPath(); c.moveTo(50 + Math.cos(a) * 10, 52 + Math.sin(a) * 12); c.lineTo(50 + Math.cos(a) * 22, 52 + Math.sin(a) * 26); c.stroke(); } blob(c, 47, 13, 1.3, 1.3, 0, 1, 0); blob(c, 53, 13, 1.3, 1.3, 0, 1, 0); });
+    },
+    kiwi(c) {   // a round body, small head, a long curved beak to the ground, two legs
+      blob(c, 44, 54, 30, 24, 0.08, 1, 0.06); blob(c, 72, 40, 10, 9, 0, 2, 0.05);
+      stem(c, [[80, 44], [89, 60], [93, 84]], 2.6);
+      stem(c, [[40, 74], [38, 92]], 3); stem(c, [[54, 74], [57, 92]], 3);
+      [[38, 92], [57, 92]].forEach(([x, y]) => { stem(c, [[x, y], [x + 8, y + 2]], 1.6); stem(c, [[x, y], [x - 6, y + 2]], 1.6); });
+      cut(c, () => { blob(c, 75, 37, 1.6, 1.6, 0, 1, 0); for (let i = 0; i < 9; i++) stem(c, [[24 + i * 5, 42 + (i % 3) * 8], [27 + i * 5, 50 + (i % 3) * 8]], 1); });
+    },
+    jellyfish(c) {   // a bell trailing ruffled arms and fine tentacles
+      blob(c, 50, 32, 28, 20, 0, 1, 0.04);
+      cut(c, () => blob(c, 50, 50, 32, 8, 0, 2, 0.05));
+      for (let i = 0; i < 7; i++) { const x = 28 + i * 7.3; stem(c, [[x, 42], [x + Math.sin(i) * 6, 66], [x - Math.sin(i * 1.3) * 5, 94]], 1.4); }
+      for (const s of [-1, 1]) stem(c, [[50 + s * 5, 42], [50 + s * 12, 58], [50 + s * 4, 74], [50 + s * 10, 88]], 5);
+      cut(c, () => { c.lineWidth = 1.4; c.beginPath(); for (let t = 0; t <= 1; t += 0.05) { const a = Math.PI + t * Math.PI; c.lineTo(50 + Math.cos(a) * 18, 36 + Math.sin(a) * 11); } c.stroke(); });
+    },
+  });
+  const AT = Object.fromEntries(['tree', 'olive', 'fern', 'mushrooms', 'mapleSeeds', 'pinecone', 'dandelion', 'stones', 'poppyHead', 'rosette', 'spiralStar', 'slitDisc', 'daisy', 'tulip', 'clover', 'berries', 'quatrefoil', 'sun', 'seedRing'].map((n, i) => [n, i]));
+  for (const [n, f] of Object.entries(PLANTS)) { AT[n] = EMBLEMS.length; EMBLEMS.push(f); }
+  // Each plant's name as a visitor reads it.
+  const NAMES = { mapleSeeds: 'Maple seeds', poppyHead: 'Poppy head', mapleLeaf: 'Maple leaf', pricklyPear: 'Prickly pear', calPoppy: 'California poppy', cherryBlossom: 'Cherry blossom', stones: 'River stones', pinecone: 'Pine cone', seedRing: 'Ring of seeds', oak: 'Oak and acorn', mushrooms: 'Mushrooms', berries: 'Berries', peepal: 'Peepal leaf', banana: 'Banana leaf', pitcher: 'Pitcher plant', birdOfParadise: 'Bird of paradise', kangarooPaw: 'Kangaroo paw', pohutukawa: 'Pōhutukawa', lakeTrout: 'Lake trout', arcticChar: 'Arctic char', monarchButterfly: 'Monarch butterfly', honeyBee: 'Honey bee', seaTurtle: 'Sea turtle', kowhai: 'Kōwhai', arcticPoppy: 'Arctic poppy' };
+  // A line on each plant and creature, shown when its glyph in the footer
+  // is clicked.
+  const NOTES = {
+    agave: 'A desert succulent that grows for decades, flowers once on a towering stalk, then dies. Its heart is the source of tequila and mezcal.',
+    aloe: 'A succulent of Africa and Arabia whose thick leaves hold a cooling gel, used on burns for thousands of years.',
+    angelfish: 'A tall, flat reef fish of the Caribbean and tropical Atlantic, often seen in pairs, grazing sponges off the coral.',
+    arcticChar: 'The most northerly freshwater fish in the world, living in cold lakes and coastal waters all around the Arctic.',
+    arcticPoppy: 'One of the most northern flowers on Earth; its cup turns to follow the sun, warming the bloom inside.',
+    bamboo: 'A grass, not a tree: some kinds grow nearly a metre in a day, and many flower all at once only every few decades.',
+    banana: 'A giant herb rather than a tree: its trunk is tightly rolled leaves, first grown in New Guinea thousands of years ago.',
+    banksia: 'An Australian shrub whose flower spikes turn into woody cones that often open only after a bushfire.',
+    baobab: 'The upside-down tree of the African savanna: its swollen trunk stores water, and some have stood for over a thousand years.',
+    barramundi: 'A big silver fish of northern Australia’s rivers and coasts; its name means large-scaled river fish in an Aboriginal language.',
+    berries: 'Wild berries are among the first foods people gathered, and a feast for birds that carry their seeds far and wide.',
+    birdOfParadise: 'A South African flower shaped like a bird’s head; sunbirds land on it, and their weight opens it to release pollen.',
+    calPoppy: 'California’s state flower: its silky orange cups close at night and on cloudy days.',
+    carp: 'A sturdy freshwater fish, farmed in South Asia and China for thousands of years; rohu and catla are its kin in Indian rivers.',
+    catfish: 'Named for its whiskers, which taste and feel the river bottom; Mexico’s rivers and lakes hold many of its kinds.',
+    cherryBlossom: 'Sakura: in Japan, its brief bloom each spring is a reminder of how fleeting beauty is, celebrated under the trees.',
+    cloudberry: 'An amber berry of northern bogs and tundra, prized across Scandinavia and pictured on Finland’s two-euro coin.',
+    clover: 'A low meadow plant that feeds the soil with nitrogen; the rare four-leaf kind is a sign of luck.',
+    clownfish: 'A small orange fish that lives among the stinging arms of sea anemones, protected by a coat of mucus.',
+    daisy: 'The day’s eye: it opens at dawn and closes at dusk, and each head is really hundreds of tiny flowers.',
+    dandelion: 'Its golden flower becomes a clock of seeds, each with its own parachute that can drift for miles.',
+    dogwood: 'Its four white petals are really bracts around a small cluster of true flowers; it blooms before its leaves in spring.',
+    dragonfly: 'An ancient insect, flying for over 300 million years; it spends most of its life in the water before taking to the air.',
+    edelweiss: 'A woolly white star of high Alpine rock, a symbol of the mountains and of daring to climb for it.',
+    eucalyptus: 'The gum tree of Australia, with hundreds of kinds; koalas live almost entirely on its fragrant leaves.',
+    fern: 'One of the oldest plant families, older than the dinosaurs; it spreads by spores rather than seeds.',
+    fig: 'One of the first plants people farmed; its flowers bloom hidden inside the fruit, pollinated by a tiny wasp.',
+    frangipani: 'A tropical tree with waxy, sweetly scented flowers, strongest at night to draw in moths.',
+    gecko: 'A small lizard whose toe pads hold millions of tiny hairs, letting it run up walls and across ceilings.',
+    gentian: 'An Alpine flower of an intense deep blue, which opens only in sunlight; its root gives a bitter tonic.',
+    ginkgo: 'A living fossil, unchanged for some 200 million years; its fan-shaped leaves turn pure gold in autumn.',
+    heliconia: 'A tropical flower of bright, beak-like bracts, made for hummingbirds to sip from.',
+    herring: 'A small silver fish of the North Sea and Baltic that moves in vast shoals; it fed Northern Europe for centuries.',
+    hibiscus: 'A large bright flower of the Pacific islands, worn behind the ear; each bloom lasts only a day.',
+    honeyBee: 'A colony can hold tens of thousands of bees; to make a jar of honey they visit millions of flowers.',
+    hummingbird: 'The smallest birds, found only in the Americas; their wings beat so fast they hum, and they can fly backwards.',
+    jasmine: 'A climbing shrub whose small white flowers open at dusk with a scent that fills the night.',
+    jellyfish: 'Older than the dinosaurs: no brain, no bones, a body that is almost all water, drifting with the currents.',
+    kangarooPaw: 'A Western Australian flower shaped like a furry paw, its velvet hairs dusting the birds that feed on it.',
+    kiwi: 'New Zealand’s flightless national bird: it hunts by smell at night, with nostrils at the tip of its long beak.',
+    koi: 'Coloured carp bred in Japan for centuries; they can live for decades, and stand for perseverance.',
+    koru: 'The unfurling silver fern frond, a Māori symbol of new life, growth and peace.',
+    kowhai: 'A New Zealand tree whose golden, bell-shaped flowers come in spring, a favourite of the tūī.',
+    lakeTrout: 'A deep, cold-water fish native to the Great Lakes, able to live for decades in the chill below.',
+    lavender: 'A fragrant Mediterranean herb whose name comes from the Latin to wash; the Romans scented their baths with it.',
+    lotus: 'It rises clean from muddy water, a symbol of purity across Asia; its seeds can sprout after centuries.',
+    mango: 'The king of fruits in South Asia, grown there for over four thousand years, its blossom a sign of spring.',
+    mapleLeaf: 'The maple’s leaf turns red and gold in autumn; its sap is boiled down each spring into syrup.',
+    mapleSeeds: 'Maple keys: winged seeds that spin like helicopters as they fall, carried away from the parent tree.',
+    monarchButterfly: 'Each autumn monarchs fly thousands of kilometres from Canada to the forests of Mexico, a journey no single butterfly makes twice.',
+    monstera: 'A tropical climber of Central America whose leaves split and open as they grow, letting wind and light through.',
+    mushrooms: 'The fruit of a vast web of threads underground that links the roots of a forest’s trees.',
+    oak: 'A tree that can live a thousand years, home to hundreds of creatures; a single acorn holds its whole future.',
+    olive: 'Grown around the Mediterranean for six thousand years; its branch is a sign of peace.',
+    palm: 'Most palms grow from a single bud at the top; the date palm has fed desert peoples since ancient times.',
+    passionflower: 'Its crown of fine filaments makes one of the most intricate flowers of the tropical Americas.',
+    peepal: 'The sacred fig of India, with heart-shaped leaves; the Buddha is said to have found enlightenment beneath one.',
+    pineapple: 'Native to South America: each fruit is many small fruits fused together, and the plant can take two years to bear one.',
+    pinecone: 'A pine’s cone opens in dry weather to free its seeds and closes again in the damp.',
+    piranha: 'A sharp-toothed river fish of the Amazon basin, more often a scavenger than the hunter of its reputation.',
+    pitcher: 'A carnivorous plant whose leaves form slippery cups that catch insects and digest them.',
+    pohutukawa: 'New Zealand’s Christmas tree, covered in crimson flowers in December, clinging to coastal cliffs.',
+    pomegranate: 'An ancient fruit of Persia filled with hundreds of jewel-like seeds, a symbol of plenty.',
+    poppyHead: 'The seed head of the poppy, a small pepper-pot that shakes its seeds out through holes in its crown.',
+    pricklyPear: 'A cactus of flat, jointed pads; its fruit and pads are eaten across Mexico, and it appears on the Mexican flag.',
+    protea: 'South Africa’s national flower, named for the shape-shifting god Proteus, so varied are its forms.',
+    pufferfish: 'It swallows water to swell into a spiny ball when threatened; many carry a poison strong enough to kill.',
+    rose: 'Grown in Persia for thousands of years for its scent; rose water flavours food and drink across the region.',
+    saguaro: 'A cactus of the Sonoran Desert that can live 150 years; it may take seventy of them to grow its first arm.',
+    salmon: 'Born in rivers, it spends years at sea, then swims back upstream to the very stream it hatched in.',
+    sardine: 'A small silver fish of the Mediterranean and Pacific coasts, moving in shimmering shoals that feed whole seas.',
+    scallop: 'A shell with up to two hundred tiny eyes along its edge; it swims by clapping its two halves together.',
+    seaTurtle: 'An ancient mariner that crosses whole oceans and returns to the beach where it hatched to lay its eggs.',
+    snail: 'It carries its home on its back, sealing itself in to wait out dry weather, and leaves a silver trail.',
+    snapper: 'Tāmure: a pink-gold fish of New Zealand’s coastal waters, long a staple of Māori fishing.',
+    starfish: 'A sea star has no brain and no blood; it can regrow a lost arm, and has an eye at the tip of each one.',
+    stones: 'River stones are worn smooth over thousands of years by the water that carried them.',
+    sun: 'The sun of the long Arctic summer, which in midsummer never sets.',
+    thistle: 'A prickly wildflower, the emblem of Scotland, said to have once guarded a sleeping army by stinging its attackers.',
+    tiare: 'The Tahitian gardenia, a white star-shaped flower worn behind the ear and woven into garlands.',
+    tilapia: 'A fish of African lakes and rivers, and of the Sea of Galilee; the mother carries her young in her mouth.',
+    trillium: 'A woodland flower with everything in threes, Ontario’s emblem, which can take years to bloom for the first time.',
+    tulip: 'A wildflower of the mountains of Central Asia, prized by Ottoman sultans before it reached Holland.',
+    wattle: 'Golden wattle, Australia’s national flower: its fluffy yellow balls cover the bush in late winter.',
+  };
+  const plantName = (n) => NAMES[n] || n[0].toUpperCase() + n.slice(1).replace(/([A-Z])/g, (m) => ' ' + m.toLowerCase());
+  // Seven plants, a fish and two other creatures for each part of the world (assets/places.json says which
+  // part each time zone, and so each country, is in).
+  const REGIONS = {
+    greatLakes: ['the Great Lakes', 'trillium mapleLeaf mapleSeeds pinecone oak fern berries lakeTrout monarchButterfly dragonfly'],
+    pacificNW: ['the Pacific Northwest', 'fern dogwood pinecone mushrooms mapleLeaf berries oak salmon snail dragonfly'],
+    california: ['California', 'calPoppy oak pinecone agave pricklyPear berries fern sardine hummingbird starfish'],
+    desert: ['the desert and Mexico', 'saguaro agave pricklyPear daisy calPoppy monstera passionflower catfish gecko monarchButterfly'],
+    caribbean: ['the Caribbean and the tropical Americas', 'heliconia frangipani monstera palm passionflower pineapple fern angelfish seaTurtle starfish'],
+    southAmerica: ['South America', 'passionflower pineapple heliconia palm pinecone fern berries piranha hummingbird gecko'],
+    northernEurope: ['Northern Europe', 'oak thistle clover dandelion mushrooms fern berries herring honeyBee snail'],
+    alps: ['the Alps', 'edelweiss gentian pinecone dandelion mushrooms clover fern lakeTrout honeyBee dragonfly'],
+    mediterranean: ['the Mediterranean', 'olive lavender poppyHead fig berries daisy pinecone sardine scallop starfish'],
+    middleEast: ['the Middle East and Central Asia', 'palm pomegranate rose tulip jasmine olive fig tilapia honeyBee gecko'],
+    southAsia: ['South Asia', 'lotus peepal jasmine mango bamboo palm banana carp seaTurtle dragonfly'],
+    eastAsia: ['East Asia', 'cherryBlossom ginkgo bamboo lotus pinecone mapleLeaf mushrooms koi dragonfly seaTurtle'],
+    southeastAsia: ['Southeast Asia', 'pitcher banana lotus palm bamboo mango fern clownfish gecko dragonfly'],
+    africa: ['Africa', 'protea baobab aloe birdOfParadise daisy palm fern tilapia gecko seaTurtle'],
+    australia: ['Australia', 'eucalyptus wattle banksia kangarooPaw daisy fern koru barramundi starfish gecko'],
+    newZealand: ['New Zealand', 'koru fern pohutukawa kowhai berries mushrooms pinecone snapper kiwi starfish'],
+    pacific: ['the Pacific Islands', 'tiare hibiscus palm banana heliconia fern berries pufferfish seaTurtle starfish'],
+    polar: ['the far north and south', 'arcticPoppy cloudberry berries dandelion mushrooms stones sun arcticChar jellyfish starfish'],
+  };
+  // Which shape each sentence gets: the new rosette, spiral star and slit disc
+  // take their turns among the old ones.
+  const SEQ = [0, 9, 2, 3, 4, 10, 6, 11];
+  // The tree again at the end, so the shapes come back round to it.
+  EMBLEMS.push(EMBLEMS[0]);
+  // Where the viewer is, once they have said so: the plants of their part of
+  // the world stand in for the site's own shapes everywhere a shape is drawn.
+  let PLACE = null, placeKey = '';
+  const DEFAULT_CYCLE = [...Array(BASE).keys()];
+  const KEY_OF = Object.fromEntries(Object.entries(AT).map(([n, i]) => [i, n]));
+  const cycle = () => (PLACE ? [0, ...PLACE] : DEFAULT_CYCLE);
+  const place = (k) => (!PLACE || k === 0 || k >= BASE ? k : PLACE[(k - 1) % PLACE.length]);
+  const nextIn = (k) => { const C = cycle(), i = C.indexOf(k); return C[(i + 1) % C.length]; };
+  function setPlace(key) {
+    placeKey = REGIONS[key] ? key : '';
+    PLACE = placeKey ? REGIONS[placeKey][1].split(' ').map((n) => AT[n]) : null;
+    if (fields) ensureFields();
+  }
+  const ER = 280;   // each field's size, in its own pixels
+  let fieldOf = null;
+  function ensureFields(extra = []) {
+    if (!fields) return;
+    for (const k of [...DEFAULT_CYCLE, EMBLEMS.length - 1, ...(PLACE || []), ...extra]) if (!fields[k]) fields[k] = k === EMBLEMS.length - 1 && fields[0] ? fields[0] : fieldOf(k);
+  }
+  let inkTex = null, inkClump = null;
+  let fields = null, grain = null, flowX = null, flowY = null, logoField = null, logoSeed = null, logoFlowX = null, logoFlowY = null;
+  const LW = 671, LH = 142;   // the logo file's size
+  const FW = LW * 2, FH = LH * 2;   // the logo at the foot, drawn at twice its file's size
+  let footField = null;
+  // Exact distance to the nearest point that is (or isn't) inside the shape,
+  // by the two-pass method of Felzenszwalb and Huttenlocher.
+  function edt(inside, W = ER, H = ER) {
+    const INF = 1e10, n = Math.max(W, H), f = new Float64Array(W * H), d = new Float64Array(n), v = new Int32Array(n), z = new Float64Array(n + 1);
+    for (let i = 0; i < W * H; i++) f[i] = inside[i] ? 0 : INF;
+    const pass = (len, get, set) => {
+      let k = 0; v[0] = 0; z[0] = -INF; z[1] = INF;
+      for (let q = 1; q < len; q++) {
+        let s;
+        do { const p = v[k]; s = ((get(q) + q * q) - (get(p) + p * p)) / (2 * q - 2 * p); if (s <= z[k]) k--; else break; } while (k >= 0);
+        k++; v[k] = q; z[k] = s; z[k + 1] = INF;
+      }
+      k = 0;
+      for (let q = 0; q < len; q++) { while (z[k + 1] < q) k++; d[q] = (q - v[k]) ** 2 + get(v[k]); }
+      for (let q = 0; q < len; q++) set(q, d[q]);
+    };
+    for (let x = 0; x < W; x++) pass(H, (y) => f[y * W + x], (y, val) => { f[y * W + x] = val; });
+    for (let y = 0; y < H; y++) { const row = Float64Array.from(f.subarray(y * W, y * W + W)); pass(W, (x) => row[x], (x, val) => { f[y * W + x] = val; }); }
+    return f;
+  }
+  function makeFields() {
+    if (makeFields.p) return makeFields.p;
+    const logo = new Image();
+    logo.src = 'assets/brand/native-logo-trim.png';
+    return makeFields.p = logo.decode().then(() => {
+      const cv = document.createElement('canvas'); cv.width = cv.height = ER;
+      const c = cv.getContext('2d', { willReadFrequently: true });
+      // The whole logo as a field of its own, at its file's size.
+      {
+        const lc = document.createElement('canvas'); lc.width = LW; lc.height = LH;
+        const l = lc.getContext('2d', { willReadFrequently: true });
+        l.drawImage(logo, 0, 0, LW, LH);
+        const a = l.getImageData(0, 0, LW, LH).data, inside = new Uint8Array(LW * LH);
+        for (let i = 0; i < LW * LH; i++) inside[i] = a[i * 4 + 3] > 127;
+        const out = edt(inside, LW, LH), inn = edt(inside.map((x) => 1 - x), LW, LH);
+        logoField = new Float32Array(LW * LH);
+        for (let i = 0; i < LW * LH; i++) logoField[i] = Math.sqrt(out[i]) - Math.sqrt(inn[i]);
+      }
+      // The whole logo again, large, for the foot of the page.
+      {
+        const fc = document.createElement('canvas'); fc.width = FW; fc.height = FH;
+        const f = fc.getContext('2d', { willReadFrequently: true });
+        f.drawImage(logo, 0, 0, FW, FH);
+        const a = f.getImageData(0, 0, FW, FH).data, inside = new Uint8Array(FW * FH);
+        for (let i = 0; i < FW * FH; i++) inside[i] = a[i * 4 + 3] > 127;
+        const out = edt(inside, FW, FH), inn = edt(inside.map((x) => 1 - x), FW, FH);
+        footField = new Float32Array(FW * FH);
+        for (let i = 0; i < FW * FH; i++) footField[i] = Math.sqrt(out[i]) - Math.sqrt(inn[i]);
+      }
+      fieldOf = (k) => {
+        const draw = EMBLEMS[k];
+        c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, ER, ER);
+        c.setTransform(ER / 100, 0, 0, ER / 100, 0, 0); c.fillStyle = '#000';
+        draw(c, logo);
+        const a = c.getImageData(0, 0, ER, ER).data, inside = new Uint8Array(ER * ER);
+        for (let i = 0; i < ER * ER; i++) inside[i] = a[i * 4 + 3] > 127;
+        const out = edt(inside), inn = edt(inside.map((x) => 1 - x)), sd = new Float32Array(ER * ER);
+        for (let i = 0; i < ER * ER; i++) sd[i] = Math.sqrt(out[i]) - Math.sqrt(inn[i]);
+        return sd;
+      };
+      // Worked out only for the shapes in use: the site's own, and the
+      // viewer's own plants once they have chosen to see them.
+      fields = [];
+      ensureFields();
+      // A fixed roughness along every edge, so each shape has the tree's leafy cut.
+      let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+      const coarse = Array.from({ length: 26 * 26 }, rnd);
+      grain = new Float32Array(ER * ER); inkTex = new Float32Array(ER * ER); inkClump = new Float32Array(ER * ER);
+      for (let y = 0; y < ER; y++) for (let x = 0; x < ER; x++) {
+        const gx = x / ER * 25, gy = y / ER * 25, ix = gx | 0, iy = gy | 0, fx = gx - ix, fy = gy - iy;
+        const at = (i, j) => coarse[j * 26 + i];
+        const smooth = at(ix, iy) * (1 - fx) * (1 - fy) + at(ix + 1, iy) * fx * (1 - fy) + at(ix, iy + 1) * (1 - fx) * fy + at(ix + 1, iy + 1) * fx * fy;
+        grain[y * ER + x] = (smooth - 0.5) * 3.2 * ER / 200 + (rnd() - 0.5) * 1.1;
+        // Printed ink: the fill a little uneven, flecked with paper showing
+        // through, more thickly in some patches than others (a stamp's grain).
+        const clump = Math.min(1, Math.max(0, (at((ix + 7) % 25, (iy + 3) % 25) * (1 - fx) + at((ix + 8) % 25, (iy + 3) % 25) * fx) * 1.3 - 0.15));
+        inkClump[y * ER + x] = clump;
+        const fleck = rnd() < 0.16 + 0.3 * clump ? 0.45 + 0.5 * rnd() : 0;
+        inkTex[y * ER + x] = (0.84 + 0.16 * rnd()) * (1 - fleck);
+      }
+      // Two slow currents across the square, for the shape to flow along
+      // while it changes.
+      const wave = () => { const g = Array.from({ length: 7 * 7 }, () => rnd() * 2 - 1); return (x, y) => {
+        const gx = x / ER * 5, gy = y / ER * 5, ix = gx | 0, iy = gy | 0, fx = gx - ix, fy = gy - iy, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+        const at = (i, j) => g[j * 7 + i];
+        return at(ix, iy) * (1 - sx) * (1 - sy) + at(ix + 1, iy) * sx * (1 - sy) + at(ix, iy + 1) * (1 - sx) * sy + at(ix + 1, iy + 1) * sx * sy;
+      }; };
+      const wx = wave(), wy = wave(), ws = wave();
+      // The same, stretched over the logo's own shape: where each part of it
+      // fills in early or late, and the currents its edges waver along.
+      logoSeed = new Float32Array(LW * LH); logoFlowX = new Float32Array(LW * LH); logoFlowY = new Float32Array(LW * LH);
+      for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) {
+        const u = x / LW * ER, v = (y / LH * 0.35 + 0.3) * ER, n = y * LW + x;
+        logoSeed[n] = ws(u, v) * 0.5 + 0.5; logoFlowX[n] = wx(u, v); logoFlowY[n] = wy(u, v);
+      }
+      flowX = new Float32Array(ER * ER); flowY = new Float32Array(ER * ER);
+      for (let y = 0; y < ER; y++) for (let x = 0; x < ER; x++) { flowX[y * ER + x] = wx(x, y); flowY[y * ER + x] = wy(x, y); }
+    });
+  }
+  // The shape for each step: the tree with the first sentence, then a shape
+  // of nature for each, and the tree again with the last.
+  const shapeFor = (i, n) => (i === 0 ? 0 : i === n - 1 ? EMBLEMS.length - 1 : PLACE ? PLACE[(i - 1) % PLACE.length] : SEQ[i] ?? Math.min(i, BASE - 1));
+  // The shape on each step: the forms keep "two forms"'s shape above them.
+  const mainShape = (i, n) => shapeFor(!paraFlow() && FORMS.includes(i) ? FORMS_AT : i, n);
+  // Where the middle of the screen is among the steps, as a position along
+  // them: 2.5 is the edge between the third step and the fourth.
+  function emblemAt() {
+    const blocks = [...main.querySelectorAll('.lp-step')], mid = window.innerHeight / 2, n = blocks.length;
+    if (!n) return 0;
+    for (let i = 0; i < n; i++) {
+      const r = blocks[i].getBoundingClientRect();
+      if (mid < r.bottom || i === n - 1) {
+        const f = Math.min(1, Math.max(0, (mid - r.top) / r.height));
+        return Math.max(0, Math.min(n - 1, i + Math.min(0.5, Math.max(-0.5, (f - 0.5) * 1.6))));
+      }
+    }
+    return 0;
+  }
+  // The shape at a position: held through the middle of each step, changing
+  // only near its edges, and only ever from one step's shape straight into
+  // the next step's, never through shapes in between.
+  function drawMain(cv, x) {
+    const n = main.querySelectorAll('.lp-step').length || 1, b = Math.max(0, Math.min(n - 1, Math.floor(x))), fr = Math.min(1, Math.max(0, x - b));
+    // When the next step keeps the same shape (as the two forms come in under
+    // "Our work takes two forms"), it holds perfectly still.
+    const A = mainShape(b, n), B = mainShape(Math.min(n - 1, b + 1), n);
+    drawMorph(cv, A, B, A === B ? 0 : Math.min(1, Math.max(0, (fr - 0.2) / 0.6)));
+  }
+  // The shape glides toward where the scroll is, a little of the way each
+  // frame, so it changes smoothly however the page is scrolled. The outline
+  // is worked out as a mask; the colour goes on over it in one fill.
+  let shown_k = 0, target_k = 0, gliding = false, maskData = null;
+  // g below 1 draws it only partly grown: its edges drawn back toward its
+  // core, unevenly, along the currents.
+  const drawEmblem = (cv, k, g = 1) => drawMorph(cv, Math.floor(k), Math.min(EMBLEMS.length - 1, Math.floor(k) + 1), k - Math.floor(k), g);
+  // Shape i changing into shape j, t of the way.
+  // A field read between its pixels, so an outline carried along the
+  // currents slides smoothly instead of stepping a pixel at a time.
+  function bilerp(F, W, H, fx, fy) {
+    fx = fx < 0 ? 0 : fx > W - 1.001 ? W - 1.001 : fx; fy = fy < 0 ? 0 : fy > H - 1.001 ? H - 1.001 : fy;
+    const x0 = fx | 0, y0 = fy | 0, ax = fx - x0, ay = fy - y0, n = y0 * W + x0;
+    const top = F[n] + (F[n + 1] - F[n]) * ax, bot = F[n + W] + (F[n + W + 1] - F[n + W]) * ax;
+    return top + (bot - top) * ay;
+  }
+  // The ink colour, read once a frame however many shapes are drawn in it.
+  // On a light ground every glyph is drawn in one deep green.
+  let GLYPH_GREEN = '#0a0d12', CREAM = '#e7eaf3';
+  let inkAt = -1, inkCol = '';
+  function ink() {
+    const f = performance.now() >> 4;
+    if (f !== inkAt) { inkAt = f; inkCol = root.classList.contains('on-light') || root.classList.contains('at-foot') ? GLYPH_GREEN : getComputedStyle(root).getPropertyValue('--text').trim() || '#dfe5cf'; }
+    return inkCol;
+  }
+  const scratch = new Map();
+  function buffer(c, W, H) {
+    const k = W + 'x' + H;
+    let b = scratch.get(k);
+    if (!b) { b = c.createImageData(W, H); scratch.set(k, b); }
+    return b;
+  }
+  // Copper: the glyphs cast in bronze, as in the copper Native logo: a satin
+  // dark copper body, each edge bevelled so the light catches the upper left
+  // and the lower right falls into shadow, a dark rim, and a cast grain.
+  let COPPER = false;
+  const glyphFill = (c, W, solid) => solid;
+  const BRONZE = [[10, 5, 3], [42, 22, 12], [86, 52, 32], [150, 104, 70], [222, 182, 140], [255, 236, 206]];
+  const bronze = (t) => { t = Math.max(0, Math.min(0.999, t)) * (BRONZE.length - 1); const i = t | 0, f = t - i, a = BRONZE[i], b = BRONZE[i + 1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; };
+  // D: the distance field for every pixel (negative inside), T: the grain,
+  // W by W; px gets colour and the alpha already set; bw: the bevel's width.
+  function castBronze(px, D, T, W, bw, at) {
+    const Lx = -0.62, Ly = -0.78;
+    for (let y = 0, n = 0; y < W; y++) for (let x = 0; x < W; x++, n++) {
+      const q = n * 4;
+      if (!px[q + 3]) continue;
+      const d = D[n], depth = -d;
+      const gx = D[n + (x < W - 1 ? 1 : 0)] - D[n - (x > 0 ? 1 : 0)], gy = D[n + (y < W - 1 ? W : 0)] - D[n - (y > 0 ? W : 0)], len = Math.hypot(gx, gy) || 1;
+      const lam = (gx * Lx + gy * Ly) / len, slope = depth < bw ? 1 - depth / bw : 0;
+      // the face is gently domed too, lit a little from the upper left
+      const f = at(n);
+      if (COPPER === 'glaze' || COPPER === 'wing') {
+        const tx = T[n], pool = Math.max(0, Math.min(1, 0.32 + flowY[f] * 0.9 + flowX[f] * 0.35 + Math.min(0.25, depth / (bw * 10))));
+        let r, g, b;
+        if (COPPER === 'glaze') {
+          // Glazed like the tiles: an orange rim where the glaze runs thin at
+          // the edge, a speckled blue-grey body, plum where it pools deep.
+          const rim = depth < bw * 0.6 ? Math.pow(1 - depth / (bw * 0.6), 0.8) : 0;
+          r = 118 + (54 - 118) * pool; g = 128 + (30 - 128) * pool; b = 146 + (50 - 146) * pool;
+          if (tx < 0.8) { r += 52; g += 56; b += 58; } else { const v = (tx - 0.92) * 120; r += v; g += v; b += v; }
+          r += (218 - r) * rim; g += (116 - g) * rim; b += (44 - b) * rim;
+        } else {
+          // Like the mourning cloak's wing: a butter edge, a black band
+          // inside it dotted with bright blue, and a deep maroon body.
+          const e1 = bw * 0.3, e2 = bw * 0.72;
+          if (depth < e1) { r = 238; g = 222; b = 168; const v = (tx - 0.92) * 90; r += v; g += v; b += v; }
+          else if (depth < e2) { r = 20; g = 11; b = 13; if (tx < 0.6) { r = 72; g = 164; b = 232; } }
+          else { r = 104 + (58 - 104) * pool; g = 26 + (12 - 26) * pool; b = 38 + (20 - 38) * pool; const v = (tx - 0.92) * 60; r += v; g += v * 0.5; b += v * 0.5; }
+        }
+        const l = lam * Math.sqrt(slope) * 34 + (depth < bw * 0.12 ? -40 : 0);
+        px[q] = Math.max(0, Math.min(255, r + l)); px[q + 1] = Math.max(0, Math.min(255, g + l)); px[q + 2] = Math.max(0, Math.min(255, b + l));
+        continue;
+      }
+      let shade = lam * (0.2 + 0.8 * Math.sqrt(slope)) * 1.15 + flowX[f] * 0.12 - 0.12;
+      if (depth < bw * 0.12) shade -= 0.7;
+      const tex = T[n], glint = tex > 0.97 && slope > 0 && lam > 0 ? 0.35 : 0, c = bronze(0.46 + 0.44 * shade + glint);
+      const k = 0.55 + 0.45 * tex;
+      px[q] = Math.min(255, c[0] * k); px[q + 1] = Math.min(255, c[1] * k); px[q + 2] = Math.min(255, c[2] * k);
+    }
+  }
+  let dBuf = null, tBuf = null;
+  function drawMorph(cv, i, j, t, g = 1) {
+    const e = t * t * (3 - 2 * t);
+    if (cv.width !== ER) { cv.width = cv.height = ER; }
+    const c = cv.getContext('2d');
+    if (!maskData) maskData = c.createImageData(ER, ER);
+    const px = maskData.data, A = fields[i], B = fields[j];
+    if (COPPER && (!dBuf || dBuf.length !== ER * ER)) { dBuf = new Float32Array(ER * ER); tBuf = new Float32Array(ER * ER); }
+    // Midway through a change the outline is carried along the currents and
+    // swells a little, so parts run together and grow into the next shape;
+    // at rest it is the emblem's own clean outline.
+    const mid = Math.sin(Math.PI * e), carry = mid * ER * 0.05, swell = mid * ER * 0.012;
+    // Each shape carries its own grain of ink, and it travels with the shape:
+    // while one changes into the next, the flecks are carried along the same
+    // currents and the one shape's grain fades into the other's.
+    const oi = i * 31 + 7, oj = j * 31 + 7;
+    for (let y = 0, n = 0, q = 3; y < ER; y++) for (let x = 0; x < ER; x++, n++, q += 4) {
+      let a, b, tx = x, ty = y;
+      if (carry) { const fx = x + flowX[n] * carry, fy = y + flowY[n] * carry; a = bilerp(A, ER, ER, fx, fy); b = bilerp(B, ER, ER, fx, fy); tx = fx | 0; ty = fy | 0; }
+      else { a = A[n]; b = B[n]; }
+      const d = a + (b - a) * e + grain[n] - swell + (g < 1 ? (1 - g) * ER * (0.12 + 0.08 * (flowX[n] * 0.5 + 0.5)) : 0);
+      const ta = inkTex[((ty + oi) % ER + ER) % ER * ER + ((tx + oi * 3) % ER + ER) % ER], tb = e ? inkTex[((ty + oj) % ER + ER) % ER * ER + ((tx + oj * 3) % ER + ER) % ER] : ta;
+      const tx2 = ta + (tb - ta) * e;
+      if (COPPER) { dBuf[n] = d; tBuf[n] = tx2; px[q] = d >= 0.5 ? 0 : d <= -0.5 ? 255 : (0.5 - d) * 255; }
+      else px[q] = (d >= 0.5 ? 0 : d <= -0.5 ? 255 : (0.5 - d) * 255) * tx2;
+    }
+    c.globalCompositeOperation = 'copy';
+    if (COPPER && ink() === GLYPH_GREEN) { castBronze(px, dBuf, tBuf, ER, ER * 0.04, (n) => n); c.putImageData(maskData, 0, 0); c.globalCompositeOperation = 'source-over'; return; }
+    c.putImageData(maskData, 0, 0);
+    c.globalCompositeOperation = 'source-in';
+    c.fillStyle = ink();
+    c.fillRect(0, 0, ER, ER);
+    c.globalCompositeOperation = 'source-over';
+  }
+  // The same blend drawn sharp at a larger size (the footer's glyph): the
+  // fields are read between their pixels and the edge kept one screen pixel
+  // wide, so the outline stays crisp however large it is shown.
+  function drawMorphHi(cv, i, j, t, colour, S = 2.6) {
+    const W = Math.round(ER * S), e = t * t * (3 - 2 * t);
+    if (cv.width !== W) { cv.width = cv.height = W; cv.img = null; }
+    const c = cv.getContext('2d');
+    if (!cv.img) cv.img = c.createImageData(W, W);
+    const px = cv.img.data, A = fields[i], B = fields[j];
+    const mid = Math.sin(Math.PI * e), carry = mid * ER * 0.05, swell = mid * ER * 0.012;
+    const cu = COPPER && colour === GLYPH_GREEN;
+    if (cu && (!cv.dB || cv.dB.length !== W * W)) { cv.dB = new Float32Array(W * W); cv.tB = new Float32Array(W * W); }
+    for (let Y = 0, q = 3; Y < W; Y++) {
+      const fy = Y / S;
+      for (let X = 0; X < W; X++, q += 4) {
+        const fx = X / S, n = (fy | 0) * ER + (fx | 0);
+        const sx = fx + (carry ? flowX[n] * carry : 0), sy = fy + (carry ? flowY[n] * carry : 0);
+        const a = bilerp(A, ER, ER, sx, sy), b = e ? bilerp(B, ER, ER, sx, sy) : a;
+        const d = a + (b - a) * e + bilerp(grain, ER, ER, fx, fy) - swell, v = 0.5 - d * S;
+        // Fine flecks at the screen's own pixels, thicker where the ink is patchy.
+        // (carried with the shape, each shape's own, fading one into the other)
+        const Xs = Math.round(sx * S), Ys = Math.round(sy * S), cl = inkClump[n];
+        const fleck = (k) => { let h = Math.imul(Xs + k * 101, 73856093) ^ Math.imul(Ys + k * 57, 19349663); h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; return ((h & 1023) / 1023 < 0.16 + 0.3 * cl ? 1 - (0.45 + 0.5 * ((h >>> 10) & 255) / 255) : 1) * (0.84 + 0.16 * ((h >>> 18) & 255) / 255); };
+        const ta = fleck(i), tex = e ? ta + (fleck(j) - ta) * e : ta;
+        if (cu) { const m = Y * W + X; cv.dB[m] = d * S; cv.tB[m] = tex; px[q] = v <= 0 ? 0 : v >= 1 ? 255 : v * 255; }
+        else px[q] = (v <= 0 ? 0 : v >= 1 ? 255 : v * 255) * tex;
+      }
+    }
+    c.globalCompositeOperation = 'copy';
+    if (cu) { castBronze(px, cv.dB, cv.tB, W, ER * 0.04 * S, (m) => (((m / W) | 0) / S | 0) * ER + (((m % W) / S) | 0)); c.putImageData(cv.img, 0, 0); c.globalCompositeOperation = 'source-over'; return; }
+    c.putImageData(cv.img, 0, 0);
+    c.globalCompositeOperation = 'source-in'; c.fillStyle = colour; c.fillRect(0, 0, W, W);
+    c.globalCompositeOperation = 'source-over';
+  }
+  // The logo growing into its final shape: thin and wavering at first, as
+  // if still being drawn, filling out along the opening sentences until it
+  // is the logo itself at the last of them.
+  let logoData = null;
+  function drawLogo(cv, p) {
+    if (cv.width !== LW) { cv.width = LW; cv.height = LH; }
+    const c = cv.getContext('2d');
+    if (!logoData) logoData = c.createImageData(LW, LH);
+    // At first a skeleton of what it will be: its whole outline drawn as a
+    // fine line, and only the deepest core of each shape filled. The fill
+    // spreads out from those cores to the outline until the logo is solid.
+    const rest = 1 - p, px = logoData.data, depth = rest * 9, line = rest > 0.02 ? 0.9 : 0;
+    for (let n = 0, q = 3; n < LW * LH; n++, q += 4) {
+      const d = logoField[n];
+      const fill = Math.min(1, Math.max(0, 0.5 - (d + depth)));
+      const edge = line ? Math.min(1, Math.max(0, 1 - Math.abs(d) / line)) : 0;
+      px[q] = Math.max(fill, edge * 0.9) * 255;
+    }
+    c.globalCompositeOperation = 'copy'; c.putImageData(logoData, 0, 0);
+    c.globalCompositeOperation = 'source-in';
+    c.fillStyle = ink();
+    c.fillRect(0, 0, LW, LH);
+    c.globalCompositeOperation = 'source-over';
+  }
+  // It follows the scroll, catching up a little each frame, so it grows in
+  // slowly as the foot comes up and is whole once it's well in view.
+  let footShown = 0, footQueued = false;
+  function growFoot() {
+    footQueued = false;
+    const cv = main.querySelector('.lp-sprouts');
+    if (!cv || !footField) return;
+    const want = reach(cv, 1.2, 0.9), g = Math.abs(want - footShown) < 0.003 ? want : footShown + (want - footShown) * 0.05;
+    if (g === footShown && cv.dataset.drawn) return;
+    footShown = g; cv.dataset.drawn = 1;
+    // Once the plants are coming up their own loop draws the foot.
+    if (!sproutStart) drawSprouts(cv, 0);
+    cv.parentElement.style.setProperty('--shade', g.toFixed(3));
+    if (g === 1) sprouting();
+    if (g !== want) queueFoot();
+  }
+  function queueFoot() { if (!footQueued) { footQueued = true; requestAnimationFrame(growFoot); } }
+  window.addEventListener('scroll', () => { if (!state.page) queueFoot(); }, { passive: true });
+  function logoGrowth() {
+    const blocks = main.querySelectorAll('.lp-step:not(.lp-step-end)').length;
+    if (!step.startsWith('line:')) return 1;
+    return Math.min(1, shown_k / Math.max(1, blocks - 1));
+  }
+  // The shapes growing out of the ground at the foot: each rises from the
+  // bottom line and fills out from a thin thread to its whole form, one a
+  // little after the other, as the end of the page comes into view.
+  // Set out to either side of the logo, in the edge of its shade.
+  const SPROUTS = [[1, 0.07, 0.48], [2, 0.12, 0.66], [3, 0.17, 0.4], [8, 0.83, 0.44], [6, 0.88, 0.62], [4, 0.93, 0.42]];
+  let sproutData = null, sproutAt = -1;
+  // p is how far the logo has grown in (0 to 1), from the scroll.
+  function drawSprouts(cv, g, t = 0, p = footShown * footShown * (3 - 2 * footShown)) {
+    const W = 1200, H = 240;
+    if (cv.width !== W) { cv.width = W; cv.height = H; sproutData = null; }
+    const c = cv.getContext('2d');
+    if (!sproutData) { sproutData = c.createImageData(W, H); sproutData.d = new Float32Array(W * H); }
+    const px = sproutData.data, D = sproutData.d, ge = Math.min(1, Math.max(g * 1.4, p)), groundEase = ge * ge * (3 - 2 * ge);
+    // One ground for all of them: a low rolling mound along the foot line,
+    // thickening as they grow, every shape joined to it (and so to each
+    // other) by a smooth curve where it meets it.
+    for (let x = 0; x < W; x++) {
+      const top = H - (3 + groundEase * (14 + 7 * Math.sin(x * 0.011) + 4 * Math.sin(x * 0.037 + 1.3)));
+      for (let y = 0; y < H; y++) D[y * W + x] = top - y;
+    }
+    const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
+    // The logo in the middle, standing in the ground and joined to it, filling
+    // out from its cores as it grows; the plants join it and the ground the
+    // same way, so it's all one growth.
+    if (footField && p > 0) {
+      // While it grows its edges are carried along the slow currents, so it
+      // wells up and runs together rather than simply swelling.
+      const lw = Math.round(W * 0.64), s = lw / FW, lh = Math.round(FH * s), left = Math.round((W - lw) / 2), top = H - lh - 8, k = 10, reach = Math.ceil(k * 2.2), rest = 1 - p, depth = rest * 22, carry = rest * 70;
+      for (let y = Math.max(0, top - reach); y < H; y++) {
+        const fy = (y - top) / s, oy = fy < 0 ? -fy : fy >= FH ? fy - FH + 1 : 0;
+        for (let x0 = Math.max(0, left - reach); x0 < Math.min(W, left + lw + reach); x0++) {
+          const fx = (x0 - left) / s, ox = fx < 0 ? -fx : fx >= FW ? fx - FW + 1 : 0, o = y * W + x0;
+          const cx = Math.min(FW - 1, Math.max(0, fx | 0)), cy = Math.min(FH - 1, Math.max(0, fy | 0)), gi = ((cy * ER / FH) | 0) * ER + ((cx * ER / FW) | 0);
+          const sx = Math.min(FW - 1, Math.max(0, (fx + flowX[gi] * carry) | 0)), sy = Math.min(FH - 1, Math.max(0, (fy + flowY[gi] * carry * 0.5) | 0));
+          D[o] = smin(D[o], (footField[sy * FW + sx] + depth * (0.7 + 0.6 * (flowX[gi] * 0.5 + 0.5)) + Math.hypot(ox, oy)) * s, k);
+        }
+      }
+    }
+    SPROUTS.forEach(([e, x, size], i) => {
+      const grow = Math.min(1, Math.max(0, (g - i * 0.045) / 0.6)), ease = grow * grow * (3 - 2 * grow);
+      if (!ease) return;
+      // Once grown, each in turn slowly becomes another plant, and another.
+      const C = cycle(), e0 = Math.max(0, C.indexOf(place(e))), P = 7000, u = Math.max(0, t - SPROUT_MS - i * 1100), turn = Math.floor(u / P), m0 = Math.min(1, Math.max(0, (u - turn * P - 5800) / 1200)), m = m0 * m0 * (3 - 2 * m0);
+      const A = fields[C[(e0 + turn) % C.length]], B = fields[C[(e0 + turn + 1) % C.length]];
+      // Not scaled up: each wells up at its own size, out of the ground and
+      // along the currents, filling out from its core; changing, it wavers
+      // and runs between the two shapes.
+      const box = Math.round(H * size), left = Math.round(W * x - box / 2), top = H - box;
+      const rise = 1 - ease, thin = rise * ER * 0.2, k = 6 + box * 0.05, carry = rise * ER * 0.09 + Math.sin(Math.PI * m) * ER * 0.05, sink = rise * ER * 0.5;
+      // Worked out a little past the shape's own square too (as its distance
+      // plus the way out to the square), so the joins run on smoothly
+      // instead of stopping at the square's edge.
+      const reach = Math.ceil(k * 2.2);
+      for (let y = Math.max(0, top - reach); y < H; y++) {
+        const fy = (y - top) / box * ER, oy = fy < 0 ? -fy : 0;
+        for (let x0 = Math.max(0, left - reach); x0 < Math.min(W, left + box + reach); x0++) {
+          const fx = (x0 - left) / box * ER, ox = fx < 0 ? -fx : fx >= ER ? fx - ER + 1 : 0;
+          const gi = Math.min(ER - 1, Math.max(0, fy | 0)) * ER + Math.min(ER - 1, Math.max(0, fx | 0));
+          const sx = Math.min(ER - 1, Math.max(0, (fx + flowX[gi] * carry) | 0)), sy = Math.min(ER - 1, Math.max(0, (fy + flowY[gi] * carry + sink) | 0));
+          const n = sy * ER + sx, o = y * W + x0, out = Math.hypot(ox, oy);
+          D[o] = smin(D[o], (A[n] + (B[n] - A[n]) * m + thin + (out ? out : grain[n])) * box / ER, k);
+        }
+      }
+    });
+    for (let o = 0, q = 3; o < W * H; o++, q += 4) { const d = D[o]; px[q] = d >= 0.5 ? 0 : d <= -0.5 ? 255 : (0.5 - d) * 255; }
+    c.globalCompositeOperation = 'copy'; c.putImageData(sproutData, 0, 0);
+    c.globalCompositeOperation = 'source-in';
+    c.fillStyle = ink();
+    c.fillRect(0, 0, W, H);
+    c.globalCompositeOperation = 'source-over';
+  }
+  // The plants need the logo's shade: once it has grown they come up beside
+  // it, taking four seconds, then keep changing while the foot is in
+  // view. Scrolled away, they go back into the ground.
+  const SPROUT_MS = 4000;
+  let sproutStart = 0, sproutRun = 0;
+  function sprouting() {
+    const cv = main.querySelector('.lp-sprouts');
+    if (!cv || !fields) return;
+    const r = cv.getBoundingClientRect();
+    if (r.top > window.innerHeight) { if (sproutStart) { sproutStart = 0; sproutRun++; drawSprouts(cv, 0); } return; }
+    if (sproutAt < 0) { drawSprouts(cv, 0); sproutAt = 0; }
+    if (sproutStart || footShown < 0.98) return;
+    sproutStart = performance.now();
+    const run = ++sproutRun;
+    let n = 0;
+    const tick = (now) => {
+      if (run !== sproutRun || !cv.isConnected) return;
+      const t = Math.max(0, now - sproutStart);
+      if (n++ % 2 === 0) { drawSprouts(cv, Math.min(1, t / SPROUT_MS), t); sproutAt = 1; }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+  window.addEventListener('scroll', () => { if (!state.page) sprouting(); }, { passive: true });
+
+  function glide() {
+    const cv = main.querySelector('.lp-hero > .lp-emblem');
+    if (!cv || !fields) { gliding = false; return; }
+    const gap = target_k - shown_k;
+    shown_k = Math.abs(gap) < 0.002 ? target_k : shown_k + gap * 0.09;
+    drawMain(cv, shown_k);
+    const lg = main.querySelector('.lp-logo-grow');
+    if (lg && logoField) drawLogo(lg, logoGrowth());
+    if (Date.now() < glide.until) recolourMarks();
+    // Keep going while the shape is still arriving, or the colour is still fading.
+    if (shown_k !== target_k || Date.now() < glide.until) requestAnimationFrame(glide);
+    else gliding = false;
+  }
+  function morph(colourToo) {
+    const cv = main.querySelector('.lp-hero > .lp-emblem');
+    if (!cv) return;
+    if (!fields) {
+      makeFields().then(() => {
+        shown_k = target_k = emblemAt();
+        // Drawn straight away, not waiting for the next frame.
+        const em = main.querySelector('.lp-hero > .lp-emblem'), lg = main.querySelector('.lp-logo-grow');
+        if (em) drawMain(em, shown_k);
+        if (lg) drawLogo(lg, logoGrowth());
+        sproutAt = -1; sproutStart = 0; sprouting();
+        watchMarks(); watchClients(); queueFoot();
+        morph(true);
+      });
+      return;
+    }
+    target_k = emblemAt();
+    if (colourToo) glide.until = Date.now() + 2100;
+    if (!gliding) { gliding = true; requestAnimationFrame(glide); }
+  }
+  window.addEventListener('scroll', () => { if (!state.page) morph(); else if (state.page.startsWith('writing:')) followSections(); }, { passive: true });
+
+  // In a piece, a small emblem runs down beside its sections: it sits by the
+  // one being read, sliding and changing shape toward the next as the reading
+  // goes on, and that section's name glows.
+  let markK = -1;
+  function followSections() {
+    const mark = main.querySelector('.wr-mark'), links = [...main.querySelectorAll('.wr-nav li a')];
+    if (!mark) return;
+    if (!fields) { makeFields().then(followSections); return; }
+    const heads = links.map((a) => document.getElementById(a.dataset.section)).filter(Boolean);
+    if (!heads.length) { mark.hidden = true; return; }
+    mark.hidden = false;
+    // Which section is being read: the last heading above the upper third of
+    // the screen; and how far through it, toward the next.
+    const line = window.innerHeight * 0.33, tops = heads.map((h) => h.getBoundingClientRect().top);
+    let i = 0;
+    while (i + 1 < tops.length && tops[i + 1] <= line) i++;
+    const before = tops[0] > line;
+    const next = tops[i + 1] ?? (main.querySelector('.wr-body').getBoundingClientRect().bottom);
+    const f = before ? 0 : Math.min(1, Math.max(0, (line - tops[i]) / Math.max(1, next - tops[i])));
+    // Held by the section most of the way, moving on near its end.
+    const move = Math.max(0, (f - 0.7) / 0.3), ease = move * move * (3 - 2 * move);
+    links.forEach((a, n) => a.classList.toggle('is-here', !before && n === i));
+    const y = (n) => links[n].offsetTop + links[n].offsetHeight / 2;
+    const at = i + 1 < links.length ? y(i) + (y(i + 1) - y(i)) * ease : y(i);
+    mark.style.transform = `translateY(${at}px)`;
+    const C = cycle(), k = (i + ease) % C.length;
+    if (Math.abs(k - markK) > 0.003) { markK = k; const b = Math.floor(k); drawMorph(mark, C[b], C[(b + 1) % C.length], k - b); }
+  }
+
+  // No bar along the top on any page: the menu button is the way around.
+  const topBar = () => '';
+
+  // Each company's mark in its cell, drawn as the tree is (a solid shape in
+  // the page's colour) and growing in from a few wisps as the cell comes into
+  // view, as the logo does. Their own marks (from their sites; HF0's from
+  // the cover we made them); a name set as a wordmark for any without one.
+  const MW = 520, MH = 220, MARK_AREA = 19000;
+  const MARKS = {
+    hf0: 'assets/clients/hf0.png', spellbook: 'assets/clients/spellbook.svg', 'toronto-society': 'assets/clients/toronto-society.png', falcon: 'assets/clients/falcon-mark.png', 'rubric-labs': 'assets/clients/rubric-labs.svg', behold: 'assets/clients/behold.svg',
+    // From each company's own site (Coinbase and Nike from Simple Icons).
+    fuser: 'assets/clients/fuser.svg', tapestry: 'assets/clients/tapestry.svg', anythingllm: 'assets/clients/anythingllm.svg', coinbase: 'assets/clients/coinbase.svg', nike: 'assets/clients/nike.svg',
+    'blockchain-capital': 'assets/clients/blockchain-capital.svg', variant: 'assets/clients/variant.svg', fabric: 'assets/clients/fabric.svg', syndicate: 'assets/clients/syndicate.svg', superfluid: 'assets/clients/superfluid.svg',
+    'late-checkout': 'assets/clients/late-checkout.svg', splits: 'assets/clients/splits.svg', boundless: 'assets/clients/boundless.svg', clanker: 'assets/clients/clanker.svg',
+    hex: 'assets/clients/hex.svg', aivc: 'assets/clients/aivc.svg', basis: 'assets/clients/basis.svg',
+  };
+  // Where the client logos sit, loosely scattered: [x, y] on a wide screen
+  // and [x, y] on a phone, in percent of their field.
+  const SCATTER = [[14, 16, 24, 6], [41, 7, 72, 13], [70, 18, 30, 25], [91, 9, 78, 34], [27, 49, 22, 46], [57, 41, 70, 55], [84, 54, 30, 66], [11, 84, 76, 75], [43, 90, 26, 87], [73, 86, 72, 95]];
+  // Everyone in "Companies we've worked with", in the studio's own order
+  // (any without a mark above are drawn as their names).
+  const CLIENTS = [
+    ['fuser', 'Fuser'], ['falcon', 'Falcon'], ['behold', 'Behold'], ['tapestry', 'Tapestry'], ['anythingllm', 'AnythingLLM'], ['coinbase', 'Coinbase'],
+    ['nike', 'Nike'], ['blockchain-capital', 'Blockchain Capital'], ['variant', 'Variant'], ['fabric', 'Fabric'], ['syndicate', 'Syndicate'], ['superfluid', 'Superfluid'],
+    ['hamster-garage', 'Hamster Garage'], ['late-checkout', 'Late Checkout Agency'], ['splits', 'Splits'], ['boundless', 'Boundless'], ['tepconic', 'Tepconic'], ['charitystack', 'CharityStack'],
+    ['spellbook', 'Spellbook'], ['clanker', 'Clanker'], ['boom', 'Boom'], ['hex', 'Hex'], ['rubric-labs', 'Rubric Labs'], ['hf0', 'HF0'], ['toronto-society', 'The Toronto Society'], ['aivc', 'AIVC'], ['basis', 'Basis'],
+  ].map(([slug, name]) => ({ slug, name }));
+  const marks = new Map();   // slug -> { field, grow, start }
+  function markField(slug) {
+    if (marks.has(slug)) return marks.get(slug).ready;
+    const entry = { grow: 0, start: 0, field: null };
+    marks.set(slug, entry);
+    entry.ready = (async () => {
+      const cv = document.createElement('canvas'); cv.width = MW; cv.height = MH;
+      const c = cv.getContext('2d', { willReadFrequently: true });
+      const p = CLIENTS.find((w) => w.slug === slug);
+      if (MARKS[slug]) {
+        const img = new Image(); img.src = MARKS[slug]; await img.decode();
+        // (A drawing, SVG, is drawn large first however small its stated size,
+        // so it stays sharp.) Trim each file to the mark itself (some carry empty margins), then
+        // give every mark the same area, so a square mark and a long wordmark
+        // read as the same size; only a mark too long for the field is held in.
+        const W0 = img.naturalWidth || 300, H0 = img.naturalHeight || 100, f = /\.svg$/.test(MARKS[slug]) ? 1200 / Math.max(W0, H0) : Math.min(1, 1200 / Math.max(W0, H0));
+        const t = document.createElement('canvas'); t.width = Math.round(W0 * f); t.height = Math.round(H0 * f);
+        const tc = t.getContext('2d', { willReadFrequently: true }); tc.drawImage(img, 0, 0, t.width, t.height);
+        const ta = tc.getImageData(0, 0, t.width, t.height).data;
+        let x0 = t.width, y0 = t.height, x1 = -1, y1 = -1;
+        for (let y = 0; y < t.height; y++) for (let x = 0; x < t.width; x++) if (ta[(y * t.width + x) * 4 + 3] > 40) {
+          if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+        }
+        if (x1 < 0) { x0 = 0; y0 = 0; x1 = t.width - 1; y1 = t.height - 1; }
+        const w = x1 - x0 + 1, h = y1 - y0 + 1, k = Math.min((MW - 40) / w, (MH - 40) / h, Math.sqrt(MARK_AREA / (w * h)));
+        c.drawImage(t, x0, y0, w, h, (MW - w * k) / 2, (MH - h * k) / 2, w * k, h * k);
+      } else {
+        await document.fonts.ready;
+        // Set so the name covers about the same area as the marks do (its ink
+        // is about 0.7 of the size high), and never wider than the field.
+        c.font = '400 100px "Times New Roman", Times, serif';
+        const per = c.measureText(p.name).width / 100;
+        let size = Math.min(Math.sqrt(MARK_AREA / (0.7 * per)), (MW - 40) / per);
+        c.font = `400 ${size}px "Times New Roman", Times, serif`;
+        c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#000';
+        c.fillText(p.name, MW / 2, MH / 2 + size * 0.05);
+      }
+      const a = c.getImageData(0, 0, MW, MH).data, inside = new Uint8Array(MW * MH);
+      for (let i = 0; i < MW * MH; i++) inside[i] = a[i * 4 + 3] > 127;
+      const out = edt(inside, MW, MH), inn = edt(inside.map((x) => 1 - x), MW, MH), sd = new Float32Array(MW * MH);
+      for (let i = 0; i < MW * MH; i++) sd[i] = Math.sqrt(out[i]) - Math.sqrt(inn[i]);
+      entry.field = sd;
+    })();
+    return entry.ready;
+  }
+  function drawMark(cv, F, p) {
+    if (cv.width !== MW) { cv.width = MW; cv.height = MH; }
+    const c = cv.getContext('2d'), img = buffer(c, MW, MH), px = img.data, rest = 1 - p, carry = rest * 10;
+    for (let y = 0, n = 0, q = 3; y < MH; y++) for (let x = 0; x < MW; x++, n++, q += 4) {
+      const g = ((y * ER / MH) | 0) * ER + ((x * ER / MW) | 0);
+      const f = carry ? bilerp(F, MW, MH, x + flowX[g] * carry, y + flowY[g] * carry) : F[n];
+      const lag = Math.min(1, Math.max(0, rest * 1.6 - (flowX[g] * 0.5 + 0.5) * 0.6)), d = f + lag * lag * 10 + lag * 2;
+      px[q] = d >= 0.5 ? 0 : d <= -0.5 ? 255 : (0.5 - d) * 255;
+    }
+    c.globalCompositeOperation = 'copy'; c.putImageData(img, 0, 0);
+    c.globalCompositeOperation = 'source-in';
+    c.fillStyle = ink();
+    c.fillRect(0, 0, MW, MH);
+    c.globalCompositeOperation = 'source-over';
+  }
+  // Grow in over a second and a half when the cell comes into view; start
+  // again from wisps once it has gone out of view.
+  // Each grows as its place comes up the screen, wisps when it first shows
+  // at the foot, whole by the time it's a little above the middle, and back
+  // to wisps if the page is scrolled back up: the scroll draws it in.
+  const reach = (el, from = 1, to = 0.45) => {
+    const r = el.getBoundingClientRect(), H = window.innerHeight, u = (H * from - (r.top + r.height / 2)) / (H * (from - to));
+    return Math.min(1, Math.max(0, u));
+  };
+  let markWatch, marksQueued = false;
+  function growMarks() {
+    marksQueued = false;
+    let moving = false;
+    main.querySelectorAll('.lp-mark').forEach((cv) => {
+      const m = marks.get(cv.dataset.mark);
+      if (!m?.field || !fields) return;
+      // It catches up with the scroll a little each frame, so it grows in slowly.
+      const want = reach(cv, 1.45, 0.9), g = Math.abs(want - m.grow) < 0.003 ? want : m.grow + (want - m.grow) * 0.09;
+      if (g === m.grow && cv.dataset.drawn) return;
+      if (g !== want) moving = true;
+      m.grow = g; cv.dataset.drawn = 1;
+      drawMark(cv, m.field, g * g * (3 - 2 * g));
+    });
+    if (moving) markWatch();
+  }
+  function watchMarks() {
+    window.removeEventListener('scroll', markWatch);
+    markWatch = () => { if (!marksQueued) { marksQueued = true; requestAnimationFrame(growMarks); } };
+    window.addEventListener('scroll', markWatch, { passive: true });
+    Promise.all([...main.querySelectorAll('.lp-mark')].map((cv) => markField(cv.dataset.mark))).then(() => { main.querySelectorAll('.lp-mark').forEach((cv) => delete cv.dataset.drawn); growMarks(); });
+  }
+  // Redrawn in the new colour while the page's colour changes.
+  function recolourMarks() {
+    main.querySelectorAll('.lp-mark').forEach((cv) => { const m = marks.get(cv.dataset.mark); if (m?.field && fields) { const e = m.grow; drawMark(cv, m.field, e * e * (3 - 2 * e)); } });
+    const foot = main.querySelector('.lp-sprouts');
+    if (foot && footField && foot.dataset.drawn && !sproutStart) drawSprouts(foot, 0);
+  }
+
+  // Companies we've worked with: one shape, changing from each company's
+  // mark into the next (held a moment, then melting over), round and round,
+  // while it's on screen.
+  const HOLD = 1250, MELT = 850, CW = MW / 2, CH = MH / 2;
+  let clientWatch, clientRun = 0;
+  // Drawn at half the marks' size (plenty for a place in the row).
+  // g is how far the place has grown in (0 wisps, 1 whole), from the scroll.
+  function drawBlend(cv, A, B, e, g = 1) {
+    if (cv.width !== CW) { cv.width = CW; cv.height = CH; }
+    const c = cv.getContext('2d'), img = buffer(c, CW, CH), px = img.data, rest = 1 - g;
+    const mid = Math.sin(Math.PI * e), carry = mid * 14 + rest * 12, swell = mid * 2.5;
+    for (let y = 0, q = 3; y < CH; y++) for (let x = 0; x < CW; x++, q += 4) {
+      let X = x * 2, Y = y * 2, a, b;
+      const gi = ((Y * ER / MH) | 0) * ER + ((X * ER / MW) | 0);
+      if (carry) { const fx = X + flowX[gi] * carry, fy = Y + flowY[gi] * carry; a = bilerp(A, MW, MH, fx, fy); b = bilerp(B, MW, MH, fx, fy); }
+      else { const m = Y * MW + X; a = A[m]; b = B[m]; }
+      const lag = rest ? Math.min(1, Math.max(0, rest * 1.6 - (flowX[gi] * 0.5 + 0.5) * 0.6)) : 0;
+      const d = (a + (b - a) * e - swell + lag * lag * 10 + lag * 2) / 2;
+      px[q] = d >= 0.5 ? 0 : d <= -0.5 ? 255 : (0.5 - d) * 255;
+    }
+    c.globalCompositeOperation = 'copy'; c.putImageData(img, 0, 0);
+    c.globalCompositeOperation = 'source-in';
+    c.fillStyle = cv.dataset.ink || ink();
+    c.fillRect(0, 0, CW, CH);
+    c.globalCompositeOperation = 'source-over';
+  }
+  // In the menu (always) the row is whole as soon as it's open and keeps
+  // changing while it stays open.
+  function watchClients(scope = main, always = false) {
+    const slots = [...scope.querySelectorAll('.lp-client-morph')];
+    if (!always) clientWatch?.disconnect();
+    if (!slots.length) return;
+    Promise.all(CLIENTS.map((w) => markField(w.slug))).then(() => {
+      const F = CLIENTS.map((w) => marks.get(w.slug).field), N = F.length, P = HOLD + MELT, K = slots.length, STEP = P / K;
+      // The places change one after another, each taking the company that
+      // has waited longest unshown, so no company is ever in two places at
+      // once and every one comes round.
+      const owned = slots.map((_, j) => j % N), waiting = CLIENTS.map((_, i) => i).filter((i) => !owned.includes(i)), changes = [];
+      let made = 0;
+      const advance = (c) => { while (made <= c) { const p = made % K, from = owned[p], to = waiting.length ? waiting.shift() : from; changes[made] = { from, to }; owned[p] = to; if (to !== from) waiting.push(from); made++; } };
+      const at = (j, t) => {
+        const m = Math.floor((t - j * STEP - HOLD) / P);
+        if (m < 0) return { i: j % N, n: j % N, f: 0 };
+        const c = m * K + j, { from, to } = (advance(c), changes[c]);
+        return { i: from, n: to, f: Math.min(1, (t - m * P - j * STEP - HOLD) / MELT) };
+      };
+      const last = slots.map(() => '');
+      // The row grows in with the scroll, one place a moment after another;
+      // only once a place is whole does it start changing company.
+      const section = scope.querySelector('.lp-clients, .ab-clients');
+      // One clock for the row, started once every place has grown in.
+      let started = 0;
+      // How far they've grown is read from the logos' own field (the section
+      // is taller than the screen, so its middle comes too late).
+      const field = scope.querySelector('.lp-scattered, .lp-hexgrid') || section;
+      const frame = (now) => { const G = always ? 1 : reach(field, 1.2, 0.8); slots.forEach((cv, j) => {
+        const g0 = Math.min(1, Math.max(0, G * (1.05 + 0.08 * (K - 1)) - j * 0.08)), g = g0 * g0 * (3 - 2 * g0);
+        if (g < 1) started = 0; else if (!started) started = now;
+        const { i, n, f } = at(j, started ? Math.max(0, now - started) : 0), e = f * f * (3 - 2 * f), key = `${i}-${n}-${e.toFixed(3)}-${g.toFixed(3)}-${root.style.getPropertyValue('--text')}`;
+        if (key === last[j]) return;
+        last[j] = key;
+        drawBlend(cv, F[i], F[n], e, g);
+        const name = cv.nextElementSibling, want = CLIENTS[e < 0.5 ? i : n].name;
+        if (name.textContent !== want) name.textContent = want;
+        name.style.setProperty('--fade', Math.abs(e - 0.5) * 2 * g);
+      }); };
+      frame(performance.now());
+      if (always) {
+        const run = scope.run = (scope.run || 0) + 1;
+        const tick = (now) => { if (run !== scope.run || !slots[0].isConnected) return; frame(now); requestAnimationFrame(tick); };
+        requestAnimationFrame(tick);
+        return;
+      }
+      clientWatch = new IntersectionObserver(([e]) => {
+        const run = ++clientRun;
+        if (!e.isIntersecting) return;
+        const tick = (now) => { if (run !== clientRun || !slots[0].isConnected) return; frame(now); requestAnimationFrame(tick); };
+        requestAnimationFrame(tick);
+      }, { threshold: 0 });
+      clientWatch.observe(section);
+    });
+  }
+
+  // Where each case study floats, across from the middle, side to side.
+  const SPOTS = ['2%', '73%', '5%', '71%', '1%', '74%'];
+  // With the words at the top instead (hero=top), the middle is free too.
+  // Centred on the screen, the picture to the left and right in turn (to
+  // the right the line comes first), so the picture is on the outside.
+  const NUDGE = ['0px'];
+  // A step's marks: its key, and whether it's the one across the middle now.
+  const here = (key) => ` data-step="${key}"${key === step ? ' data-here' : ''}`;
+  // The one picture each shows as it floats up: a single page or screen
+  // (where the first is a pair or a row of several, another one).
+  const COVER = { spellbook: 1, 'toronto-society': 1 };
+  // A written case shows a snapshot of its essay where a picture would be:
+  // the page as it opens, its title large and centred over its first paragraph.
+  // A written case study's square: a line pulled from the piece, large,
+  // with its title under it; clicked, the piece opens to read.
+  const QUOTES = {
+    aivc: 'Someone who figures out how to do their work in half the time should be handed harder problems, not a layoff notice.',
+    basis: 'It is not enough to use AI, no matter how many tokens you’re burning.',
+  };
+  const essaySnap = (e, slug) => `<span class="lp-snap lp-quote" aria-hidden="true"><span class="lp-quote-q">“${esc(QUOTES[slug] || e.title)}”</span><span class="lp-quote-t">${esc(e.title)}</span></span>`;
+  // One case study floating up: its picture, its mark and its line.
+  const floatHTML = (p, i) => `<div class="lp-float${i % 2 ? ' lp-flip' : ''}"${here(`case:${p.slug}`)} style="--x: ${SPOTS[i % SPOTS.length]}; --nudge: ${NUDGE[i % NUDGE.length]}"><button type="button" class="lp-block" data-show="${p.slug}" aria-pressed="${p.slug === state.sel}" aria-label="${esc(p.name)}">
+        <span class="lp-ttl">${esc(p.name)}</span><span class="lp-pic">${ESSAYS[p.slug] ? essaySnap(ESSAYS[p.slug], p.slug) : p.pics.length ? media(p.pics[COVER[p.slug] || 0]) : `<span class="lp-pic-name">${esc(p.name)}</span>`}</span>
+        <span class="lp-cap"><canvas class="lp-mark" data-mark="${p.slug}" aria-hidden="true"></canvas>${p.line ? `<span class="line">${esc(p.line)}</span>` : ''}${p.url ? `<span class="lp-visit" role="link" tabindex="0" data-visit="${esc(p.url)}">${esc(p.urlLabel || 'Visit the site')}</span>` : ''}${ESSAYS[p.slug] ? `<span class="lp-visit lp-read">Read</span>` : ''}</span></button></div>`;
+  // In a single run, or (work=columns) dealt into two columns, the right
+  // one set lower, so the boxes fall unevenly side by side.
+  // work=index: the case studies as a plain list, a name and its line on
+  // each row, its picture coming up beside it when pointed at.
+  const indexHTML = () => `<div class="lp-index" aria-label="Work">${WORK.map((p) => `<button type="button" class="lp-row" data-show="${p.slug}">
+        <span class="lp-row-name"><canvas class="lp-mark lp-row-mark" data-mark="${p.slug}" aria-hidden="true"></canvas><span>${esc(p.name)}</span></span><span class="lp-row-line">${esc(p.line || '')}</span>
+        <span class="lp-row-view" aria-hidden="true">View</span></button>`).join('')}</div>`;
+  function floatsHTML() {
+    if (state.work === 'index') return indexHTML();
+    if (state.work !== 'columns') return `<div class="lp-floats">${WORK.map(floatHTML).join('')}</div>`;
+    const col = (r) => `<div class="lp-col">${WORK.map((p, i) => (i % 2 === r ? floatHTML(p, i) : '')).join('')}</div>`;
+    return `<div class="lp-floats">${col(0)}${col(1)}</div>`;
+  }
+  function letterPage() {
+    const at = (c, r, extra = '', inner = '', attrs = '') => `<div class="cell ${extra}" style="grid-column: ${c}; grid-row: ${r}"${attrs}>${inner}</div>`;
+    const n = LINES.length;
+    return topBar() + `<div class="lp-run">
+      <div class="lp-hero"><canvas class="lp-emblem" aria-hidden="true"></canvas><div class="lp-say">${heroHTML(sayKey(step), arrived)}</div>
+        <div class="lp-forms"><div class="lp-forms-in">${FORMS.map(() => '<div class="lp-form"><canvas class="lp-emblem lp-form-shape" aria-hidden="true"></canvas><div class="lp-form-say"></div></div>').join('')}</div></div></div>
+      <div class="lp-fold"><canvas class="lp-emblem lp-fold-tree" aria-hidden="true"></canvas><p>${esc(LINES[0])}</p><button type="button" class="lp-replay">Read from the start</button></div>
+      ${LINES.map((_, i) => `<div class="lp-step${i === n - 1 ? ' lp-step-last' : ''}"${here(`line:${i}`)}></div>`).join('')}
+      ${floatsHTML()}
+    </div>` + `<section class="lp-clients lp-hex lp-scatter" aria-label="Clients &amp; Collaborations"><h2 class="lp-clients-h">Clients &amp; Collaborations</h2><div class="lp-scattered">${
+      // Ten places scattered loosely over the dark, not in rows: each changing
+      // from one company into another. Each place has a spot on a wide screen
+      // (x, y) and one on a phone (mx, my), in percent of the field.
+      SCATTER.map(([x, y, mx, my], k) => `<div class="lp-slot" style="--x:${x};--y:${y};--mx:${mx};--my:${my}"><canvas class="lp-client-morph" data-slot="${k}" data-ink="${CREAM}" aria-hidden="true"></canvas><span class="lp-slot-name">${esc(CLIENTS[k].name)}</span></div>`).join('')
+    }</div></section>` + `<footer class="lp-footer"><form class="lp-ask" novalidate><label class="lp-ask-h" for="lp-ask-email">Inquire</label><div class="lp-ask-line"><input id="lp-ask-email" type="email" name="email" autocomplete="email" placeholder="Your email" required><button type="submit">Send</button></div></form><div class="lp-foot-logo" role="img" aria-label="Native"><button type="button" class="lp-foot-name" aria-live="polite"></button><div class="lp-glyph-info" hidden><button type="button" class="lp-close" data-info-close aria-label="Close"><span class="x-g" aria-hidden="true"></span></button><h3></h3><p></p></div><canvas class="lp-foot-tree" aria-hidden="true"></canvas><span class="lp-foot-word"></span></div></footer>`;
+  }
+
+  // Writing, Media and Contact keep the letterhead's columns, inside its
+  // margins: the heading in the wide first column where the logo sits, and
+  // each piece a row (title, then its line across two, the date, the byline).
+  // A piece opens in place, its sections in the first column beside the text,
+  // which comes from the piece's own page (writing-*.html).
+  function writingList() {
+    return `<div class="wr-list"><canvas class="lp-emblem pg-emblem" aria-hidden="true"></canvas>
+      <header class="wr-head"><h1>Writing</h1><p>${WRITING.intro}</p></header>
+      <div class="wr-index">${WRITING.pieces.map((w) => `<a class="wr-item wr-row-i" href="${w.href}" data-piece="${w.href}">${w.quote ? `<span class="wr-quote">“${w.quote}”</span>` : ''}<span class="wr-row-b"><span class="wr-side"><span class="wr-title">${w.title}</span><span class="wr-meta"><span>${w.date}</span><span>${w.byline}</span></span></span><span class="wr-dek">${w.dek}</span></span></a>`).join('')}</div></div>`;
+  }
+  // Media: the series, two still to come.
+  const MEDIA = [['Reading rooms', ''], ['Good Work Interview Series with Sigil', 'Coming soon'], ['Online Soup', 'Coming soon']];
+  const mediaView = () => `<div class="wr-list"><header class="wr-head"><h1>Media</h1></header>
+      ${MEDIA.map(([t, d]) => `<div class="wr-item"><span class="wr-title">${esc(t)}</span>${d ? `<span class="wr-dek">${esc(d)}</span>` : ''}</div>`).join('')}</div>`;
+  // Contact: each way to get in touch, the details still to come.
+  const CONTACT = ['Email', 'Instagram', 'X'];
+  const contactView = () => `<div class="wr-list"><header class="wr-head"><h1>Contact</h1><p>Text to come.</p></header>
+      ${CONTACT.map((k) => `<div class="wr-item"><span class="wr-title">${k}</span><span class="wr-dek">To come</span></div>`).join('')}</div>`;
+  // About: what the studio believes at the top, then who it has worked with,
+  // who it is, what it does and where, over its emblems changing shape
+  // behind a veil of the page's colour.
+  // Each person: their name, their role, and their bio, one paragraph or a
+  // list of them ("Belief to come" where it isn't written yet).
+  const TEAM = [
+    ['Jihad Esmail', 'Founder + Narrative Partner', ''],
+    ['Tahreem Rehman', 'Creative Director', [
+      'I believe good design is opinionated, beautiful, good for growing businesses, and ultimately good for the world.',
+      'My practice is rooted in ruthless iteration in pursuit of clarity. The truth reveals itself as you scrape away the slop, the fake messaging, the signals that say nothing. What’s left is the work that was always worth making.',
+    ]],
+  ];
+  // Where the studio is, each with the time there now and a small glyph of
+  // a plant native to it: Chicago's oak (Illinois's tree), Toronto's
+  // trillium (Ontario's flower).
+  const PLACES_AT = [['Chicago', 'America/Chicago', 'oak'], ['Toronto', 'America/Toronto', 'trillium']];
+  const cityTime = (tz) => new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit' }).format(new Date());
+  let placeClock = 0;
+  function watchPlaces(scope = main) {
+    const list = scope.querySelectorAll('.ab-places');
+    if (!list.length) return;
+    makeFields().then(() => {
+      ensureFields(PLACES_AT.map(([, , n]) => AT[n]));
+      scope.querySelectorAll('.ab-place-g').forEach((cv) => drawMorphHi(cv, AT[cv.dataset.plant], AT[cv.dataset.plant], 0, ink(), 0.5));
+    });
+    clearInterval(placeClock);
+    placeClock = setInterval(() => {
+      const t = document.querySelectorAll('.ab-places time[data-tz]');
+      if (!t.length) { clearInterval(placeClock); return; }
+      t.forEach((el) => { el.textContent = cityTime(el.dataset.tz); });
+    }, 15000);
+  }
+  // What the studio does, in its two forms.
+  const SERVICES = [
+    ['Writing', ['Narrative Strategy & Positioning', 'Manifestos', 'Annual Report', 'Naming']],
+    ['Design', ['Branding', 'Merchandise', 'Website Design', 'Book Design', 'Art Direction']],
+  ];
+  // The parts both the About page and the menu show, after the belief.
+  const clientsRow = (tag) => `<section class="ab-clients" aria-label="Clients &amp; Collaborations"><${tag}>Clients &amp; Collaborations</${tag}>
+          <div class="ab-row">${[0, 1, 2, 3, 4, 5].map((j) => `<div class="lp-slot"><canvas class="lp-client-morph" aria-hidden="true"></canvas><span class="lp-slot-name">${esc(CLIENTS[j].name)}</span></div>`).join('')}</div></section>`;
+  const studioParts = (tag) => `${clientsRow(tag)}
+        <section><${tag}>Team</${tag}><ul class="ab-team">${TEAM.map(([n, r, b]) => `<li>${n}, ${r}${[].concat(b || 'Belief to come.').map((x) => `<span class="soft">${x}</span>`).join('')}</li>`).join('')}</ul></section>
+        <section><${tag}>Services</${tag}>${SERVICES.map(([form, list]) => `<div class="ab-service"><p class="ab-service-h">${form}</p><ul>${list.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</section>
+        <section><${tag}>Locations</${tag}><ul class="ab-places">${PLACES_AT.map(([city, tz, plant]) => `<li><canvas class="ab-place-g" data-plant="${plant}" aria-hidden="true"></canvas><span>${city}</span><time class="soft" data-tz="${tz}">${cityTime(tz)}</time></li>`).join('')}</ul></section>
+        <section><${tag}>Inquiries</${tag}><ul class="ab-mail">${INQUIRIES.map((m) => `<li><a href="mailto:${m}">${m}</a></li>`).join('')}</ul></section>`;
+  const INQUIRIES = ['tahreem@native.works', 'jihad@native.works'];
+  // About: its own page laid out as Writing is, with its own shape at the
+  // top; what the studio is (every sentence from the home page, in one
+  // paragraph, to read again), who it has worked
+  // with, who it is, what it does and where.
+  function aboutView() {
+    return `<div class="wr-list ab-page"><canvas class="lp-emblem pg-emblem" aria-hidden="true"></canvas>
+      <header class="wr-head"><h1>About</h1>${[[0, 2], [2, 5], [5, LINES.length]].map(([a, b]) => `<p>${esc(LINES.slice(a, b).join(' '))}</p>`).join('')}</header>
+      <div class="ab ab-in">${studioParts('h2')}</div></div>`;
+  }
+  // A page's own shape at its top: it grows in from its core, then leans a
+  // little toward the next shape and back, slowly, while the page is open.
+  let pageRun = 0;
+  function pageEmblem(shape) {
+    const cv = main.querySelector('.pg-emblem'), run = ++pageRun;
+    if (!cv) return;
+    makeFields().then(() => {
+      // It grows in from its core once, then holds still.
+      const t0 = performance.now();
+      const tick = (now) => {
+        if (run !== pageRun || !cv.isConnected) return;
+        const g = Math.min(1, Math.max(0, now - t0) / 1800);
+        drawMorph(cv, shape, shape, 0, g * g * (3 - 2 * g));
+        if (g < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  }
+  const articles = new Map();
+  function writingPiece(href) {
+    const w = WRITING.pieces.find((x) => x.href === href);
+    if (!w) return writingList();
+    const a = articles.get(href);
+    const secs = a ? a.sections.map(([id, label]) => `<li><a href="#${id}" data-section="${id}">${label}</a></li>`).join('') : '';
+    if (!a) fetch(href).then((r) => r.text()).then((html) => {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const body = doc.querySelector('.article-body');
+      // Each picture in a veil of the site's colour, lifted while it's pointed at.
+      body?.querySelectorAll('img').forEach((img) => { const v = doc.createElement('span'); v.className = 'tint'; img.replaceWith(v); v.append(img); });
+      articles.set(href, {
+        body: body ? body.innerHTML : '',
+        sections: [...doc.querySelectorAll('.article-nav li a')].map((x) => [x.getAttribute('href').slice(1), x.textContent]),
+      });
+      if (state.page === 'writing:' + href) { render(); followSections(); }
+    });
+    // The title, its line and who wrote it centred at the top, as the home
+    // page's words are; the text in the reading column under it; the way
+    // back and the sections held at the left.
+    return `<div class="wr-piece">
+      <aside class="wr-nav"><div class="wr-nav-in"><a class="wr-back" href="writing.html" data-page="writing">All writing</a><canvas class="wr-mark" aria-hidden="true"></canvas><ul>${secs}</ul></div></aside>
+      <article class="wr-article"><header class="wr-head"><h1>${w.title}</h1><p>${w.dek}</p><p class="wr-meta"><span>${w.date}</span><span>${w.byline}</span></p></header>
+        <div class="wr-body">${a ? a.body : ''}</div></article>
+    </div>`;
+  }
+
+  // Drawing -------------------------------------------------------------
+  const root = document.documentElement, main = document.querySelector('.main');
+  // Moving to another page, its cells come in one after another down the
+  // grid, each line drawing along as it does. The bar along the top stays
+  // put between the inner pages.
+  let shownPage = null, entering;
+  function enter(from) {
+    if (from === null || from === state.page) return;
+    const stay = from && state.page;
+    const cells = [...main.querySelectorAll('.cell')].filter((c) => !(stay && c.closest('.lp-head')));
+    cells.forEach((c, i) => c.style.setProperty('--i', Math.min(i, 24)));
+    main.classList.add('enter');
+    clearTimeout(entering);
+    entering = setTimeout(() => main.classList.remove('enter'), 1600);
+    if (stay) main.querySelector('.lp-head')?.classList.add('still');
+  }
+  // The site's colour: the chosen one, or the case study the stage is on.
+  function paint() {
+    const own = !state.page && step.startsWith('case:') && CASE_COLOURS[step.slice(5)];
+    // The inner pages keep the opening's white and Dark olive.
+    // The ground stays one faint green-tinted paper the whole way down;
+    // bg=change brings back the colours that change from case to case.
+    const light = state.bg !== 'change' ? STILL_BG : state.page ? LIGHTS[0] : step.startsWith('line:') && LIGHTS[Math.min(+step.slice(5), LIGHTS.length - 1)];
+    const [name, hex, inkHue] = light ? ['Light', light] : (own && (own.startsWith('#') ? ['Brand', own] : PALETTE.find(([n]) => n === own))) || PALETTE[+state.color];
+    const t = tones(hex, inkHue);
+    if (light) { t.text = hexToRgb(INK); t.soft = hexToRgb(INK_SOFT); }
+    if (root.classList.contains('on-light') !== !!light && !root.classList.contains('still')) {
+      root.classList.add('dusk');
+      clearTimeout(paint.dusk);
+      paint.dusk = setTimeout(() => root.classList.remove('dusk'), 7100);
+    }
+    root.classList.toggle('on-light', !!light);
+    root.classList.toggle('bg-still', state.bg !== 'change');
+    root.style.setProperty('--bg', hex);
+    root.style.setProperty('--bg-trail', hex);
+    for (const k of ['lo', 'text', 'soft', 'accent']) root.style.setProperty(`--${k}`, css(t[k]));
+    if (typeof morph === 'function' && main.querySelector('.lp-hero > .lp-emblem')) morph(true);
+    note.textContent = `${name}. Text contrast ${contrast(t.text, t.base).toFixed(1)}:1, descriptions ${contrast(t.soft, t.base).toFixed(1)}:1.`;
+  }
+  function render() {
+    if (phone.matches) state.work = 'index';
+    // A new page always scrolls: an open case, the menu and any glide still
+    // under way are let go first.
+    glideRun++;
+    root.classList.remove('opened', 'gliding', 'menu-open');
+    stepping = false; heading = '';
+    if (state.page) state.sel = '';
+    paint();
+    const page = state.page;
+    // Writing has its own shape, the dandelion; About grows the Native tree.
+    if (page === 'writing') { main.innerHTML = topBar() + writingList(); pageEmblem(place(6)); }
+    else if (page === 'about') { main.innerHTML = topBar() + aboutView(); pageEmblem(0); makeFields().then(() => watchClients(main, true)); watchPlaces(); }
+    else if (page === 'media') main.innerHTML = topBar() + mediaView();
+    else if (page === 'contact') main.innerHTML = topBar() + contactView();
+    else if (page.startsWith('writing:')) { main.innerHTML = topBar() + writingPiece(page.slice(8)); markK = -1; requestAnimationFrame(followSections); }
+    else {
+      const opening = arrived;
+      main.innerHTML = letterPage(); arrived = false; formOn.length = 0; if (paraFlow()) para(+heroKey(step).slice(5)); watchSteps(); watchFloats(); watchFoot(); maskData = null; morph(true); sproutAt = -1; sproutStart = 0; sprouting();
+      if (fields) { watchMarks(); watchClients(); } footShown = 0; queueFoot();
+      if (folded) drawFoldTree();
+      // A link to a case study opens on it.
+      const linked = opening && state.sel && main.querySelector(`[data-step="case:${state.sel}"]`);
+      if (linked) { heading = linked.dataset.step; requestAnimationFrame(() => { linked.scrollIntoView({ block: 'center' }); show(heading, true); heading = ''; openCase(state.sel); }); }
+      // (As an index there is no block to scroll to: the case simply opens.)
+      else if (opening && state.sel && WORK.some((w) => w.slug === state.sel)) requestAnimationFrame(() => openCase(state.sel));
+    }
+    // On the home page the scroll comes to rest on each sentence in turn.
+    root.classList.toggle('snap', !page);
+    root.classList.toggle('can-skip', !page && !folded && riseAt < 0.5);
+    // emblem=fill: the morphing shape fills the whole first column, to compare.
+    root.classList.toggle('emblem-fill', state.emblem === 'fill');
+    // The shape and the words are held small at the top; hero=middle holds
+    // them large in the middle of the screen instead, to compare.
+    root.classList.toggle('hero-top', state.hero !== 'middle');
+    // work=columns: the case studies in two columns of uneven boxes, scrolled
+    // through freely, each fading in as it comes up, to compare.
+    root.classList.toggle('work-cols', state.work === 'columns');
+    root.classList.toggle('work-index', state.work === 'index');
+    // work=split: the words held at the top left, and the case studies in a
+    // column down the right, each with its name above and its line below.
+    root.classList.toggle('work-split', state.work === 'split');
+    root.classList.toggle('flow-para', paraFlow());
+    root.classList.toggle('flow-tree', state.flow === 'para-tree');
+    const bar = main.querySelector('.lp-head');
+    root.style.setProperty('--head-h', `${bar ? bar.offsetHeight : 0}px`);
+    enter(shownPage);
+    shownPage = page;
+    syncControls();
+    document.querySelectorAll('[data-page]').forEach((l) => {
+      if (l.dataset.page && page.split(':')[0] === l.dataset.page) l.setAttribute('aria-current', 'page');
+      else l.removeAttribute('aria-current');
+    });
+    history.replaceState(null, '', '#' + new URLSearchParams(state));
+  }
+
+  // The pages open in place; a piece's sections scroll within it.
+  document.addEventListener('click', (e) => {
+    const go = e.target.closest('[data-page], [data-piece], [data-section]');
+    if (!go || e.metaKey || e.ctrlKey) return;
+    e.preventDefault();
+    if (go.dataset.section) { document.getElementById(go.dataset.section)?.scrollIntoView({ behavior: 'smooth' }); return; }
+    state.page = go.dataset.piece ? 'writing:' + go.dataset.piece : go.dataset.page;
+    if (!state.page) state.sel = '';
+    render();
+    window.scrollTo(0, 0);
+  });
+  // A slow, eased glide down the page, so the emblem has time to change
+  // shape on the way; the longer the way, the longer it takes, within reason.
+  let glideRun = 0;
+  function glideTo(el, then, fixed) {
+    // Centred in the screen below the top bar, where the resting points are.
+    const head = main.querySelector('.lp-head')?.offsetHeight || 0;
+    const r = el.getBoundingClientRect(), from = window.scrollY;
+    const to = Math.max(0, from + r.top + r.height / 2 - (window.innerHeight + head) / 2), far = Math.abs(to - from);
+    const ms = fixed || Math.min(4200, 1400 + far * 0.45), t0 = performance.now(), run = ++glideRun;
+    // The resting points are set aside for the trip, or they'd catch it.
+    root.classList.add('gliding');
+    const done = () => { root.classList.remove('gliding'); then?.(); };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { window.scrollTo(0, to); done(); return; }
+    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+    const tick = (now) => {
+      if (run !== glideRun) return;
+      const t = Math.min(1, (now - t0) / ms);
+      window.scrollTo(0, from + (to - from) * ease(t));
+      if (t < 1) requestAnimationFrame(tick); else done();
+    };
+    requestAnimationFrame(tick);
+  }
+  // Among the sentences, a scroll moves one sentence at a time, so none is
+  // skipped however hard the wheel is spun; it glides there, holds a moment,
+  // and only then takes the next. Past the last sentence, the page scrolls
+  // as usual.
+  let stepping = false, pushed = 0, touchY = null;
+  // Whether a scroll this way is one to make a sentence at a time (it is
+  // among the sentences, and not off either end of them).
+  function steps_(dir) {
+    if (state.page || folded || !step.startsWith('line:')) return null;
+    const blocks = [...main.querySelectorAll('.lp-step:not(.lp-step-end)')], i = +step.slice(5);
+    if (i >= blocks.length || (dir < 0 && i === 0) || (dir > 0 && i === blocks.length - 1)) return null;
+    return { blocks, i };
+  }
+  function nudge(dir, e) {
+    const at = steps_(dir);
+    if (!at) return;
+    const { blocks, i } = at;
+    e.preventDefault();
+    if (stepping) return;
+    stepping = true;
+    const to = blocks[i + dir];
+    heading = to.dataset.step;
+    glideTo(to, () => { heading = ''; show(to.dataset.step); setTimeout(() => { stepping = false; }, 600); }, 900);
+  }
+  // The tool panels (colours, fonts) scroll on their own, untouched.
+  const inPanel = (e) => e.target.closest?.('.controls, .f-tool');
+  window.addEventListener('wheel', (e) => {
+    if (inPanel(e)) return;
+    if (!e.deltaY || !steps_(Math.sign(e.deltaY))) { pushed = 0; return; }
+    if (Math.sign(e.deltaY) !== Math.sign(pushed)) pushed = 0;
+    pushed += e.deltaY;
+    if (Math.abs(pushed) < 30) { if (stepping || Math.abs(pushed) > 0) e.preventDefault(); return; }
+    const dir = Math.sign(pushed); pushed = 0;
+    nudge(dir, e);
+  }, { passive: false });
+  window.addEventListener('touchstart', (e) => { touchY = e.touches[0].clientY; }, { passive: true });
+  window.addEventListener('touchmove', (e) => {
+    if (inPanel(e)) return;
+    if (touchY === null) return;
+    const dy = touchY - e.touches[0].clientY;
+    if (!dy || !steps_(Math.sign(dy))) return;
+    if (Math.abs(dy) < 40) { e.preventDefault(); return; }
+    touchY = null;
+    nudge(Math.sign(dy), e);
+  }, { passive: false });
+
+  // A case's link to its site, from inside its block, opens the site
+  // rather than the case.
+  const visit = (e) => {
+    const v = e.target.closest('[data-visit]');
+    if (!v) return;
+    e.preventDefault(); e.stopPropagation();
+    if (v.dataset.visit && v.dataset.visit !== '#') window.open(v.dataset.visit, '_blank', 'noopener');
+  };
+  document.addEventListener('click', visit, true);
+  // Inquire: Send opens the visitor's own email, written to the studio
+  // (INQUIRIES), with their address in it to reply to.
+  document.addEventListener('submit', (e) => {
+    const f = e.target.closest('.lp-ask');
+    if (!f) return;
+    e.preventDefault();
+    const i = f.querySelector('input'), ok = i.checkValidity();
+    f.classList.toggle('lp-ask-bad', !ok);
+    if (ok) location.href = `mailto:${INQUIRIES.join(',')}?subject=${encodeURIComponent('Inquiry')}&body=${encodeURIComponent(`Reply to: ${i.value.trim()}\n\n`)}`;
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.closest?.('[data-visit]')) visit(e); }, true);
+  // Straight down to the first case study.
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('.lp-replay')) { e.preventDefault(); unfold(); return; }
+    if (!e.target.closest('[data-to-work]')) return;
+    e.preventDefault();
+    toWork();
+  });
+  function toWork() {
+    if (state.sel && !state.page) closeCase();
+    if (state.page) { state.page = ''; render(); window.scrollTo(0, 0); }
+    // Straight to the work, the sentences folded away above it.
+    fold();
+    // As an index (always, on a phone): straight to its first company.
+    const row = main.querySelector('.lp-index .lp-row');
+    if (row) {
+      heading = 'index'; root.classList.add('gliding');
+      window.scrollTo(0, window.scrollY + row.getBoundingClientRect().top - innerHeight * 0.18);
+      show(`line:${LINES.length - 1}`);
+      requestAnimationFrame(() => { root.classList.remove('gliding'); heading = ''; rise(); });
+      return;
+    }
+    const first = main.querySelector('.lp-float');
+    if (!first) return;
+    // Straight there, no glide: the first case in the middle of the screen.
+    heading = first.dataset.step;
+    const r = first.getBoundingClientRect();
+    root.classList.add('gliding');
+    window.scrollTo(0, window.scrollY + r.top + r.height / 2 - innerHeight / 2);
+    show(first.dataset.step);
+    requestAnimationFrame(() => { root.classList.remove('gliding'); heading = ''; rise(); });
+  }
+  // A case study picked: brought to the middle, the site in its colour, and
+  // all its pictures opened over the page, until it's closed.
+  function openCase(slug) {
+    const p = WORK.find((w) => w.slug === slug);
+    if (!p) return;
+    state.sel = slug;
+    syncPicked();
+    let o = main.querySelector('.lp-open');
+    if (!o) { o = document.createElement('div'); o.className = 'lp-open'; main.append(o); }
+    o.innerHTML = `<button type="button" class="lp-close" data-close aria-label="Close"><span class="x-g" aria-hidden="true"></span></button>${caseHTML(p)}`;
+    root.classList.add('opened');
+    requestAnimationFrame(() => o.classList.add('in'));
+    // An essay's paragraphs come up out of the page colour as they scroll in.
+    const essay = o.querySelector('.lp-essay');
+    if (essay) {
+      const seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { root: essay.closest('.lp-shown'), rootMargin: '0px 0px -12% 0px' });
+      essay.querySelectorAll('p, h3, figure').forEach((el) => seen.observe(el));
+    }
+  }
+  function closeCase() {
+    const o = main.querySelector('.lp-open');
+    state.sel = '';
+    syncPicked();
+    root.classList.remove('opened');
+    if (o) { o.classList.remove('in'); setTimeout(() => o.remove(), 500); }
+  }
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-close]')) { closeCase(); return; }
+    const b = e.target.closest('[data-show]');
+    if (!b) return;
+    const key = 'case:' + b.dataset.show, host = b.closest('[data-step]');
+    if (host && step !== key) { heading = key; glideTo(host, () => { heading = ''; show(key); }); }
+    openCase(b.dataset.show);
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && state.sel) closeCase(); });
+
+  // Controls: the colour, and a link to it -------------------------------
+  const panel = document.querySelector('.controls'), note = panel.querySelector('.c-note');
+  // The colour panel is put away; tool=1 brings it back to work with.
+  if (state.tool !== '1') panel.hidden = true;
+  const swatches = panel.querySelector('.c-swatches');
+  swatches.innerHTML = PALETTE.map(([n, hex], i) => `<button type="button" data-v="${i}" title="${n}" aria-label="${n}" style="background: ${hex}"></button>`).join('');
+  swatches.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-v]');
+    if (!b) return;
+    state.color = b.dataset.v;
+    render();
+  });
+  function syncControls() {
+    swatches.querySelectorAll('[data-v]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === state.color));
+  }
+  const toggle = panel.querySelector('.c-toggle');
+  // Minimised to a small tab, and kept that way across reloads.
+  const setClosed = (closed) => {
+    panel.toggleAttribute('data-closed', closed);
+    toggle.setAttribute('aria-expanded', !closed);
+    try { localStorage.setItem('grid-controls-closed', closed ? '1' : ''); } catch {}
+  };
+  const flip = () => setClosed(!panel.hasAttribute('data-closed'));
+  try { if (localStorage.getItem('grid-controls-closed')) setClosed(true); } catch {}
+  toggle.addEventListener('click', flip);
+  document.addEventListener('keydown', (e) => { if (e.key === 'g' && !e.metaKey && !e.ctrlKey && e.target.tagName !== 'INPUT') flip(); });
+  panel.querySelector('.c-copy').addEventListener('click', async (e) => {
+    try { await navigator.clipboard.writeText(location.href); e.target.textContent = 'Copied'; }
+    catch { e.target.textContent = 'Copy from the address bar'; }
+    setTimeout(() => { e.target.textContent = 'Copy link to this'; }, 1600);
+  });
+
+  // The pages in one thin row along the very top, spread from edge to edge
+  // in a faded grey, held there as the page scrolls.
+  const topNav = document.createElement('nav');
+  topNav.className = 'lp-top'; topNav.setAttribute('aria-label', 'Site');
+  // Each page has its own glyph from the site's shapes: the tree, an olive
+  // branch, the fern (as on About), the dandelion (as on Writing), maple
+  // seeds, river stones.
+  const g = (k) => `<span class="nav-g" data-g="${k}" aria-hidden="true"></span>`;
+  topNav.innerHTML = `<span class="lp-side"><a href="grid.html" data-page="" class="lp-home" aria-label="Native, home"><span class="nav-home" aria-hidden="true"></span></a><a href="#" data-to-work>${g(1)}Work</a><a href="#" data-page="about">${g(2)}About</a></span><span class="lp-side"><a href="writing.html" data-page="writing">${g(6)}Writing</a><a href="#" data-page="media">${g(4)}Media</a><a href="#" data-page="contact">${g(7)}Contact</a></span>`;
+  // On a phone the pages fold away behind one small glyph at the top right:
+  // three lines, as a menu's mark, that keep turning into three reeds, three
+  // twigs, three pods, three flat stones, three ripples, three willow leaves.
+  const menuBtn = document.createElement('button');
+  menuBtn.type = 'button'; menuBtn.className = 'lp-menu'; menuBtn.setAttribute('aria-label', 'Menu'); menuBtn.setAttribute('aria-expanded', 'false');
+  menuBtn.innerHTML = '<canvas aria-hidden="true"></canvas>';
+  // Along the top on a phone: where the viewer is and the time there at the
+  // left (once they've let the site know), and the menu's glyph at the right. On a wide screen only the middle
+  // shows, in the gap between the two halves of the pages.
+  const bar = document.createElement('div');
+  bar.className = 'lp-bar';
+  bar.innerHTML = '<span class="lp-mid"></span><span class="lp-where" hidden data-ask-place role="button" tabindex="0" aria-label="See glyphs native to where you are"><span class="lp-where-name"></span><time class="lp-where-time"></time></span>';
+  bar.append(menuBtn);
+  bar.querySelector('.lp-mid').append(bar.querySelector('.lp-where'));
+  topNav.prepend(bar);
+  let whereClock = 0;
+  function showWhere() {
+    const w = bar.querySelector('.lp-where');
+    clearInterval(whereClock);
+    if (!PLACE) { w.hidden = true; return; }
+    const name = REGIONS[placeKey][0].replace(/^the /, '');
+    w.querySelector('.lp-where-name').textContent = name[0].toUpperCase() + name.slice(1);
+    const t = w.querySelector('.lp-where-time'), fmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+    const tick = () => { t.textContent = fmt.format(new Date()); };
+    tick(); whereClock = setInterval(tick, 1000);
+    w.hidden = false;
+  }
+  const setMenu = (open) => { root.classList.toggle('menu-open', open); menuBtn.setAttribute('aria-expanded', String(open)); };
+  menuBtn.addEventListener('click', () => setMenu(!root.classList.contains('menu-open')));
+  topNav.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+  cycleGlyph(menuBtn.querySelector('canvas'), () => (root.classList.contains('nav-dark') && !root.classList.contains('menu-open') ? CREAM : root.classList.contains('on-light') || root.classList.contains('at-foot') || root.classList.contains('menu-open') ? GLYPH_GREEN : getComputedStyle(menuBtn).color), 0, ['reeds', 'twigs', 'pods', 'flatStones', 'ripples', 'willow'].map((n) => AT[n]), 0.6);
+  document.body.append(topNav);
+  // How to see the work: as it is (one at a time, scrolled through) or as
+  // an index. Shown along the bottom once the work is on screen.
+  const viewSwitch = document.createElement('div');
+  viewSwitch.className = 'lp-view'; viewSwitch.setAttribute('role', 'group'); viewSwitch.setAttribute('aria-label', 'View the work');
+  viewSwitch.innerHTML = '<button type="button" data-view="">Scroll</button><button type="button" data-view="index">Index</button>';
+  document.body.append(viewSwitch);
+  const skip = document.createElement('button');
+  skip.type = 'button'; skip.className = 'lp-skip'; skip.textContent = 'Skip';
+  skip.addEventListener('click', () => toWork());
+  document.body.append(skip);
+  const markView = () => viewSwitch.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === (state.work === 'index' ? 'index' : ''))));
+  viewSwitch.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-view]');
+    if (!b || b.dataset.view === (state.work === 'index' ? 'index' : '')) return;
+    state.work = b.dataset.view;
+    render(); markView();
+    const first = main.querySelector('.lp-index, .lp-float');
+    if (first) {
+      heading = first.dataset.step || 'index';
+      root.classList.add('gliding');
+      window.scrollTo(0, window.scrollY + first.getBoundingClientRect().top - (state.work === 'index' ? 0 : innerHeight * 0.1));
+      show(`line:${LINES.length - 1}`);
+      requestAnimationFrame(() => { root.classList.remove('gliding'); heading = ''; rise(); });
+    }
+  });
+  markView();
+  // The glyphs are drawn once into a mask and filled with the link's own
+  // colour, so they fade and change colour with it for free. Pointed at,
+  // a glyph leans part way into the next shape and back.
+  const navCv = document.createElement('canvas');
+  const navPaint = (el, k, t, gr) => {
+    drawMorph(navCv, k, nextIn(k), t, gr);
+    el.style.setProperty('--g', `url(${navCv.toDataURL()})`);
+  };
+  makeFields().then(() => {
+    // Home, in the top left corner: the tree, small, in the links' colour.
+    const home = topNav.querySelector('.nav-home');
+    if (home) { drawMorph(navCv, 0, 0, 0, 1); home.style.setProperty('--g', `url(${navCv.toDataURL()})`); }
+    topNav.querySelectorAll('.nav-g').forEach((el, i) => {
+      const t0 = performance.now() + 300 + i * 160;
+      Object.defineProperty(el, 'k', { get: () => place(+el.dataset.g) });
+      const grow = (now) => {
+        const u = Math.min(1, Math.max(0, now - t0) / 1200);
+        if (now >= t0) navPaint(el, el.k, 0, u * u * (3 - 2 * u));
+        if (u < 1) requestAnimationFrame(grow);
+      };
+      requestAnimationFrame(grow);
+      const host = el.parentElement;
+      let to = 0, at = 0, raf = 0;
+      const lean = () => {
+        at += (to - at) * 0.14;
+        if (Math.abs(to - at) < 0.004) at = to;
+        navPaint(el, el.k, at, 1);
+        raf = at === to ? 0 : requestAnimationFrame(lean);
+      };
+      host.addEventListener('pointerenter', () => { to = 0.35; if (!raf) raf = requestAnimationFrame(lean); });
+      host.addEventListener('pointerleave', () => { to = 0; if (!raf) raf = requestAnimationFrame(lean); });
+    });
+  });
+  // Plants from where the viewer is, asked once, in the middle of the screen
+  // before anything else. Allowing it reads only the device's time zone (nothing is sent
+  // anywhere), which gives the country and its part of the world; the answer
+  // is kept for the next visit. ?place=eastAsia (or any region) previews
+  // one, and ?place=ask asks again.
+  const PLACE_KEY = 'native-place-3';
+  const keptPlace = (() => { try { return JSON.parse(localStorage.getItem(PLACE_KEY) || 'null'); } catch { return null; } })();
+  const previewPlace = new URLSearchParams(location.search).get('place');
+  if (REGIONS[previewPlace]) setPlace(previewPlace);
+  else if (keptPlace?.region && previewPlace !== 'ask') setPlace(keptPlace.region);
+  showWhere();
+  function repaintPlace() {
+    if (!fields) return;
+    const hero = main.querySelector('.lp-hero > .lp-emblem');
+    if (hero) drawMain(hero, shown_k);
+    topNav.querySelectorAll('.nav-g').forEach((el) => navPaint(el, el.k, 0, 1));
+  }
+  // The card, asked two seconds after a first visit, or any time by
+  // clicking the place and time at the top.
+  if (previewPlace === 'ask' || (!keptPlace && !REGIONS[previewPlace])) askPlace(2000);
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-ask-place]')) { e.preventDefault(); askPlace(0); } });
+  document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest?.('[data-ask-place]')) { e.preventDefault(); askPlace(0); } });
+  function askPlace(wait) {
+    if (document.querySelector('.lp-place')) return;
+    const ask = document.createElement('div');
+    ask.className = 'lp-place'; ask.setAttribute('role', 'dialog'); ask.setAttribute('aria-modal', 'true'); ask.setAttribute('aria-labelledby', 'lp-place-say');
+    ask.innerHTML = '<div class="lp-place-in"><canvas class="lp-place-g" aria-hidden="true"></canvas><p class="lp-place-say" id="lp-place-say">See glyphs native to where you are</p><div class="lp-place-do"><button type="button" data-place="yes">Allow</button><button type="button" data-place="no">No thanks</button></div></div>';
+    document.body.append(ask);
+    // It fades in two seconds after the page opens.
+    setTimeout(() => { ask.classList.add('on'); root.classList.add('asking'); ask.querySelector('[data-place="yes"]').focus({ preventScroll: true }); }, wait || 30);
+    cycleGlyph(ask.querySelector('.lp-place-g'), () => GLYPH_GREEN);
+    const keep = (v) => { try { localStorage.setItem(PLACE_KEY, JSON.stringify(v)); } catch {} };
+    const bye = (ms) => setTimeout(() => { ask.classList.remove('on'); root.classList.remove('asking'); setTimeout(() => ask.remove(), 900); }, ms);
+    ask.addEventListener('keydown', (e) => { if (e.key === 'Escape') ask.querySelector('[data-place="no"], [data-place="go"]')?.click(); });
+    ask.addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-place]');
+      if (!b) return;
+      if (b.dataset.place === 'go') { bye(0); return; }
+      ask.querySelector('.lp-place-do').remove();
+      if (b.dataset.place === 'no') { keep({ region: '' }); bye(0); return; }
+      let hit = '';
+      try { const zones = await (await fetch('assets/places.json')).json(); hit = zones[Intl.DateTimeFormat().resolvedOptions().timeZone] || ''; } catch {}
+      const [cc = '', region = ''] = hit.split(' ');
+      keep({ region, cc });
+      if (!REGIONS[region]) { bye(0); return; }
+      setPlace(region); await makeFields(); repaintPlace(); showWhere();
+      // The ten they will be seeing, each named under it, then on to the site.
+      const card = ask.querySelector('.lp-place-in');
+      card.classList.add('shown');
+      card.innerHTML = `<p class="lp-place-say" id="lp-place-say">Glyphs native to ${esc(REGIONS[region][0])}</p><ul class="lp-place-set">${REGIONS[region][1].split(' ').map((n, i) => `<li style="--i:${i}"><canvas aria-hidden="true"></canvas><span>${esc(plantName(n))}</span></li>`).join('')}</ul><div class="lp-place-do"><button type="button" data-place="go">Continue</button></div>`;
+      // Each grows in out of its core, one after another.
+      const t0 = performance.now(), cvs = [...card.querySelectorAll('.lp-place-set canvas')];
+      const grow = (now) => {
+        if (!card.isConnected) return;
+        let more = false;
+        cvs.forEach((cv, i) => { const u = Math.min(1, Math.max(0, (now - t0 - i * 160) / 1500)); if (u < 1) more = true; if (cv.u !== u) { cv.u = u; drawMorph(cv, PLACE[i], PLACE[i], 0, u * u * (3 - 2 * u)); } });
+        if (more) requestAnimationFrame(grow);
+      };
+      requestAnimationFrame(grow);
+      card.querySelector('[data-place="go"]').focus({ preventScroll: true });
+    });
+  }
+  // Palettes to try (the glyphs never green): each is paper, ink, soft ink, nav, glyph,
+  // clay (the Trusted by ground), cream, soft cream, haze, card.
+  const PALETTES = [
+    // The default: icy lavender paper, cool near-black glyphs and text.
+    ['Glacier', '#e7eaf3', '#0a0d12', '#3c4148', '#0a0d12', '#0a0d12', '#0c1116', '#e7eaf3', '#b5bccb', '#9aa6c4', '#f4f6fa'],
+    // Glacier 2, from the blue colour field (a deep navy block over a middle
+    // blue and a chalk white one, all on a blue ground): the blue ground
+    // with chalk-white glyphs and words, Trusted by on the navy.
+    ['Glacier 2', '#2f4a92', '#e6e9f4', '#a9b6d9', '#e6e9f4', '#e3e7f3', '#18224f', '#e6e9f4', '#9fb0d8', '#5f7cc6', '#3a57a0'],
+    // Glacier 2 turned light: the chalk white as paper, navy glyphs, Trusted by on the blue.
+    ['Glacier 2, light', '#dfe3f0', '#141c42', '#3e4a74', '#141c42', '#1d2a5e', '#2f4a92', '#e6e9f4', '#a9b6d9', '#5f7cc6', '#eef1f8'],
+    // From the red and green colour field: oxblood, a lit red, a deep green
+    // and a blue at the edge. The glyphs are never the green.
+    ['Field, oxblood', '#5a0f12', '#f2e6dc', '#c9a9a2', '#f2e6dc', '#ff4a32', '#0e3a2b', '#f2e6dc', '#a9c2b6', '#2f5bd0', '#66161a'],
+    ['Field, green ground', '#0e3a2b', '#f1e7dc', '#a9c2b6', '#f1e7dc', '#ff4a32', '#5a0f12', '#f2e6dc', '#c9a9a2', '#2f5bd0', '#134634'],
+    ['Field, light', '#efe6de', '#2a0b0d', '#6e4b4a', '#2a0b0d', '#9a1414', '#0e3a2b', '#f2e6dc', '#a9c2b6', '#2f5bd0', '#f7f1ec'],
+    ['Earth', '#f3eadb', '#3b2318', '#7a5c48', '#4a2a1c', '#7a3519', '#3a2117', '#f7ecd8', '#d8bfa4', '#c98a42', '#fbf6ec'],
+    ['Terracotta & bone', '#f4ece1', '#2f1d16', '#7d6556', '#3f2219', '#b04a2a', '#4a2318', '#f8efe3', '#dcc0a8', '#d9824f', '#fbf7f1'],
+    ['Ochre & ink', '#f5ecd6', '#2b2118', '#6f604c', '#3a2c1f', '#a8741a', '#2e2419', '#f7eed9', '#d8c49c', '#d6a03c', '#fcf8ee'],
+    ['Sienna dusk', '#efe4d6', '#3a1f1a', '#806155', '#4a2820', '#8f3b2b', '#2d1714', '#f5e9dc', '#d6b8a6', '#c4744f', '#f9f3ec'],
+    ['Adobe', '#f1e3d3', '#4a2b20', '#8a6a5c', '#5a3326', '#c0623f', '#5a2f22', '#f8ece0', '#e2c3ad', '#e09a6c', '#fbf5ee'],
+    ['Walnut & sand', '#efe6d8', '#2a1d15', '#74604f', '#3a2a1e', '#5e3a22', '#241811', '#f3eadb', '#d3bfa6', '#b98a5a', '#faf6ef'],
+    ['Rust & linen', '#f2ebe2', '#332019', '#7b675b', '#45281d', '#9c3d1f', '#3d1d12', '#f7f0e7', '#dcc4b2', '#cf6b3a', '#fbf8f4'],
+    ['Clay & plum', '#f1e8e2', '#3a2026', '#806670', '#4a2a32', '#7a2f3b', '#2f1820', '#f6ece8', '#d8bcc0', '#b8656d', '#fbf7f5'],
+    ['Desert rose', '#f4e7e1', '#43282a', '#8a6d6b', '#553436', '#b45f58', '#4b2a2a', '#f8eeea', '#e0c2bd', '#d99a8a', '#fcf7f5'],
+    ['Umber & gold', '#f2ead8', '#2d2216', '#776650', '#3d2f1f', '#8a5a1e', '#2a1f14', '#f6eedc', '#d9c7a4', '#c99a4b', '#fbf8ef'],
+    ['Charcoal & copper', '#efebe6', '#24201d', '#6e6760', '#332d29', '#9a5232', '#221c19', '#f4f0eb', '#d4cbc3', '#c27a52', '#f9f7f4'],
+    ['Tobacco', '#ede2d0', '#33241a', '#7a6550', '#43301f', '#6e4423', '#2a1c12', '#f2e8d8', '#d6c2a6', '#b88550', '#f9f4ec'],
+    // From the sage envelope: green paper with black type and black glyphs,
+    // and Trusted by on black with sage logos.
+    ['Envelope', '#7ba793', '#0f1210', '#22302a', '#0f1210', '#0f1210', '#050506', '#8fb8a4', '#6f9584', '#4d7564', '#8db3a0'],
+    ['Envelope, pale', '#c9dccf', '#101311', '#3a4a42', '#101311', '#101311', '#050506', '#a9cbb9', '#7da08d', '#7ba793', '#e2ece5'],
+    // From the trainer: powder blue, butter, dusty rose, slate and plum.
+    ['Trainer', '#b9cdd6', '#2e2228', '#4d4652', '#2e2228', '#a5525e', '#3b5d72', '#f3e7b5', '#d9c3c8', '#d9909a', '#d5e2e8'],
+    // From the risograph print: cream and navy only.
+    ['Riso navy', '#f6e3d2', '#14195c', '#3f4482', '#14195c', '#14195c', '#14195c', '#f6e3d2', '#c9c0d4', '#6a6fb0', '#fbefe5'],
+    // From the dark mountains: icy lavender paper, near-black ink, a lime spark.
+    // From the tiled bath: white paper, red-orange glyphs, emerald Trusted by.
+    ['Tile & towel', '#f4f1ea', '#1d3326', '#566b5d', '#1d3326', '#c6371d', '#1f6b40', '#f6f2ea', '#bcd6c4', '#e06a45', '#fbf9f4'],
+    // From the moth: knit-white paper, dark umber, salmon-pink glyphs.
+    ['Moth', '#efebe6', '#2e2118', '#6f6058', '#2e2118', '#c4675a', '#33241a', '#f4ece6', '#d9b8ab', '#e39a88', '#faf8f5'],
+    // Copper glyphs (polished metal), with grounds chosen to set them off.
+    ['Copper & ink', '#efe9e1', '#1d1916', '#6a615a', '#1d1916', '#b5642f', '#161311', '#f2ebe2', '#c8b8aa', '#d08a52', '#faf7f2', 1],
+    ['Copper & bone', '#ebe4d6', '#2a2019', '#75675a', '#2a2019', '#b5642f', '#241a14', '#f1e9dc', '#cdbba6', '#d39058', '#f8f4ec', 1],
+    ['Copper & navy', '#e9e6e0', '#151b33', '#545a72', '#151b33', '#b5642f', '#121a33', '#f0ece5', '#b9bdd0', '#d18b55', '#f8f6f2', 1],
+    ['Copper & oxblood', '#f0e8e3', '#2b1315', '#735a5b', '#2b1315', '#b5642f', '#3a1216', '#f4ebe6', '#d3b5b3', '#d08a52', '#faf6f3', 1],
+    ['Copper & stone', '#e3dfd8', '#262422', '#68645f', '#262422', '#b5642f', '#24221f', '#ece8e1', '#c2bcb3', '#cf8c58', '#f4f1ec', 1],
+    ['Copper & slate', '#dde3e8', '#1b232b', '#58636d', '#1b232b', '#b5642f', '#1e2a35', '#e9eef2', '#b3c0cb', '#d48d57', '#f2f5f7', 1],
+    ['Copper & moth', '#efebe6', '#2e2118', '#6f6058', '#2e2118', '#b5642f', '#33241a', '#f4ece6', '#d9b8ab', '#e39a88', '#faf8f5', 1],
+    ['Copper & riso', '#f6e3d2', '#14195c', '#3f4482', '#14195c', '#b5642f', '#14195c', '#f6e3d2', '#c9c0d4', '#d8925a', '#fbefe5', 1],
+    // The other way round: a very dark ground, light text, bright glyphs.
+    ['Night & ember', '#14100e', '#efe4d6', '#a8988a', '#efe4d6', '#f08a4b', '#251a14', '#f3e7d8', '#9d8d80', '#f08a4b', '#1e1815'],
+    ['Ink & bone', '#0f0f10', '#ece6dc', '#9a948c', '#ece6dc', '#f4ecdc', '#1d1c1b', '#ece6dc', '#8f8a83', '#f4ecdc', '#191919'],
+    ['Midnight riso', '#0e1240', '#f6e3d2', '#b9b3cf', '#f6e3d2', '#f6c9a8', '#1a1f5e', '#f6e3d2', '#a7a3c4', '#f6c9a8', '#161a52'],
+    ['Plum night & rose', '#1a1016', '#f1dfe3', '#a88f98', '#f1dfe3', '#f29aa6', '#2b1822', '#f3e3e6', '#9f8790', '#f29aa6', '#24151d'],
+    ['Oxblood & butter', '#1e0c0e', '#f5e9c8', '#b49e8f', '#f5e9c8', '#f3d27a', '#311417', '#f5e9c8', '#a8928a', '#f3d27a', '#2a1214'],
+    ['Charcoal & coral', '#161616', '#eeeae4', '#9b968f', '#eeeae4', '#ff7a5c', '#252423', '#eeeae4', '#8f8a84', '#ff7a5c', '#202020'],
+    ['Umber & gold', '#1b130c', '#f1e4cc', '#a99880', '#f1e4cc', '#e8b44f', '#2b1e13', '#f1e4cc', '#9a8a74', '#e8b44f', '#251a10'],
+    // From the glazed tiles: orange rims, speckled blue-grey, plum pools.
+    ['Glaze', '#e6e4e1', '#2a1e26', '#6b6470', '#2a1e26', '#c96a28', '#2b2030', '#f0dcc8', '#a9b0bd', '#e0843a', '#f2f1ef', 'glaze'],
+    ['Glaze, dark', '#1e1820', '#ecdfd2', '#a69aa2', '#ecdfd2', '#e08a3e', '#2a3140', '#f0dcc8', '#a9b0bd', '#e0843a', '#251e27', 'glaze'],
+    ['Kiln', '#e9e6e2', '#2b2230', '#6c6570', '#2b2230', '#d0742c', '#3d4658', '#f2e2d2', '#aeb6c4', '#8f9db1', '#f4f2ef'],
+    ['Slate & ember', '#2d3340', '#efe6dc', '#a9a8ae', '#efe6dc', '#ec8d40', '#3a2232', '#f2e4d6', '#a49aa8', '#ec8d40', '#343b49'],
+    ['Plum glaze', '#2a1a26', '#f0e2d6', '#ab98a2', '#f0e2d6', '#9fb0c6', '#3d4658', '#f2e2d6', '#aeb6c4', '#e0843a', '#33212e'],
+    // From the mourning cloak butterfly on weathered wood: maroon, black,
+    // bright blue, butter, and the wood's grey.
+    ['Mourning cloak', '#bdb6aa', '#1a1214', '#4e4648', '#1a1214', '#5e1622', '#2a0f14', '#f1e3b4', '#c9b8a4', '#3f8fd8', '#cbc5ba'],
+    ['Mourning cloak, wing', '#bdb6aa', '#1a1214', '#4e4648', '#1a1214', '#5e1622', '#2a0f14', '#f1e3b4', '#c9b8a4', '#3f8fd8', '#cbc5ba', 'wing'],
+    ['Maroon night', '#1c0d10', '#f1e3b4', '#b3a28e', '#f1e3b4', '#4aa3e8', '#3a121a', '#f1e3b4', '#a8977f', '#4aa3e8', '#26121a'],
+    ['Maroon night, wing', '#1c0d10', '#f1e3b4', '#b3a28e', '#f1e3b4', '#4aa3e8', '#3a121a', '#f1e3b4', '#a8977f', '#4aa3e8', '#26121a', 'wing'],
+    ['Butter edge', '#f1e8c9', '#24161a', '#6e5e58', '#24161a', '#6a1a26', '#24161a', '#f4ead0', '#c9b79a', '#3f8fd8', '#f8f2de'],
+  ];
+  const PAL_KEYS = ['paper', 'ink', 'ink-soft', 'nav', 'glyph', 'clay', 'cream', 'cream-soft', 'haze', 'card'];
+  const hsl = (h, s2, l) => { s2 /= 100; l /= 100; const k = (n) => (n + h / 30) % 12, a = s2 * Math.min(l, 1 - l), f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1))); return '#' + [f(0), f(8), f(4)].map((x) => Math.round(x * 255).toString(16).padStart(2, '0')).join(''); };
+  // A new earthy palette at random: warm reds, rusts, browns, ochres and
+  // clays only (hues kept well away from olive, greens and blues).
+  function earthyPalette() {
+    const r = (a, b) => a + Math.random() * (b - a), h = Math.random() < 0.85 ? r(4, 34) : r(338, 360), g = Math.min(36, (h + r(-12, 12) + 360) % 360 > 300 ? (h + r(-12, 12) + 360) % 360 : h + r(-12, 12));
+    return ['Shuffled', hsl(h, r(28, 45), r(90, 94)), hsl(h, r(35, 50), r(12, 17)), hsl(h, r(15, 25), r(38, 46)), hsl(h, r(35, 45), r(18, 23)), hsl(g, r(50, 68), r(26, 40)), hsl(h, r(35, 48), r(11, 16)), hsl(h, r(45, 60), r(91, 94)), hsl(h, r(30, 40), r(72, 78)), hsl((h + 14) % 360, r(50, 62), r(50, 60)), hsl(h, r(45, 60), r(96, 98))];
+  }
+  const toHsl = (hex) => { const v = parseInt(hex.slice(1), 16), r = (v >> 16) / 255, g = ((v >> 8) & 255) / 255, b = (v & 255) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; let h = 0; if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [(h * 60 + 360) % 360, d ? (d / (1 - Math.abs(2 * l - 1))) * 100 : 0, l * 100]; };
+  // The text is always a darker shade of the palette's accent (the glyphs'
+  // colour): the same hue, deep for the words and a little lighter for the
+  // softer lines (never lighter than a very dark accent). On a dark ground
+  // it is a pale tint of it instead.
+  function inkFromAccent(pal) {
+    const [h, sat, al] = toHsl(pal[5]), dark = toHsl(pal[1])[2] < 40, s2 = Math.min(55, Math.max(18, sat * 0.6)), deep = Math.min(14, al * 0.85 + 1);
+    pal = pal.slice();
+    if (dark) { pal[2] = hsl(h, Math.min(45, s2), 90); pal[3] = hsl(h, Math.min(30, s2), 68); pal[4] = pal[2]; }
+    else { pal[2] = hsl(h, s2, deep); pal[3] = hsl(h, Math.min(35, s2), Math.min(38, deep + 22)); pal[4] = hsl(h, s2, deep + 3); }
+    return pal;
+  }
+  // Dark mode: the palette turned round (the paper becomes the ink and the
+  // ink the paper; Trusted by goes light with dark logos), the glyphs a
+  // little aglow. Chosen with the dot at the bottom right, kept in
+  // native-mode; light is the default.
+  let MODE = (() => { try { return localStorage.getItem('native-mode') || 'light'; } catch { return 'light'; } })();
+  const darkOf = (p) => [p[0] + ', dark', p[2], p[1], p[8], p[1], p[1], p[7], p[6], p[3], p[9], p[6]];
+  let lightPal = null;
+  function applyMode() {
+    root.classList.toggle('dark', MODE === 'dark');
+    applyPalette(MODE === 'dark' ? darkOf(lightPal) : lightPal, MODE === 'dark');
+  }
+  function applyPalette(pal, dark) {
+    if (!dark) lightPal = pal.slice();
+    pal = inkFromAccent(pal);
+    PAL_KEYS.forEach((k, i) => root.style.setProperty(`--e-${k}`, pal[i + 1]));
+    [, STILL_BG, INK, INK_SOFT, , GLYPH_GREEN, , CREAM] = pal; COPPER = pal[11] ? (pal[11] === 'glaze' || pal[11] === 'wing' ? pal[11] : 'copper') : false;
+    document.querySelectorAll('canvas[data-ink]').forEach((cv) => { cv.dataset.ink = CREAM; });
+    inkAt = -1;
+    paint();
+    if (typeof repaintPlace === 'function') repaintPlace();
+    if (!dark) try { localStorage.setItem('native-palette', JSON.stringify(lightPal)); } catch {}
+  }
+  { let kept = null; try { kept = JSON.parse(localStorage.getItem('native-palette') || 'null'); } catch {} lightPal = Array.isArray(kept) && kept.length >= 11 ? kept : PALETTES[0]; root.classList.toggle('dark', MODE === 'dark'); setTimeout(applyMode, 0); }
+  // Close, as a glyph: two pen strokes crossed, drawn once into a mask.
+  { const cv = document.createElement('canvas'); cv.width = cv.height = 200; const c = cv.getContext('2d'); c.scale(2, 2); c.fillStyle = '#000';
+    stem(c, [[20, 18], [48, 52], [82, 84]], 7); stem(c, [[80, 20], [50, 48], [18, 82]], 7);
+    root.style.setProperty('--x-g', `url(${cv.toDataURL()})`); }
+  const modeBtn = document.createElement('button');
+  modeBtn.type = 'button'; modeBtn.className = 'lp-mode';
+  const markMode = () => { modeBtn.setAttribute('aria-label', MODE === 'dark' ? 'Light mode' : 'Dark mode'); modeBtn.setAttribute('aria-pressed', String(MODE === 'dark')); };
+  modeBtn.innerHTML = '<span class="nav-mode" aria-hidden="true"></span>'; markMode();
+  modeBtn.addEventListener('click', () => { MODE = MODE === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('native-mode', MODE); } catch {} markMode(); applyMode(); });
+  // It sits at the top, just before where the visitor is and the time.
+  topNav.querySelector('.lp-mid').prepend(modeBtn);
+  makeFields().then(() => { const cv = document.createElement('canvas'); drawMorph(cv, AT.sun, AT.sun, 0, 1); modeBtn.firstChild.style.setProperty('--g', `url(${cv.toDataURL()})`); });
+  // The palette explorer, for trying colours (?palettes in the address):
+  // pick one of the earthy palettes, shuffle a new one, or set each colour.
+  if (new URLSearchParams(location.search).has('palettes')) {
+    const box = document.createElement('section');
+    box.className = 'pal-tool'; box.setAttribute('aria-label', 'Palettes');
+    const sw = (pal) => [1, 2, 5, 6, 9].map((i) => `<i style="background:${pal[i]}"></i>`).join('');
+    box.innerHTML = `<button type="button" class="pal-h" data-fold aria-expanded="true">Palettes</button><ul class="pal-list">${PALETTES.map((pal, i) => `<li><button type="button" data-pal="${i}"><span class="pal-sw">${sw(pal)}</span>${pal[0]}</button></li>`).join('')}</ul>
+      <div class="pal-do"><button type="button" data-shuffle>Shuffle an earthy one</button><button type="button" data-copper>Copper glyphs on or off</button><button type="button" data-glaze>Glaze glyphs on or off</button><button type="button" data-wing>Wing glyphs on or off</button><button type="button" data-copy>Copy values</button></div>
+      <div class="pal-pick">${[['Paper', 1], ['Text', 2], ['Glyphs', 5], ['Trusted by', 6], ['Haze', 9]].map(([n, i]) => `<label><input type="color" data-i="${i}">${n}</label>`).join('')}</div>`;
+    document.body.append(box);
+    let cur = PALETTES[0];
+    try { const kept = JSON.parse(localStorage.getItem('native-palette') || 'null'); if (Array.isArray(kept) && kept.length >= 11) cur = kept; } catch {}
+    const sync = () => box.querySelectorAll('[data-i]').forEach((inp) => { inp.value = cur[+inp.dataset.i]; });
+    const use = (pal) => { cur = pal.slice(); applyPalette(cur); sync(); };
+    box.addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      if ('fold' in b.dataset) { const open = box.toggleAttribute('data-folded'); b.setAttribute('aria-expanded', String(!open)); return; }
+      if (b.dataset.pal) use(PALETTES[+b.dataset.pal]);
+      else if ('shuffle' in b.dataset) use(earthyPalette());
+      else if ('copper' in b.dataset) { const pal = cur.slice(0, 11); if (cur[11] !== 1 && cur[11] !== 'copper') pal.push(1); use(pal); }
+      else if ('glaze' in b.dataset) { const pal = cur.slice(0, 11); if (cur[11] !== 'glaze') pal.push('glaze'); use(pal); }
+      else if ('wing' in b.dataset) { const pal = cur.slice(0, 11); if (cur[11] !== 'wing') pal.push('wing'); use(pal); }
+      else if ('copy' in b.dataset) { const t = PAL_KEYS.map((k, i) => `--e-${k}: ${cur[i + 1]};`).join('\n'); navigator.clipboard?.writeText(t).then(() => { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy values'; }, 1500); }, () => {}); }
+    });
+    box.addEventListener('input', (e) => { const inp = e.target.closest('[data-i]'); if (!inp) return; cur[+inp.dataset.i] = inp.value; cur[0] = 'Custom'; applyPalette(cur); });
+    sync();
+  }
+  // The first colours arrive at once, without fading in from the defaults.
+  root.classList.add('still');
+  render();
+  phone.addEventListener('change', () => { if (phone.matches && state.work !== 'index') { state.work = 'index'; render(); markView(); } });
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('still')));
+})();
