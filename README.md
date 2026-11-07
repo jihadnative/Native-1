@@ -50,7 +50,7 @@ All in `grid.js` unless noted.
 - **Opening sentences:** `LINES` near the top. The About page shows the same sentences in three paragraphs, set from the left in a narrow column.
   - **Skip** sits along the bottom while they play and goes straight to the work.
   - Once the work is reached (or skipped to), the sentences **fold away** (`fold()` in `grid.js`): scrolling back up stops at the work, with the first sentence and a "Read from the start" link above it (`unfold()`).
-- **Case studies:** on the home page in three columns from the same top: each picture centred in its column with its line centred under it, the written ones as their covers (`st-cols` in `grid.js`; on a phone, the index). The `work` JSON in `grid.html`. Each entry has `slug`, `name`, `line`, `pics` (`src`, `w`, `h`, `alt`), and optionally `url` and `urlLabel`. `"hidden": true` hides one (Behold is hidden).
+- **Case studies:** on the home page in three columns from the same top: each picture centred in its column with its line centred under it, the written ones as their covers, with no card or border, the mark, line and title glowing softly and a Read at the foot (`st-cols` in `grid.js`; on a phone, the index). The `work` JSON in `grid.html`. Each entry has `slug`, `name`, `line`, `pics` (`src`, `w`, `h`, `alt`), and optionally `url` and `urlLabel`. `"hidden": true` hides one (Behold is hidden).
   - Cover picture on the home page: `COVER` (the index into `pics`).
   - Case colours, only used with `#bg=change`: `CASE_COLOURS`.
   - Written (essay) case studies: `ESSAYS`, keyed by slug. Their square on the home page is set as a cover in the case's own dark colour (`CASE_COLOURS`): its mark at the head, a line pulled from the piece large in the middle (written in letter by letter as the case comes into view), its title at the foot. The lines are `QUOTES`, keyed by slug (Falcon, Fuser, AIVC, Basis); the index rows show the same line. Body items are paragraphs (strings, may contain links), `{h: 'Heading'}`, or `{img: [{src, w, h}], cap: 'Caption'}`.
@@ -66,7 +66,7 @@ All in `grid.js` unless noted.
 - **Footer glyph:** inked like the word beside it, solid in its colour and printed through the same speckle (`--fleck`). set in the room before the word "Native", as far from the page's margin as from the N, sitting on the word's line. Once the place is known, the glyph at the foot cycles through its plants and creatures; each one's name is written in, in one place centred above it, as the glyph changes. Nothing opens when it's pointed at; its name above it is all. The word "Native" beside it is printed in the same flecked ink (`--fleck`).
 - **Clients & Collaborations:** the logos section on the home page and About (`CLIENTS`). The way in and out of it is a soft blend from the paper to the dark over a screen each way.
 - **Images** keep the page's tint until pointed at, on the home page, in opened cases and in the written case studies.
-- **Top bar:** a veil of the paper with one thin line under it, which draws in from the left as the page is scrolled (`readLine`), easing frame by frame; Scroll and Index sit on a small card.
+- **Top bar:** Work, About, the sun with the place and time, Writing and Media (Contact is out for now); a small underline under an item when it is pointed at; a veil of the paper with one thin line under it, which draws in from the left as the page is scrolled (`readLine`), easing frame by frame; Scroll and Index sit on a small card.
 - **Inquire:** the email line above the footer (`.lp-ask`), set well down from its label, the address sitting just above its line. The address is set large as it's typed, the line under it drawing in. Send is a fish native to the visitor's place (their region's fish, a herring before the place is known; `drawSeal`), facing right like an arrow, with "Send" small above it. It morphs in from their first plant as the foot comes into view, is faint until the address is a whole one, and nudges right when pointed at. Send checks the address, the fish darts off, then opens the visitor's email app with a message to everyone in `INQUIRIES` (subject "Inquiry", their address in the body to reply to).
 - **Colours (Glacier palette, the default since 2026-11-06):**
   - Icy lavender paper `#e7eaf3`, cool near-black glyphs `#0a0d12` and text `#0c0e11`, soft lines in deep slate `#3a4353`.
@@ -114,6 +114,7 @@ python3 tools/build_places.py
 | `#page=about` / `writing` / `contact` | Open a page |
 | `?palettes` | Open the earthy palette explorer |
 | `#work=float` | Bring back the old view of the work, one case at a time |
+| `?nav=shape` | Trial only: the top bar as a shape with a tab at each corner (Work and About, Writing and Media), a small loop where each tab meets the strip, the scroll line drawn along its outline |
 | `#tool=1` | Show the old colour-picker panel |
 
 ## Checking for bugs

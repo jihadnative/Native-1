@@ -409,6 +409,28 @@
     readGoal = end > 0 && scrollY < end ? Math.min(1, Math.max(0, scrollY / end)) : 0;
     if (!readFrame) readFrame = requestAnimationFrame(readStep);
   };
+  // Trial (?nav=shape, not on the site): the bar drawn as a shape, a strip
+  // across the top with a tab hanging at each corner; the outline is the
+  // scroll line, drawn along the whole edge as the opening is read.
+  if (new URLSearchParams(location.search).get('nav') === 'shape') {
+    document.documentElement.classList.add('nav-shape');
+    const navShape = () => {
+      const top = document.querySelector('.lp-top'); if (!top) return;
+      // Each tab hugs its two links: a straight inner edge just past them, its
+      // foot sweeping out to the side of the screen.
+      const W = innerWidth, H = 44, T = 122, tw = 112, r = 16;
+      document.documentElement.style.setProperty('--tab-w', tw + 'px');
+      // Where each tab's edge meets the strip, the line curls once in a small loop (the same at both, mirrored).
+      const rl = 7, loopL = `a${rl} ${rl} 0 1 1 0 ${-2 * rl} a${rl} ${rl} 0 1 1 0 ${2 * rl}`, loopR = `a${rl} ${rl} 0 1 0 0 ${-2 * rl} a${rl} ${rl} 0 1 0 0 ${2 * rl}`;
+      const edge = `M0 ${T} C${tw * 0.55} ${T} ${tw} ${T - 8} ${tw} ${T - 34} L${tw} ${H} ${loopL} L${W - tw} ${H} ${loopR} L${W - tw} ${T - 34} C${W - tw} ${T - 8} ${W - tw * 0.55} ${T} ${W} ${T}`;
+      top.style.clipPath = `path('${edge} L${W} 0 L0 0 Z')`;
+      let svg = document.querySelector('.nav-shape-line');
+      if (!svg) { svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.classList.add('nav-shape-line'); svg.innerHTML = '<path class="track"/><path class="read" pathLength="1"/>'; document.body.append(svg); }
+      svg.setAttribute('viewBox', `0 0 ${W} ${T + 2}`); svg.setAttribute('width', W); svg.setAttribute('height', T + 2);
+      svg.querySelectorAll('path').forEach((p) => p.setAttribute('d', edge));
+    };
+    navShape(); window.addEventListener('resize', navShape); requestAnimationFrame(navShape);
+  }
   window.addEventListener('scroll', readLine, { passive: true });
   window.addEventListener('resize', readLine);
   requestAnimationFrame(readLine);
@@ -3482,7 +3504,7 @@
   // Set as a cover in the case's own dark colour: its mark at the head, the
   // pulled line in the middle (written in letter by letter as the case comes
   // into view), the title at the foot.
-  const essaySnap = (e, slug) => `<span class="lp-snap lp-quote pl-cover" style="--case: ${CASE_COLOURS[slug]?.startsWith('#') ? CASE_COLOURS[slug] : 'var(--e-clay)'}" aria-hidden="true"><canvas class="lp-mark pl-cover-mark" data-mark="${slug}"></canvas><span class="pl-q${(QUOTES[slug] || e.title).length > 90 ? ' pl-q-long' : ''}">“${chars(QUOTES[slug] || e.title, true)}”</span><span class="pl-cover-t">${esc(e.title)}</span></span>`;
+  const essaySnap = (e, slug) => `<span class="lp-snap lp-quote pl-cover" style="--case: ${CASE_COLOURS[slug]?.startsWith('#') ? CASE_COLOURS[slug] : 'var(--e-clay)'}" aria-hidden="true"><canvas class="lp-mark pl-cover-mark" data-mark="${slug}"></canvas><span class="pl-q${(QUOTES[slug] || e.title).length > 90 ? ' pl-q-long' : ''}">“${chars(QUOTES[slug] || e.title, true)}”</span><span class="pl-cover-t">${esc(e.title)}</span><span class="pl-read">Read <span aria-hidden="true">→</span></span></span>`;
   // One case study floating up: its picture, its mark and its line.
   const floatHTML = (p, i) => `<div class="lp-float${i % 2 ? ' lp-flip' : ''}"${here(`case:${p.slug}`)} style="--x: ${SPOTS[i % SPOTS.length]}; --nudge: ${NUDGE[i % NUDGE.length]}"><button type="button" class="lp-block" data-show="${p.slug}" aria-pressed="${p.slug === state.sel}" aria-label="${esc(p.name)}">
         <span class="lp-ttl">${esc(p.name)}</span><span class="lp-pic">${ESSAYS[p.slug] ? essaySnap(ESSAYS[p.slug], p.slug) : p.pics.length ? media(p.pics[COVER[p.slug] || 0]) : `<span class="lp-pic-name">${esc(p.name)}</span>`}</span>
@@ -4082,7 +4104,7 @@
   // branch, the fern (as on About), the dandelion (as on Writing), maple
   // seeds, river stones.
   const g = (k) => `<span class="nav-g" data-g="${k}" aria-hidden="true"></span>`;
-  topNav.innerHTML = `<span class="lp-side"><a href="grid.html" data-page="" class="lp-home" aria-label="Native, home"><span class="nav-home" aria-hidden="true"></span></a><a href="#" data-to-work>${g(1)}Work</a><a href="#" data-page="about">${g(2)}About</a></span><span class="lp-side"><a href="writing.html" data-page="writing">${g(6)}Writing</a><a href="#" data-page="media">${g(4)}Media</a><a href="#" data-page="contact">${g(7)}Contact</a></span>`;
+  topNav.innerHTML = `<span class="lp-side"><a href="grid.html" data-page="" class="lp-home" aria-label="Native, home"><span class="nav-home" aria-hidden="true"></span></a><a href="#" data-to-work>${g(1)}Work</a><a href="#" data-page="about">${g(2)}About</a></span><span class="lp-side"><a href="writing.html" data-page="writing">${g(6)}Writing</a><a href="#" data-page="media">${g(4)}Media</a></span>`;
   // On a phone the pages fold away behind one small glyph at the top right:
   // three lines, as a menu's mark, that keep turning into three reeds, three
   // twigs, three pods, three flat stones, three ripples, three willow leaves.

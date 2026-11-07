@@ -1601,3 +1601,74 @@ html.snap.work-stagger { scroll-snap-type: none; }
 .lp-mid { gap: 0.75em; }
 .lp-mid .lp-where { gap: 0.75em; }
 .lp-mid .lp-mode { width: auto; height: auto; margin: 0; padding: 0; }
+
+/* Trial (?nav=shape): the bar as a shape with a tab at each corner. */
+@media (min-width: 901px) {
+  html.nav-shape .lp-top:not(.x) { display: block; height: 128px; padding: 0; border-bottom: 0; }
+  html.nav-shape .lp-top::after { display: none; }
+  html.nav-shape .lp-top .lp-side { display: contents; }
+  html.nav-shape .lp-top .lp-side > * { position: absolute; order: 0; }
+  html.nav-shape .lp-top .lp-side:first-of-type > :nth-child(1) { left: 26px; top: 18px; }
+  html.nav-shape .lp-top .lp-side:first-of-type > :nth-child(2) { left: 26px; top: 66px; }
+  html.nav-shape .lp-top .lp-side:first-of-type > :nth-child(3) { left: 26px; top: 94px; }
+  html.nav-shape .lp-top .lp-side + .lp-side > :nth-child(1) { right: 26px; top: 66px; }
+  html.nav-shape .lp-top .lp-side + .lp-side > :nth-child(2) { right: 26px; top: 94px; }
+  html.nav-shape .lp-top .lp-side + .lp-side > :nth-child(3) { right: 26px; top: 20px; }
+  html.nav-shape .lp-top .lp-mid { position: absolute; left: 50%; top: 18px; translate: -50% 0; }
+  .nav-shape-line { position: fixed; top: 0; left: 0; z-index: 31; pointer-events: none; overflow: visible; }
+  .nav-shape-line path { fill: none; stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .nav-shape-line .track { stroke: color-mix(in srgb, var(--text) 14%, transparent); }
+  .nav-shape-line .read { stroke: var(--text); stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--read, 0)); }
+  .nav-dark .nav-shape-line .read { stroke: var(--e-cream); }
+  .nav-dark .nav-shape-line .track { stroke: color-mix(in srgb, var(--e-cream) 16%, transparent); }
+  .menu-open .nav-shape-line { display: none; }
+}
+@media (max-width: 900px) { .nav-shape-line { display: none; } html.nav-shape .lp-top { clip-path: none !important; } }
+
+/* The written case studies: no filled card, only a thin border; the mark,
+   line and title in the text colour with a soft glow; a clear Read on each. */
+.lp-snap.pl-cover { background: none; border: 1px solid color-mix(in srgb, var(--text) 22%, transparent); color: var(--text); box-shadow: none; }
+.lp-snap.pl-cover::before { display: none; }
+.pl-cover .pl-cover-mark { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--text) 35%, transparent)); opacity: 1; }
+.pl-cover .pl-q, .pl-cover .pl-cover-t { color: var(--text); text-shadow: 0 0 10px color-mix(in srgb, var(--text) 32%, transparent), 0 0 22px color-mix(in srgb, var(--text) 16%, transparent); }
+.pl-cover .pl-cover-t { color: var(--soft); }
+.pl-read { display: inline-flex; gap: 0.45em; align-items: baseline; margin-top: 0.4em; padding: 0.45em 1em; border: 1px solid color-mix(in srgb, var(--text) 40%, transparent); border-radius: 999px; font-family: var(--font-title); font-size: clamp(0.78rem, 3.2cqi, 0.95rem); color: var(--text); text-shadow: none; transition: background-color 0.4s ease, color 0.4s ease; }
+.st-item:hover .pl-read, .lp-block:hover .pl-read { background: var(--text); color: var(--bg); }
+.lp-block:hover .pl-cover, .lp-block:focus-visible .pl-cover { box-shadow: none; }
+.dark .pl-cover { color: var(--text); }
+.dark .pl-cover-mark { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--text) 45%, transparent)); }
+.dark .pl-cover .pl-cover-t { color: var(--soft); }
+/* Read as plain words, no pill: larger, the arrow moving on when pointed at. */
+.pl-read { padding: 0; border: 0; border-radius: 0; background: none !important; color: var(--text) !important; font-size: clamp(0.9rem, 4cqi, 1.1rem); text-shadow: 0 0 10px color-mix(in srgb, var(--text) 30%, transparent); }
+.pl-read span { display: inline-block; transition: translate 0.5s var(--ease-out); }
+.st-item:hover .pl-read span, .lp-block:hover .pl-read span { translate: 0.3em 0; }
+
+/* Trial nav (?nav=shape): the tabs drawn close round their two links, the links a touch larger. */
+@media (min-width: 901px) {
+  html.nav-shape .lp-top { font-size: 0.88rem; height: 104px; }
+  html.nav-shape .lp-top .lp-side:first-of-type > :nth-child(1) { left: 22px; top: 16px; }
+  html.nav-shape .lp-top .lp-side:first-of-type > :nth-child(2) { left: 22px; top: 52px; }
+  html.nav-shape .lp-top .lp-side:first-of-type > :nth-child(3) { left: 22px; top: 76px; }
+  html.nav-shape .lp-top .lp-side + .lp-side > :nth-child(1) { right: 22px; top: 52px; }
+  html.nav-shape .lp-top .lp-side + .lp-side > :nth-child(2) { right: 22px; top: 76px; }
+  html.nav-shape .lp-top .lp-mid { top: 16px; }
+}
+
+/* Clients & Collaborations (wide screens): the logos a little closer together. */
+@media (min-width: 701px) { .lp-scattered { width: min(62vw, 72rem); height: clamp(34rem, 80vh, 50rem); } }
+
+/* Trial nav: the links centred in their tabs; the bar as deep as the tabs' foot. */
+@media (min-width: 901px) {
+  html.nav-shape .lp-top { height: 124px; }
+  html.nav-shape .lp-top .lp-side:first-of-type > :nth-child(2), html.nav-shape .lp-top .lp-side:first-of-type > :nth-child(3) { left: 0; width: var(--tab-w, 112px); text-align: center; }
+  html.nav-shape .lp-top .lp-side + .lp-side > :nth-child(1), html.nav-shape .lp-top .lp-side + .lp-side > :nth-child(2) { right: 0; width: var(--tab-w, 112px); text-align: center; }
+  html.nav-shape .lp-top .lp-side:first-of-type > :nth-child(2), html.nav-shape .lp-top .lp-side + .lp-side > :nth-child(1) { top: 58px; }
+  html.nav-shape .lp-top .lp-side:first-of-type > :nth-child(3), html.nav-shape .lp-top .lp-side + .lp-side > :nth-child(2) { top: 84px; }
+}
+
+/* A small underline under a nav item when it is pointed at. */
+.lp-top a:not(.lp-home) { text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: 0.3em; transition: color 0.4s ease, text-decoration-color 0.35s ease; }
+.lp-top a:not(.lp-home):hover, .lp-top a:not(.lp-home):focus-visible { text-decoration-color: currentColor; }
+
+/* The written case studies without a border either: only the mark, the line, the title and Read. */
+.lp-snap.pl-cover { border: 0; }
