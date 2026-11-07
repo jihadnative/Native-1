@@ -1240,3 +1240,26 @@ a.wr-item.wr-row-i:hover .wr-quote { color: var(--text); }
 /* The word at the foot printed in the glyphs' flecked ink. */
 .lp-foot-word { -webkit-mask: url("assets/brand/native-wordmark-foot.png") center bottom / contain no-repeat, var(--fleck) 0 0 / 256px repeat; -webkit-mask-composite: source-in; mask: url("assets/brand/native-wordmark-foot.png") center bottom / contain no-repeat, var(--fleck) 0 0 / 256px repeat; mask-composite: intersect; }
 .dark .lp-foot-word { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--e-glyph) 55%, transparent)) drop-shadow(0 0 10px color-mix(in srgb, var(--e-glyph) 25%, transparent)); }
+
+/* Top bar: the tree small, and all seven (tree, Work, About, sun, Writing, Media, Contact) evenly spaced in one row. */
+@media (min-width: 901px) {
+  html:not(.work-split) .lp-top:not(.x) { display: flex; justify-content: space-between; align-items: center; }
+  html:not(.work-split) .lp-top .lp-side { display: contents; }
+  html:not(.work-split) .lp-top .lp-mid { order: 3; translate: none; }
+  html:not(.work-split) .lp-top .lp-side + .lp-side > * { order: 4; }
+  .lp-top .nav-home { width: 1rem; height: 1rem; margin: 0; translate: 0 -0.05rem; }
+  .lp-top .lp-home { min-width: 0; }
+}
+
+/* Phone: the logos scattered over about one screen, not a long column. */
+@media (max-width: 700px) {
+  .lp-scattered { height: 150vw; max-height: 40rem; }
+  .lp-scattered .lp-slot { width: 27vw; }
+}
+
+/* Phone: the About sentences smaller, in a narrower square under the title. */
+@media (max-width: 700px) {
+  body .ab-page .wr-head p { max-width: 19rem; margin-left: auto; margin-right: auto; font-size: 0.82rem !important; line-height: 1.6; }
+}
+.nav-dark .lp-top .lp-mode { color: var(--e-cream); }
+.nav-dark.menu-open .lp-top .lp-mode { color: inherit; }

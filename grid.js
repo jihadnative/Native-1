@@ -1755,7 +1755,7 @@
   };
   // Where the client logos sit, loosely scattered: [x, y] on a wide screen
   // and [x, y] on a phone, in percent of their field.
-  const SCATTER = [[14, 16, 24, 6], [41, 7, 72, 13], [70, 18, 30, 25], [91, 9, 78, 34], [27, 49, 22, 46], [57, 41, 70, 55], [84, 54, 30, 66], [11, 84, 76, 75], [43, 90, 26, 87], [73, 86, 72, 95]];
+  const SCATTER = [[14, 16, 20, 6], [41, 7, 64, 9], [70, 18, 86, 25], [91, 9, 38, 25], [27, 49, 14, 45], [57, 41, 62, 43], [84, 54, 88, 61], [11, 84, 36, 64], [43, 90, 16, 85], [73, 86, 64, 87]];
   // Everyone in "Companies we've worked with", in the studio's own order
   // (any without a mark above are drawn as their names).
   const CLIENTS = [

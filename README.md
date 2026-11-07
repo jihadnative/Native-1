@@ -55,12 +55,12 @@ All in `grid.js` unless noted.
   - Case colours, only used with `#bg=change`: `CASE_COLOURS`.
   - Written (essay) case studies: `ESSAYS`, keyed by slug. Their square on the home page (and their row in the index) shows a line pulled from the piece, large, with the title under it: `QUOTES`, keyed by slug (Falcon, Fuser, AIVC, Basis). Body items are paragraphs (strings, may contain links), `{h: 'Heading'}`, or `{img: [{src, w, h}], cap: 'Caption'}`.
 - **Logos:** `MARKS` maps a slug to a file in `assets/clients/`. `CLIENTS` is the list shown in Clients & Collaborations (home and About), in order.
-- **Trusted by layout:** `SCATTER`, one `[x, y, phoneX, phoneY]` per place, in percent.
+- **Clients & Collaborations layout:** `SCATTER`, one `[x, y, phoneX, phoneY]` per place, in percent. On a phone the logos are scattered over about one screen (`.lp-scattered` in the last rules of `grid.css`).
 - **Team, services, locations:** `TEAM`, `SERVICES`, `PLACES_AT`.
 - **Media page:** `MEDIA`, one `[title, note]` per item.
 - **Writing page:** the title and its line at the top in the middle, under the page's glyph; then the pieces as a simple index, a thin line between each: a line pulled from the piece (`quote` in the `writing` JSON in `grid.html`, word for word), then its title at the left, who wrote it in the middle and the date at the right.
-- **About:** the column of sentences is set square (justified) under the centred tree and title; the email addresses under Inquiries are `INQUIRIES`.
-- **Top left:** the tree, small, is the link home.
+- **About:** the column of sentences is set square (justified) under the centred tree and title (on a phone in a smaller size and a narrower column); the email addresses under Inquiries are `INQUIRIES`.
+- **Top bar (wide screens):** the tree (about the size of a capital letter, the link home), Work, About, the sun/moon, Writing, Media and Contact sit in one row, evenly spaced.
 - **Opened case:** closed with the crossed glyph at the top right (drawn with `stem` into the `--x-g` mask).
 - **Dark mode:** the button at the top, just before the place and time (`.lp-mid`): a sun in light mode, a crescent moon in dark. Dark turns the palette round (`darkOf` in `grid.js`): the paper becomes the ink and the ink the paper, Trusted by goes light with dark logos, and the glyphs glow a little (`.dark` rules at the end of `grid.css`). Light is the default; the choice is kept in `native-mode`.
 - **Footer glyph:** once the place is known, the glyph at the foot cycles through its plants and creatures; each one's name is written in, in one place centred above it, as the glyph changes. Pointing at the glyph (a tap on a phone) opens a small card: its name, a line about it (`NOTES` in `grid.js`) and why it's native to the visitor. The word "Native" beside it is printed in the same flecked ink (`--fleck`).
