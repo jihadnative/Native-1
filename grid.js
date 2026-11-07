@@ -435,30 +435,13 @@
     readGoal = end > 0 && scrollY < end ? Math.min(1, Math.max(0, scrollY / end)) : 0;
     if (!readFrame) readFrame = requestAnimationFrame(readStep);
   };
-  // Trial (?nav=shape, not on the site): the bar drawn as a shape, a strip
-  // across the top with a tab hanging at each corner; the outline is the
-  // scroll line, drawn along the whole edge as the opening is read.
-  if (new URLSearchParams(location.search).get('nav') === 'shape') {
-    document.documentElement.classList.add('nav-shape');
-    const navShape = () => {
-      const top = document.querySelector('.lp-top'); if (!top) return;
-      // Each tab hugs its two links: a straight inner edge just past them, its
-      // foot sweeping out to the side of the screen.
-      const W = innerWidth, H = 44, T = 122, tw = 112, r = 16;
-      document.documentElement.style.setProperty('--tab-w', tw + 'px');
-      // Where each tab's edge meets the strip, the line curls once, as a pen
-      // would: up past the strip, back round in a lopsided teardrop, crossing
-      // itself and running on (the same at both, mirrored).
-      const L = tw, R = W - tw;
-      const edge = `M0 ${T} C${L * 0.55} ${T} ${L} ${T - 8} ${L} ${T - 34} L${L} ${H + 8} C${L} ${H - 15} ${L - 14} ${H - 14} ${L - 9} ${H - 4} C${L - 5} ${H + 3} ${L + 7} ${H + 0.5} ${L + 20} ${H} L${R - 20} ${H} C${R - 7} ${H + 0.5} ${R + 5} ${H + 3} ${R + 9} ${H - 4} C${R + 14} ${H - 14} ${R} ${H - 15} ${R} ${H + 8} L${R} ${T - 34} C${R} ${T - 8} ${W - tw * 0.55} ${T} ${W} ${T}`;
-      top.style.clipPath = `path('${edge} L${W} 0 L0 0 Z')`;
-      let svg = document.querySelector('.nav-shape-line');
-      if (!svg) { svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.classList.add('nav-shape-line'); svg.innerHTML = '<path class="track"/><path class="read" pathLength="1"/>'; document.body.append(svg); }
-      svg.setAttribute('viewBox', `0 0 ${W} ${T + 2}`); svg.setAttribute('width', W); svg.setAttribute('height', T + 2);
-      svg.querySelectorAll('path').forEach((p) => p.setAttribute('d', edge));
-    };
-    navShape(); window.addEventListener('resize', navShape); requestAnimationFrame(navShape);
-  }
+  // On a phone (no hover), a picture shows its true colour while it is in
+  // view: the case studies' slides, the columns, written cases, Writing.
+  const noHover = matchMedia('(hover: none)');
+  const trueColour = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('in-view', e.isIntersecting && e.intersectionRatio >= 0.6)), { threshold: [0, 0.6, 1] });
+  const watchTrueColour = () => { if (!noHover.matches) return; document.querySelectorAll('.lp-gallery figure, .st-pic, .lp-block .lp-pic, .lp-essay-figs, .wr-body .tint, .lp-index .lp-pic').forEach((el) => { if (!el.dataset.tc) { el.dataset.tc = 1; trueColour.observe(el); } }); };
+  new MutationObserver(() => requestAnimationFrame(watchTrueColour)).observe(document.body, { childList: true, subtree: true });
+  requestAnimationFrame(watchTrueColour);
   window.addEventListener('scroll', readLine, { passive: true });
   window.addEventListener('resize', readLine);
   requestAnimationFrame(readLine);
@@ -4137,7 +4120,7 @@
   // branch, the fern (as on About), the dandelion (as on Writing), maple
   // seeds, river stones.
   const g = (k) => `<span class="nav-g" data-g="${k}" aria-hidden="true"></span>`;
-  topNav.innerHTML = `<span class="lp-side"><a href="grid.html" data-page="" class="lp-home" aria-label="Native, home"><span class="nav-home" aria-hidden="true"></span></a><a href="#" data-to-work>${g(1)}Work</a><a href="#" data-page="about">${g(2)}About</a></span><span class="lp-side"><a href="writing.html" data-page="writing">${g(6)}Writing</a><a href="#" data-page="media">${g(4)}Media</a></span>`;
+  topNav.innerHTML = `<span class="lp-side"><a href="grid.html" data-page="" class="lp-home" aria-label="Native, home"><span class="nav-home" aria-hidden="true"></span></a><a href="#" data-to-work>${g(1)}Work</a><a href="#" data-page="about">${g(2)}About</a></span><span class="lp-side"><a href="writing.html" data-page="writing">${g(6)}Writing</a><a href="#" data-page="media">${g(4)}Media</a><a href="#" data-page="contact" class="lp-contact-web">${g(7)}Contact</a></span>`;
   // On a phone the pages fold away behind one small glyph at the top right:
   // three lines, as a menu's mark, that keep turning into three reeds, three
   // twigs, three pods, three flat stones, three ripples, three willow leaves.
@@ -4157,7 +4140,9 @@
   function showWhere() {
     const w = bar.querySelector('.lp-where');
     clearInterval(whereClock);
-    if (!PLACE) { w.hidden = true; return; }
+    // Not allowed (yet): a plain "Location" stands in its place, to click and allow any time.
+    if (!PLACE) { w.querySelector('.lp-where-name').textContent = 'Location'; w.querySelector('.lp-where-time').textContent = ''; w.classList.add('lp-where-unset'); w.hidden = false; return; }
+    w.classList.remove('lp-where-unset');
     const name = REGIONS[placeKey][0].replace(/^the /, '');
     w.querySelector('.lp-where-name').textContent = name[0].toUpperCase() + name.slice(1);
     const t = w.querySelector('.lp-where-time'), fmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
@@ -4208,7 +4193,14 @@
   makeFields().then(() => {
     // Home, in the top left corner: the tree, small, in the links' colour.
     const home = topNav.querySelector('.nav-home');
-    if (home) { drawMorph(navCv, 0, 0, 0, 1); home.style.setProperty('--g', `url(${navCv.toDataURL()})`); }
+    if (home) {
+      drawMorph(navCv, 0, 0, 0, 1); home.style.setProperty('--g', `url(${navCv.toDataURL()})`);
+      // The tree turns through the glyphs native to the visitor and back, in the links' colour.
+      const link = home.closest('.lp-home'), cv = document.createElement('canvas');
+      cv.className = 'nav-home-cv'; cv.setAttribute('aria-hidden', 'true'); cv.dataset.plain = '1';
+      link.append(cv); link.classList.add('has-cv');
+      cycleGlyph(cv, () => getComputedStyle(link).color, 0, null, 0.55);
+    }
     topNav.querySelectorAll('.nav-g').forEach((el, i) => {
       const t0 = performance.now() + 300 + i * 160;
       Object.defineProperty(el, 'k', { get: () => place(+el.dataset.g) });
@@ -4249,7 +4241,7 @@
   }
   // The card, asked two seconds after a first visit, or any time by
   // clicking the place and time at the top.
-  if (previewPlace === 'ask' || (!keptPlace && !REGIONS[previewPlace])) askPlace(2000);
+  if (previewPlace === 'ask' || (!keptPlace && !REGIONS[previewPlace])) askPlace(3000);
   document.addEventListener('click', (e) => { if (e.target.closest('[data-ask-place]')) { e.preventDefault(); askPlace(0); } });
   document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest?.('[data-ask-place]')) { e.preventDefault(); askPlace(0); } });
   function askPlace(wait) {
@@ -4258,8 +4250,8 @@
     ask.className = 'lp-place'; ask.setAttribute('role', 'dialog'); ask.setAttribute('aria-modal', 'true'); ask.setAttribute('aria-labelledby', 'lp-place-say');
     ask.innerHTML = '<div class="lp-place-in"><canvas class="lp-place-g" aria-hidden="true"></canvas><p class="lp-place-say" id="lp-place-say">See glyphs native to where you are</p><div class="lp-place-do"><button type="button" data-place="yes">Allow</button><button type="button" data-place="no">No thanks</button></div></div>';
     document.body.append(ask);
-    // It fades in two seconds after the page opens.
-    setTimeout(() => { ask.classList.add('on'); root.classList.add('asking'); ask.querySelector('[data-place="yes"]').focus({ preventScroll: true }); }, wait || 30);
+    // It fades in three seconds after the page opens.
+    setTimeout(() => { ask.classList.add('on'); root.classList.add('asking'); ask.querySelector('[data-place="yes"]')?.focus({ preventScroll: true }); }, wait || 30);
     cycleGlyph(ask.querySelector('.lp-place-g'), () => GLYPH_GREEN);
     const keep = (v) => { try { localStorage.setItem(PLACE_KEY, JSON.stringify(v)); } catch {} };
     const bye = (ms) => setTimeout(() => { ask.classList.remove('on'); root.classList.remove('asking'); setTimeout(() => ask.remove(), 900); }, ms);
@@ -4269,7 +4261,7 @@
       if (!b) return;
       if (b.dataset.place === 'go') { bye(0); return; }
       ask.querySelector('.lp-place-do').remove();
-      if (b.dataset.place === 'no') { keep({ region: '' }); bye(0); return; }
+      if (b.dataset.place === 'no') { keep({ region: '' }); bye(0); showWhere(); return; }
       let hit = '';
       try { const zones = await (await fetch('assets/places.json')).json(); hit = zones[Intl.DateTimeFormat().resolvedOptions().timeZone] || ''; } catch {}
       const [cc = '', region = ''] = hit.split(' ');
