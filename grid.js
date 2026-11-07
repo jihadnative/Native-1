@@ -332,6 +332,7 @@
     drawFoldTree();
     step = `line:${LINES.length - 1}`;
     if (fl) window.scrollTo(0, window.scrollY + fl.getBoundingClientRect().top - before);
+    readLine();
   }
   // The tree above the first sentence where the opening folded away.
   function drawFoldTree() {
@@ -344,6 +345,7 @@
     window.scrollTo(0, 0);
     show('line:0', true);
     rise();
+    readLine();
   }
   function rise() {
     const fl = main.querySelectorAll('.st-cols, .lp-float, .lp-index');
@@ -384,6 +386,28 @@
     });
   }
   window.addEventListener('scroll', rise, { passive: true });
+  // The line under the top bar shows how far down the page the visitor is:
+  // it draws in from the left, the way the line under the email does.
+  // It eases toward the scroll each frame (no CSS transition restarting on
+  // every scroll event), so it glides rather than twitching.
+  let readAt = 0, readGoal = 0, readFrame = 0;
+  const readStep = () => {
+    readAt += (readGoal - readAt) * 0.14;
+    if (Math.abs(readGoal - readAt) < 0.0005) readAt = readGoal;
+    root.style.setProperty('--read', readAt.toFixed(4));
+    readFrame = readAt === readGoal ? 0 : requestAnimationFrame(readStep);
+  };
+  const readLine = () => {
+    // Only through the opening sentences: from the top to where the work
+    // begins. On the other pages, and once the work is reached, it rests.
+    const work = !state.page && !folded && main.querySelector('.st-cols, .lp-float, .lp-index');
+    const end = work ? work.getBoundingClientRect().top + scrollY - innerHeight * 0.5 : 0;
+    readGoal = end > 0 && scrollY < end ? Math.min(1, Math.max(0, scrollY / end)) : 0;
+    if (!readFrame) readFrame = requestAnimationFrame(readStep);
+  };
+  window.addEventListener('scroll', readLine, { passive: true });
+  window.addEventListener('resize', readLine);
+  requestAnimationFrame(readLine);
   window.addEventListener('resize', rise);
   // Each case's logo sits over the middle of its words: the lines wrap
   // short of the column, so the logo is moved to the centre of the widest.
@@ -1102,6 +1126,118 @@
       cut(c, () => { c.lineWidth = 1.4; c.beginPath(); for (let t = 0; t <= 1; t += 0.05) { const a = Math.PI + t * Math.PI; c.lineTo(50 + Math.cos(a) * 18, 36 + Math.sin(a) * 11); } c.stroke(); });
     },
   });
+  // Species drawn true to their field marks (the Great Lakes first): each
+  // keeps what a botanist or angler would know it by.
+  const sline = (c, pts, w) => { c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = '#000'; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); };
+  const mirror = (pts) => [...pts, ...pts.slice(0, -1).reverse().map(([x, y]) => [100 - x, y])];
+  Object.assign(PLANTS, {
+    sugarMaple(c) {   // Acer saccharum: five lobes, rounded U-shaped sinuses, few large blunt-pointed teeth, smooth margins between
+      const R = [[50, 7], [53.5, 16], [57, 14.5], [57.5, 24], [58, 33], [61, 37.5], [66, 36], [70, 26], [74, 27], [79, 20], [80.5, 28], [88, 27], [83, 37], [86, 41], [79, 45], [72, 50], [71, 53], [80, 58], [83, 64], [76, 64], [70, 67.5], [62, 68], [55, 71], [50, 72]];
+      const P = mirror(R);
+      c.beginPath(); P.forEach(([x, y], k) => { if (!k) c.moveTo(x, y); else c.lineTo(x, y); }); c.closePath(); c.fill();
+      // the sinuses rounded into U shapes
+      for (const s of [1, -1]) for (const [x, y, r] of [[61, 38.5, 3.2], [72.5, 51.5, 3]]) blob(c, 50 + s * (x - 50), y, r, r * 0.8, 0, x, 0);
+      cut(c, () => { for (const [x, y] of [[50, 9], [86, 28], [14, 28], [82, 63], [18, 63]]) sline(c, [[50, 70], [50 + (x - 50) * 0.45, 70 + (y - 70) * 0.45], [x - (x - 50) * 0.08, y + (70 - y) * 0.08]], 0.9); for (const [a, b] of [[[50, 42], [58, 30]], [[50, 42], [42, 30]], [[50, 34], [56, 22]], [[50, 34], [44, 22]], [[68, 56], [74, 46]], [[32, 56], [26, 46]]]) sline(c, [a, b], 0.55); });
+      stem(c, [[50, 70], [50.5, 84], [49, 97]], 2.2);
+    },
+    sugarMapleKeys(c) {   // its samaras: a joined pair, wings nearly parallel in a U, veined, the seeds round
+      for (const s of [-1, 1]) {
+        c.beginPath(); c.moveTo(50 + s * 3, 70); c.bezierCurveTo(50 + s * 4, 52, 50 + s * 12, 30, 50 + s * 22, 14); c.bezierCurveTo(50 + s * 30, 12, 50 + s * 33, 18, 50 + s * 30, 26); c.bezierCurveTo(50 + s * 24, 40, 50 + s * 16, 56, 50 + s * 11, 72); c.fill();
+        blob(c, 50 + s * 7, 73, 7, 6, s * 0.3, s + 3, 0.05);
+        cut(c, () => { for (let k = 0; k < 6; k++) sline(c, [[50 + s * (8 + k * 0.6), 68 - k * 2], [50 + s * (14 + k * 2.4), 44 - k * 4.2], [50 + s * (18 + k * 2), 26 - k * 1.2]], 0.5); });
+      }
+      stem(c, [[50, 76], [50, 88], [52, 97]], 1.6);
+    },
+    whiteTrillium(c) {   // Trillium grandiflorum: three broad wavy-edged petals over three narrow green sepals, six stamens round a three-parted stigma
+      for (let k = 0; k < 3; k++) { const a = -Math.PI / 2 + Math.PI / 3 + k * 2 * Math.PI / 3; leaf(c, 50 + Math.cos(a) * 4, 52 + Math.sin(a) * 4, 30, 4.2, a, 0.05); }
+      for (let k = 0; k < 3; k++) {
+        const a = -Math.PI / 2 + k * 2 * Math.PI / 3, ca = Math.cos(a), sa = Math.sin(a), P = (f, w) => [50 + ca * 44 * f - sa * w, 52 + sa * 44 * f + ca * w];
+        c.beginPath(); c.moveTo(...P(0.05, 0));
+        for (let t = 0; t <= 1.0001; t += 0.05) { const w = 15 * Math.sin(Math.PI * Math.pow(t, 0.8)) * (1 - 0.25 * t) + Math.sin(t * 28) * 0.7 * t; c.lineTo(...P(0.05 + t * 0.95, w)); }
+        for (let t = 1; t >= -0.0001; t -= 0.05) { const w = 15 * Math.sin(Math.PI * Math.pow(t, 0.8)) * (1 - 0.25 * t) + Math.sin(t * 28 + 1) * 0.7 * t; c.lineTo(...P(0.05 + t * 0.95, -w)); }
+        c.fill();
+        cut(c, () => { for (const w of [-7, -3.5, 0, 3.5, 7]) sline(c, [P(0.14, w * 0.3), P(0.55, w), P(0.9, w * 0.45)], 0.5); });
+      }
+      cut(c, () => blob(c, 50, 52, 7, 7, 0, 2, 0.02));
+      for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + 0.2; stem(c, [[50 + Math.cos(a) * 2.5, 52 + Math.sin(a) * 2.5], [50 + Math.cos(a) * 6.5, 52 + Math.sin(a) * 6.5]], 1.3); }
+      blob(c, 50, 52, 2, 2, 0, 1, 0);
+    },
+    whitePine(c) {   // Pinus strobus: a long, slender, curving cone on a stalk, thin rounded scales without spines; needles in fives
+      for (let k = 0; k < 5; k++) { const a = -2.25 + k * 0.17; stem(c, [[36, 26], [36 + Math.cos(a) * 10, 26 + Math.sin(a) * 10], [36 + Math.cos(a) * 20, 26 + Math.sin(a) * 20 - 1]], 0.9); }
+      stem(c, [[26, 22], [38, 25], [48, 26]], 2.2);
+      const axis = (t) => [48 + Math.sin(t * 1.4) * 9 + t * 8, 26 + t * 68];
+      for (let i = 0; i < 15; i++) {
+        const t = 0.08 + i / 16, [x, y] = axis(t), w = 4.5 + 6 * Math.sin(Math.PI * Math.min(1, t * 1.15));
+        for (const s of [-1, 1]) leaf(c, x, y, w + 2, 3.2, Math.PI / 2 + s * 1.05 - 0.15, s * 0.25);
+      }
+      for (let i = 0; i < 16; i++) { const t = 0.06 + i / 17, [x, y] = axis(t); blob(c, x, y, 2.6 + 2 * Math.sin(Math.PI * t), 3, 0, i, 0.1); }
+      stem(c, [[48, 24], [47, 30]], 1.6);
+    },
+    redOak(c) {   // Quercus rubra: seven to eleven lobes, each tipped with bristles, sinuses cut halfway to the midrib; an acorn with a flat shallow cap
+      const R = [[50, 6], [52, 6], [53, 12], [58, 11], [62, 9], [60, 16], [56, 21], [56, 26], [66, 23], [74, 20], [73, 25], [64, 32], [59, 37], [62, 40], [74, 38], [81, 39], [78, 44], [68, 49], [59, 52], [61, 56], [70, 58], [76, 62], [70, 65], [60, 66], [54, 70], [50, 72]];
+      const P = mirror(R);
+      c.beginPath(); P.forEach(([x, y], k) => (k ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.fill();
+      for (const [x, y] of [[62, 9], [74, 20], [81, 39], [76, 62]]) for (const s of [1, -1]) sline(c, [[50 + s * (x - 50), y], [50 + s * (x - 50 + 3), y - 2]], 0.7);
+      cut(c, () => { sline(c, [[50, 70], [50, 9]], 0.9); for (const [x, y, yy] of [[60, 13, 24], [70, 22, 33], [77, 40, 47], [72, 60, 62]]) for (const s of [1, -1]) sline(c, [[50, yy], [50 + s * (x - 50), y]], 0.55); });
+      stem(c, [[50, 70], [50, 82]], 2);
+      blob(c, 78, 82, 6.5, 8, 0.15, 2, 0.03); c.beginPath(); c.ellipse(78, 76, 7.5, 3, 0.15, 0, Math.PI * 2); c.fill();
+      cut(c, () => { for (let k = 0; k < 4; k++) sline(c, [[72 + k * 4, 75.5], [73 + k * 4, 77.5]], 0.5); });
+    },
+    ostrichFern(c) {   // Matteuccia struthiopteris: a plume; long narrow pointed pinnae, the lowest much smaller, each cut into many segments
+      const rach = (t) => [50 + Math.sin(t * 2.2) * 5 * t, 96 - t * 90];
+      stem(c, [rach(0), rach(0.5), rach(1)], 2);
+      for (let i = 0; i < 15; i++) {
+        const t = 0.14 + i * 0.058, [x, y] = rach(t), L = 30 * Math.sin(Math.PI * Math.pow(t, 0.75)) * (t < 0.25 ? 0.55 + t * 1.8 : 1);
+        for (const s of [-1, 1]) {
+          const a = -Math.PI / 2 + s * (1.15 - t * 0.5), ux = Math.cos(a), uy = Math.sin(a);
+          leaf(c, x, y, L, 3.2, a, s * 0.12);
+          cut(c, () => { for (let k = 1; k < 7; k++) { const f = k / 7.5, px = x + ux * L * f, py = y + uy * L * f; sline(c, [[px, py], [px - uy * s * 2.6 + ux, py + ux * s * 2.6 + uy]], 0.45); sline(c, [[px, py], [px + uy * s * 2.6 + ux, py - ux * s * 2.6 + uy]], 0.45); } });
+        }
+      }
+    },
+    lowbushBlueberry(c) {   // Vaccinium angustifolium: berries crowned by the five-pointed calyx, on a twig of small finely toothed leaves
+      stem(c, [[14, 30], [40, 40], [62, 36], [86, 26]], 1.8);
+      for (const [x, y, a] of [[30, 34, -2.2], [50, 36, -1.3], [70, 30, -2.0], [80, 26, -0.9]]) leaf(c, x, y, 15, 5, a, 0.1);
+      for (const [x, y, r] of [[38, 60, 9], [56, 66, 10], [48, 82, 8.5], [66, 82, 7.5]]) {
+        stem(c, [[x, y - r], [x + 2, 40]], 1);
+        blob(c, x, y, r, r * 0.95, 0, x, 0.02);
+        cut(c, () => { blob(c, x, y - r * 0.45, r * 0.32, r * 0.22, 0, 1, 0); for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k * 2 * Math.PI / 5; sline(c, [[x, y - r * 0.45], [x + Math.cos(a) * r * 0.42, y - r * 0.45 + Math.sin(a) * r * 0.3]], 0.7); } });
+      }
+    },
+    lakeTroutTrue(c) {   // Salvelinus namaycush: deeply forked tail, adipose fin, pale worm-like spots over a dark body, a big mouth
+      fish(c, { L: 66, H: 13, seed: 2, tl: 0.36, dorsal: 1, anal: 0.8, second: 1, jaw: 1, spots: [[0.3, -0.45, 1.1], [0.15, -0.5, 1], [0, -0.45, 1.1], [-0.15, -0.5, 1], [-0.3, -0.4, 1.1], [-0.45, -0.3, 1], [0.35, -0.15, 1], [0.2, -0.2, 1.1], [0.05, -0.15, 1], [-0.1, -0.2, 1.1], [-0.25, -0.1, 1], [-0.4, -0.05, 1], [0.25, 0.1, 0.9], [0.1, 0.12, 1], [-0.05, 0.15, 0.9], [-0.2, 0.15, 1], [-0.35, 0.18, 0.9], [0.45, -0.35, 0.9]] });
+      blob(c, 26, 40.5, 2.6, 1.6, -0.3, 4, 0.1);
+    },
+    monarch(c) {   // Danaus plexippus: veins dark and bold, the black margins with double rows of white dots
+      for (const s of [-1, 1]) {
+        c.beginPath(); c.moveTo(50 + s * 2, 40); c.bezierCurveTo(50 + s * 14, 18, 50 + s * 34, 10, 50 + s * 44, 16); c.bezierCurveTo(50 + s * 46, 28, 50 + s * 38, 40, 50 + s * 6, 46); c.fill();
+        c.beginPath(); c.moveTo(50 + s * 3, 47); c.bezierCurveTo(50 + s * 22, 46, 50 + s * 36, 54, 50 + s * 32, 70); c.bezierCurveTo(50 + s * 26, 82, 50 + s * 12, 80, 50 + s * 3, 62); c.fill();
+        cut(c, () => {
+          for (const [x, y] of [[20, 16], [32, 14], [40, 22], [40, 32], [30, 40]]) sline(c, [[50 + s * 6, 42], [50 + s * x * 0.55, 30 + (y - 30) * 0.55], [50 + s * (x * 0.85), y + 2]], 0.6);
+          for (const [x, y] of [[18, 56], [26, 64], [24, 74], [14, 76]]) sline(c, [[50 + s * 6, 52], [50 + s * x, y - 4]], 0.6);
+          for (let k = 0; k < 7; k++) { const t = k / 6; blob(c, 50 + s * (36 + 7 * Math.sin(t * 2.2)), 15 + t * 24, 0.8, 0.8, 0, k, 0); }
+          for (let k = 0; k < 6; k++) { const t = k / 5; blob(c, 50 + s * (31 - t * 20), 66 + Math.sin(t * 3) * 10, 0.8, 0.8, 0, k, 0); }
+        });
+      }
+      blob(c, 50, 50, 2.4, 16, 0, 1, 0.04); blob(c, 50, 33, 2.8, 2.8, 0, 2, 0);
+      for (const s of [-1, 1]) { stem(c, [[50 + s, 32], [50 + s * 6, 20], [50 + s * 9, 12]], 0.9); blob(c, 50 + s * 9, 12, 1.2, 1.2, 0, 3, 0); }
+    },
+    greenDarner(c) {   // Anax junius: a long segmented abdomen, big eyes meeting on top, four clear wings laced with veins and a dark pterostigma near each tip
+      for (const [y, a, L] of [[30, -0.12, 40], [36, 0.18, 38]]) for (const s of [-1, 1]) {
+        c.save(); c.translate(50, y); c.scale(s, 1); c.rotate(a);
+        c.beginPath(); c.moveTo(2, -2); c.bezierCurveTo(L * 0.4, -6, L * 0.85, -6, L, -2); c.bezierCurveTo(L * 0.9, 2.5, L * 0.4, 3.5, 2, 2); c.fill();
+        cut(c, () => { c.save(); c.beginPath(); c.moveTo(3, -1.2); c.bezierCurveTo(L * 0.4, -4.8, L * 0.85, -4.8, L - 1.5, -1.6); c.bezierCurveTo(L * 0.9, 1.6, L * 0.4, 2.5, 3, 1.2); c.fill(); c.restore(); });
+        for (let k = 1; k < 9; k++) sline(c, [[k * L / 9, -4.5], [k * L / 9 + 1, 2.5]], 0.35);
+        sline(c, [[3, -0.5], [L - 2, -1.5]], 0.6); sline(c, [[4, 1.2], [L * 0.8, 0.4]], 0.35);
+        c.beginPath(); c.ellipse(L * 0.86, -3, 2.4, 0.9, -0.05, 0, Math.PI * 2); c.fill();
+        c.restore();
+      }
+      blob(c, 50, 33, 4.2, 7, 0, 2, 0.03);
+      for (const s of [-1, 1]) blob(c, 50 + s * 2.6, 24, 3.2, 3, 0, 3 + s, 0.02);
+      for (let k = 0; k < 10; k++) { const y = 42 + k * 5.2; blob(c, 50, y, 1.9 - k * 0.05, 2.9, 0, k, 0.02); }
+      blob(c, 50, 95, 1.6, 2, 0, 1, 0);
+    },
+  });
   // Writing glyphs: the plants, creatures and earth each place has made
   // its inks, pens and pages from, drawn as they grow, never as the made
   // thing. The Writing page shows these, in the visitor's region
@@ -1317,7 +1453,7 @@
       cut(c, () => { for (const [x, y] of [[34, 46], [50, 40], [66, 48]]) blob(c, x, y, 1.8, 1.8, 0, x, 0); });
     },
   });
-  const FISH = new Set(['lakeTrout', 'salmon', 'sardine', 'herring', 'catfish', 'angelfish', 'piranha', 'koi', 'carp', 'clownfish', 'tilapia', 'barramundi', 'snapper', 'pufferfish', 'arcticChar']);
+  const FISH = new Set(['lakeTrout', 'lakeTroutTrue', 'salmon', 'sardine', 'herring', 'catfish', 'angelfish', 'piranha', 'koi', 'carp', 'clownfish', 'tilapia', 'barramundi', 'snapper', 'pufferfish', 'arcticChar']);
   // Each region's writing glyphs, and one set for a visitor whose place isn't known.
   const WRITING_GLYPHS = {
     '': 'gooseFeather giantReed paperMulberry papyrus',
@@ -1343,10 +1479,20 @@
   const AT = Object.fromEntries(['tree', 'olive', 'fern', 'mushrooms', 'mapleSeeds', 'pinecone', 'dandelion', 'stones', 'poppyHead', 'rosette', 'spiralStar', 'slitDisc', 'daisy', 'tulip', 'clover', 'berries', 'quatrefoil', 'sun', 'seedRing'].map((n, i) => [n, i]));
   for (const [n, f] of Object.entries(PLANTS)) { AT[n] = EMBLEMS.length; EMBLEMS.push(f); }
   // Each plant's name as a visitor reads it.
-  const NAMES = { mapleSeeds: 'Maple seeds', poppyHead: 'Poppy head', mapleLeaf: 'Maple leaf', pricklyPear: 'Prickly pear', calPoppy: 'California poppy', cherryBlossom: 'Cherry blossom', stones: 'River stones', pinecone: 'Pine cone', seedRing: 'Ring of seeds', oak: 'Oak and acorn', mushrooms: 'Mushrooms', berries: 'Berries', peepal: 'Peepal leaf', banana: 'Banana leaf', pitcher: 'Pitcher plant', birdOfParadise: 'Bird of paradise', kangarooPaw: 'Kangaroo paw', pohutukawa: 'Pōhutukawa', lakeTrout: 'Lake trout', arcticChar: 'Arctic char', monarchButterfly: 'Monarch butterfly', honeyBee: 'Honey bee', seaTurtle: 'Sea turtle', kowhai: 'Kōwhai', arcticPoppy: 'Arctic poppy' };
+  const NAMES = { sugarMaple: 'Sugar maple', sugarMapleKeys: 'Sugar maple keys', whiteTrillium: 'White trillium', whitePine: 'Eastern white pine', redOak: 'Northern red oak', ostrichFern: 'Ostrich fern', lowbushBlueberry: 'Lowbush blueberry', lakeTroutTrue: 'Lake trout', monarch: 'Monarch', greenDarner: 'Common green darner', mapleSeeds: 'Maple seeds', poppyHead: 'Poppy head', mapleLeaf: 'Maple leaf', pricklyPear: 'Prickly pear', calPoppy: 'California poppy', cherryBlossom: 'Cherry blossom', stones: 'River stones', pinecone: 'Pine cone', seedRing: 'Ring of seeds', oak: 'Oak and acorn', mushrooms: 'Mushrooms', berries: 'Berries', peepal: 'Peepal leaf', banana: 'Banana leaf', pitcher: 'Pitcher plant', birdOfParadise: 'Bird of paradise', kangarooPaw: 'Kangaroo paw', pohutukawa: 'Pōhutukawa', lakeTrout: 'Lake trout', arcticChar: 'Arctic char', monarchButterfly: 'Monarch butterfly', honeyBee: 'Honey bee', seaTurtle: 'Sea turtle', kowhai: 'Kōwhai', arcticPoppy: 'Arctic poppy' };
   // A line on each plant and creature, shown when its glyph in the footer
   // is clicked.
   const NOTES = {
+    sugarMaple: 'Acer saccharum: five lobes with rounded U-shaped notches between them; its spring sap is boiled down for maple syrup.',
+    sugarMapleKeys: 'The paired, winged seeds of the sugar maple, joined in a U, that spin down from the tree in autumn.',
+    whiteTrillium: 'Trillium grandiflorum: three white petals over three green sepals, carpeting maple woods in spring; Ontario’s emblem.',
+    whitePine: 'Pinus strobus: the tallest tree of the region, its needles in bundles of five and its cones long, curved and soft-scaled.',
+    redOak: 'Quercus rubra: leaves of seven to eleven lobes, each lobe ending in fine bristles; its acorns sit in shallow flat caps.',
+    ostrichFern: 'Matteuccia struthiopteris: fronds in a plume like an ostrich feather; its young coiled fronds are the fiddleheads people forage.',
+    lowbushBlueberry: 'Vaccinium angustifolium: a low wild blueberry of sandy and burned ground, each berry crowned by a five-pointed calyx.',
+    lakeTroutTrue: 'Salvelinus namaycush: a char of deep, cold lakes, dark with pale worm-like spots and a deeply forked tail.',
+    monarch: 'Danaus plexippus: bold black veins and white-dotted margins; it migrates thousands of kilometres to Mexico each autumn.',
+    greenDarner: 'Anax junius: one of the largest dragonflies of the region, green-bodied, flying south each autumn like the monarch.',
     agave: 'A desert succulent that grows for decades, flowers once on a towering stalk, then dies. Its heart is the source of tequila and mezcal.',
     aloe: 'A succulent of Africa and Arabia whose thick leaves hold a cooling gel, used on burns for thousands of years.',
     angelfish: 'A tall, flat reef fish of the Caribbean and tropical Atlantic, often seen in pairs, grazing sponges off the coral.',
@@ -1436,7 +1582,7 @@
   // Seven plants, a fish and two other creatures for each part of the world (assets/places.json says which
   // part each time zone, and so each country, is in).
   const REGIONS = {
-    greatLakes: ['the Great Lakes', 'trillium mapleLeaf mapleSeeds pinecone oak fern berries lakeTrout monarchButterfly dragonfly'],
+    greatLakes: ['the Great Lakes', 'whiteTrillium sugarMaple sugarMapleKeys whitePine redOak ostrichFern lowbushBlueberry lakeTroutTrue monarch greenDarner'],
     pacificNW: ['the Pacific Northwest', 'fern dogwood pinecone mushrooms mapleLeaf berries oak salmon snail dragonfly'],
     california: ['California', 'calPoppy oak pinecone agave pricklyPear berries fern sardine hummingbird starfish'],
     desert: ['the desert and Mexico', 'saguaro agave pricklyPear daisy calPoppy monstera passionflower catfish gecko monarchButterfly'],
@@ -1593,6 +1739,9 @@
   function emblemAt() {
     const blocks = [...main.querySelectorAll('.lp-step')], mid = window.innerHeight / 2, n = blocks.length;
     if (!n) return 0;
+    // At the start, before the first sentence has been scrolled past its
+    // middle, it is the tree itself, whole (never part way to the next).
+    { const r0 = blocks[0].getBoundingClientRect(); if (window.scrollY < 4 || mid < r0.top + r0.height * 0.5) return 0; }
     for (let i = 0; i < n; i++) {
       const r = blocks[i].getBoundingClientRect();
       if (mid < r.bottom || i === n - 1) {
@@ -1704,6 +1853,11 @@
     // swells a little, so parts run together and grow into the next shape;
     // at rest it is the emblem's own clean outline.
     const mid = Math.sin(Math.PI * e), carry = mid * ER * 0.05, swell = mid * ER * 0.012;
+    // The tree is always exactly the logo: no vagueness on it, and only part
+    // way through a morph to or from it. Vague, but true to the plant: the
+    // edge softens and the ink breaks up, while the outline keeps its shape.
+    const isTree = (k) => k === 0 || k === EMBLEMS.length - 1, treeW = (isTree(i) ? 1 - e : 0) + (isTree(j) ? e : 0);
+    const V = VAGUE * (1 - Math.min(1, treeW)), warp = 0;
     // Each shape carries its own grain of ink, and it travels with the shape:
     // while one changes into the next, the flecks are carried along the same
     // currents and the one shape's grain fades into the other's.
@@ -1729,6 +1883,9 @@
   // The same blend drawn sharp at a larger size (the footer's glyph): the
   // fields are read between their pixels and the edge kept one screen pixel
   // wide, so the outline stays crisp however large it is shown.
+  // Preview only (?vague=1, 2 or 3): the glyphs drawn vaguer, a softer edge,
+  // a more wavering outline and more of the ink broken by speckle.
+  const VAGUE = Math.max(0, Math.min(6, +(new URLSearchParams(location.search).get('vague') || 0)));
   function drawMorphHi(cv, i, j, t, colour, S = 2.6) {
     const W = Math.round(ER * S), e = t * t * (3 - 2 * t);
     if (cv.width !== W) { cv.width = cv.height = W; cv.img = null; }
@@ -1736,19 +1893,21 @@
     if (!cv.img) cv.img = c.createImageData(W, W);
     const px = cv.img.data, A = fields[i], B = fields[j];
     const mid = Math.sin(Math.PI * e), carry = mid * ER * 0.05, swell = mid * ER * 0.012;
+    const isTree = (k) => k === 0 || k === EMBLEMS.length - 1, treeW = (isTree(i) ? 1 - e : 0) + (isTree(j) ? e : 0);
+    const V = VAGUE * (1 - Math.min(1, treeW)), warp = 0;
     const cu = COPPER && colour === GLYPH_GREEN;
     if (cu && (!cv.dB || cv.dB.length !== W * W)) { cv.dB = new Float32Array(W * W); cv.tB = new Float32Array(W * W); }
     for (let Y = 0, q = 3; Y < W; Y++) {
       const fy = Y / S;
       for (let X = 0; X < W; X++, q += 4) {
         const fx = X / S, n = (fy | 0) * ER + (fx | 0);
-        const sx = fx + (carry ? flowX[n] * carry : 0), sy = fy + (carry ? flowY[n] * carry : 0);
+        const sx = fx + (carry || warp ? flowX[n] * (carry + warp) : 0), sy = fy + (carry || warp ? flowY[n] * (carry + warp) : 0);
         const a = bilerp(A, ER, ER, sx, sy), b = e ? bilerp(B, ER, ER, sx, sy) : a;
-        const d = a + (b - a) * e + bilerp(grain, ER, ER, fx, fy) - swell, v = 0.5 - d * S;
+        const d = a + (b - a) * e + bilerp(grain, ER, ER, fx, fy) * (1 - Math.min(1, treeW)) * (1 + V * 0.12) - swell, v = 0.5 - d * S / (1 + V * 1.6);
         // Fine flecks at the screen's own pixels, thicker where the ink is patchy.
         // (carried with the shape, each shape's own, fading one into the other)
         const Xs = Math.round(sx * S), Ys = Math.round(sy * S), cl = inkClump[n];
-        const fleck = (k) => { let h = Math.imul(Xs + k * 101, 73856093) ^ Math.imul(Ys + k * 57, 19349663); h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; return ((h & 1023) / 1023 < 0.16 + 0.3 * cl ? 1 - (0.45 + 0.5 * ((h >>> 10) & 255) / 255) : 1) * (0.84 + 0.16 * ((h >>> 18) & 255) / 255); };
+        const fleck = (k) => { let h = Math.imul(Xs + k * 101, 73856093) ^ Math.imul(Ys + k * 57, 19349663); h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; return ((h & 1023) / 1023 < 0.16 + V * 0.05 + 0.3 * cl ? 1 - (0.45 + 0.5 * ((h >>> 10) & 255) / 255) : 1) * (0.84 + 0.16 * ((h >>> 18) & 255) / 255); };
         const ta = fleck(i), tex = e ? ta + (fleck(j) - ta) * e : ta;
         if (cu) { const m = Y * W + X; cv.dB[m] = d * S; cv.tB[m] = tex; px[q] = v <= 0 ? 0 : v >= 1 ? 255 : v * 255; }
         else px[q] = (v <= 0 ? 0 : v >= 1 ? 255 : v * 255) * tex;
@@ -3141,4 +3300,15 @@
   render();
   phone.addEventListener('change', () => { if (phone.matches && state.work !== 'index') { state.work = 'index'; render(); markView(); } });
   requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('still')));
+  // Preview only (?glyphsheet=tree,mapleLeaf,...): the named glyphs side by
+  // side at the vagueness asked for, to compare.
+  const sheetOf = new URLSearchParams(location.search).get('glyphsheet');
+  if (sheetOf) makeFields().then(() => {
+    const ks = sheetOf.split(',').map((n) => AT[n]).filter((k) => k !== undefined);
+    ensureFields(ks);
+    const box = document.createElement('div');
+    box.style.cssText = 'position:fixed;inset:0;z-index:999;display:flex;gap:2vw;align-items:center;justify-content:center;background:var(--e-paper)';
+    ks.forEach((k) => { const cv = document.createElement('canvas'); cv.style.width = '15vw'; box.append(cv); drawMorphHi(cv, k, k, 0, GLYPH_GREEN, 2.6); });
+    document.body.append(box);
+  });
 })();

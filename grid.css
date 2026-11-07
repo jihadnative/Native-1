@@ -1557,3 +1557,38 @@ html.snap.work-stagger { scroll-snap-type: none; }
 /* The line under each case centred under its picture, in a measure a little
    narrower than the column. */
 .st-cap { align-self: center; width: min(100%, 27rem); text-align: center; text-wrap: balance; }
+
+/* About: Writing and Design side by side under Services, the two places in
+   one row and the two addresses in one row, all on the same two columns. */
+@media (min-width: 701px) {
+  .ab-page section:has(> .ab-service) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+  .ab-page section:has(> .ab-service) > :first-child { grid-column: 1 / -1; }
+  .ab-page .ab-service + .ab-service { margin-top: 0; }
+  .ab-page .ab-places, .ab-page .ab-mail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(2rem, 5vw, 4rem); row-gap: 0.7rem; width: 100%; }
+  .ab-page .ab-mail li + li { margin-top: 0; }
+}
+
+/* The line under the top bar: a faint track, with the way down the page
+   drawn over it from the left as the visitor scrolls (as the email's line
+   draws in). */
+.lp-top::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--text); transform-origin: left; scale: var(--read, 0) 1; transition: scale 0.5s var(--ease-out); pointer-events: none; }
+.nav-dark .lp-top::after { background: var(--e-cream); }
+.menu-open .lp-top::after { display: none; }
+
+/* Case studies, evened out like the reference: every picture the same width
+   in its column, the same space from picture to its line and from one case
+   to the next. */
+.st-pic, .st-pic:has(.pl-cover) { width: 80%; }
+.st-col { gap: clamp(5.5rem, 11vw, 9rem); }
+.st-item, .st-col:nth-child(2) .st-item, .st-col:nth-child(3) .st-item { gap: clamp(1.4rem, 2.4vw, 2rem); }
+.st-cap { width: 80%; }
+
+/* About: the second column (Design, Toronto, the second address) set to end
+   flush with the right edge of the text above, so the block is squared on
+   both sides, as the sentences are. */
+@media (min-width: 701px) {
+  .ab-page section:has(> .ab-service), .ab-page .ab-places, .ab-page .ab-mail { grid-template-columns: auto auto; justify-content: space-between; }
+  .ab-page .ab-service:last-of-type, .ab-page .ab-places li:last-child, .ab-page .ab-mail li:last-child { justify-self: end; }
+}
+/* The scroll line moved by the page itself, frame by frame: no transition of its own. */
+.lp-top::after { transition: background-color 0.9s ease; scale: none; transform: scaleX(var(--read, 0)); will-change: transform; }
