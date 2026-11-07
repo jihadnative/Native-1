@@ -306,8 +306,10 @@
         if (k === -1) write(next);
         else write(k);
       };
-      // No card opens on the glyph: its name above it is enough.
       info.hidden = true;
+      // Clicked, the glyph opens its specimen card.
+      cv.style.cursor = 'pointer';
+      cv.addEventListener('click', () => openSpecimen(held));
     }
     // The glyph at the foot is inked like the word beside it: solid in the
     // word's colour (its speckle comes from the same --fleck print as the word).
@@ -315,6 +317,30 @@
     if (footCv) footCv.dataset.plain = '1';
     cycleGlyph(footCv, () => getComputedStyle(root).getPropertyValue('--e-nav').trim() || INK);
   }
+  // The specimen card: the glyph large in the wordmark's ink, then its family,
+  // scientific, common and local names in a row, and its note.
+  function openSpecimen(k) {
+    const key = KEY_OF[k];
+    if (!key || !SPECIMEN[key]) return;
+    closeSpecimen();
+    const note = NOTES[key] || '', m = /^([^:]+):\s*(.*)$/.exec(note);
+    const sci = SPECIMEN_SCI[key] || (m ? m[1].replace(/\s*\([^)]*\)\s*$/, '').trim() : '');
+    const rest = m ? m[2] : note, line = rest.charAt(0).toUpperCase() + rest.slice(1);
+    const cells = [['Family', SPECIMEN[key]], ['Scientific name', sci], ['Common name', plantName(key)]];
+    if (SPECIMEN_LOCAL[key]) cells.push(['Local name', SPECIMEN_LOCAL[key]]);
+    const box = document.createElement('div');
+    box.className = 'lp-specimen';
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', plantName(key));
+    box.innerHTML = `<div class="spec-in"><button type="button" class="lp-close spec-x" aria-label="Close"><span class="x-g" aria-hidden="true"></span></button><canvas class="spec-g" data-plain="1" aria-hidden="true"></canvas><dl class="spec-row" style="--n: ${cells.length}">${cells.map(([h, v]) => `<div><dt>${h}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl><p class="spec-note">${esc(line)}</p></div>`;
+    document.body.append(box);
+    const cv = box.querySelector('.spec-g');
+    makeFields().then(() => { ensureFields([k]); drawMorphHi(cv, k, k, 0, getComputedStyle(root).getPropertyValue('--e-nav').trim() || INK, 2.6); });
+    requestAnimationFrame(() => box.classList.add('on'));
+    box.addEventListener('click', (e) => { if (e.target === box || e.target.closest('.spec-x')) closeSpecimen(); });
+    box.querySelector('.spec-x').focus({ preventScroll: true });
+  }
+  function closeSpecimen() { const b = document.querySelector('.lp-specimen'); if (!b) return; b.classList.remove('on'); setTimeout(() => b.remove(), 450); }
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSpecimen(); });
   let footInfoShut = null;
   document.addEventListener('click', (e) => { if (footInfoShut && !e.target.closest('.lp-glyph-info, .lp-foot-tree')) footInfoShut(); });
 
@@ -420,9 +446,11 @@
       // foot sweeping out to the side of the screen.
       const W = innerWidth, H = 44, T = 122, tw = 112, r = 16;
       document.documentElement.style.setProperty('--tab-w', tw + 'px');
-      // Where each tab's edge meets the strip, the line curls once in a small loop (the same at both, mirrored).
-      const rl = 7, loopL = `a${rl} ${rl} 0 1 1 0 ${-2 * rl} a${rl} ${rl} 0 1 1 0 ${2 * rl}`, loopR = `a${rl} ${rl} 0 1 0 0 ${-2 * rl} a${rl} ${rl} 0 1 0 0 ${2 * rl}`;
-      const edge = `M0 ${T} C${tw * 0.55} ${T} ${tw} ${T - 8} ${tw} ${T - 34} L${tw} ${H} ${loopL} L${W - tw} ${H} ${loopR} L${W - tw} ${T - 34} C${W - tw} ${T - 8} ${W - tw * 0.55} ${T} ${W} ${T}`;
+      // Where each tab's edge meets the strip, the line curls once, as a pen
+      // would: up past the strip, back round in a lopsided teardrop, crossing
+      // itself and running on (the same at both, mirrored).
+      const L = tw, R = W - tw;
+      const edge = `M0 ${T} C${L * 0.55} ${T} ${L} ${T - 8} ${L} ${T - 34} L${L} ${H + 8} C${L} ${H - 15} ${L - 14} ${H - 14} ${L - 9} ${H - 4} C${L - 5} ${H + 3} ${L + 7} ${H + 0.5} ${L + 20} ${H} L${R - 20} ${H} C${R - 7} ${H + 0.5} ${R + 5} ${H + 3} ${R + 9} ${H - 4} C${R + 14} ${H - 14} ${R} ${H - 15} ${R} ${H + 8} L${R} ${T - 34} C${R} ${T - 8} ${W - tw * 0.55} ${T} ${W} ${T}`;
       top.style.clipPath = `path('${edge} L${W} 0 L0 0 Z')`;
       let svg = document.querySelector('.nav-shape-line');
       if (!svg) { svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.classList.add('nav-shape-line'); svg.innerHTML = '<path class="track"/><path class="read" pathLength="1"/>'; document.body.append(svg); }
@@ -2755,6 +2783,11 @@
   // the world stand in for the site's own shapes everywhere a shape is drawn.
   let PLACE = null, placeKey = '';
   const DEFAULT_CYCLE = [...Array(BASE).keys()];
+  // What the card for a footer glyph says: its family, and a local name where
+  // one is known (the scientific name is read from the start of its note).
+  const SPECIMEN = {"whiteTrillium": "Melanthiaceae", "sugarMaple": "Sapindaceae", "sugarMapleKeys": "Sapindaceae", "whitePine": "Pinaceae", "redOak": "Fagaceae", "ostrichFern": "Onocleaceae", "lowbushBlueberry": "Ericaceae", "lakeTroutTrue": "Salmonidae", "monarch": "Nymphalidae", "greenDarner": "Aeshnidae", "pacificDogwood": "Cornaceae", "swordFern": "Dryopteridaceae", "douglasFir": "Pinaceae", "chanterelle": "Cantharellaceae", "bigleafMaple": "Sapindaceae", "salmonberry": "Rosaceae", "garryOak": "Fagaceae", "sockeye": "Salmonidae", "bananaSlug": "Ariolimacidae", "eightSpottedSkimmer": "Libellulidae", "californiaPoppy": "Papaveraceae", "coastLiveOak": "Fagaceae", "coastRedwood": "Cupressaceae", "manzanita": "Ericaceae", "californiaBuckeye": "Sapindaceae", "whiteSage": "Lamiaceae", "toyon": "Rosaceae", "garibaldi": "Pomacentridae", "annasHummingbird": "Trochilidae", "ochreStar": "Asteriidae", "saguaro": "Cactaceae", "parrysAgave": "Asparagaceae", "pricklyPear": "Cactaceae", "ocotillo": "Fouquieriaceae", "dahlia": "Asteraceae", "cempasuchil": "Asteraceae", "joshuaTree": "Asparagaceae", "desertPupfish": "Cyprinodontidae", "gilaMonster": "Helodermatidae", "roadrunner": "Cuculidae", "lobsterClaw": "Heliconiaceae", "frangipani": "Apocynaceae", "monsteraTrue": "Araceae", "royalPalm": "Arecaceae", "passionflowerTrue": "Passifloraceae", "pineappleTrue": "Bromeliaceae", "lignumVitae": "Zygophyllaceae", "queenAngelfish": "Pomacanthidae", "hawksbill": "Cheloniidae", "greenIguana": "Iguanidae", "victoriaLily": "Nymphaeaceae", "monkeyPuzzle": "Araucariaceae", "cacaoPod": "Malvaceae", "ceibo": "Fabaceae", "cantuta": "Polemoniaceae", "quinoa": "Amaranthaceae", "lapacho": "Bignoniaceae", "redBelliedPiranha": "Serrasalmidae", "blueMorpho": "Nymphalidae", "poisonDartFrog": "Dendrobatidae", "englishOak": "Fagaceae", "silverBirch": "Betulaceae", "heather": "Ericaceae", "bluebell": "Asparagaceae", "scotsPine": "Pinaceae", "flyAgaric": "Amanitaceae", "rowan": "Rosaceae", "atlanticHerring": "Clupeidae", "honeyBee": "Apidae", "hedgehog": "Erinaceidae", "edelweiss": "Asteraceae", "trumpetGentian": "Gentianaceae", "alpenrose": "Ericaceae", "swissStonePine": "Pinaceae", "soldanella": "Primulaceae", "europeanLarch": "Pinaceae", "carlineThistle": "Asteraceae", "brownTrout": "Salmonidae", "alpineIbex": "Bovidae", "apollo": "Papilionidae", "oliveBranch": "Oleaceae", "frenchLavender": "Lamiaceae", "figTrue": "Moraceae", "italianCypress": "Cupressaceae", "stonePine": "Pinaceae", "caperFlower": "Capparaceae", "acanthus": "Acanthaceae", "giltheadBream": "Sparidae", "commonOctopus": "Octopodidae", "seahorse": "Syngnathidae", "datePalm": "Arecaceae", "pomegranate": "Lythraceae", "damaskRose": "Rosaceae", "greigTulip": "Liliaceae", "arabianJasmine": "Oleaceae", "saffronCrocus": "Iridaceae", "frankincense": "Burseraceae", "orangeSpottedGrouper": "Serranidae", "arabianOryx": "Bovidae", "hoopoe": "Upupidae", "sacredLotus": "Nelumbonaceae", "lotusPod": "Nelumbonaceae", "peepalLeaf": "Moraceae", "mangoTrue": "Anacardiaceae", "neem": "Meliaceae", "butea": "Fabaceae", "tulsi": "Lamiaceae", "hilsa": "Clupeidae", "peafowl": "Phasianidae", "starTortoise": "Testudinidae", "cherryTrue": "Rosaceae", "ginkgoTrue": "Ginkgoaceae", "japaneseMaple": "Sapindaceae", "plumBlossom": "Rosaceae", "treePeony": "Paeoniaceae", "chrysanthemum": "Asteraceae", "bamboo": "Poaceae", "koiTrue": "Cyprinidae", "redCrownedCrane": "Gruidae", "silkMoth": "Bombycidae", "rafflesia": "Rafflesiaceae", "nepenthes": "Nepenthaceae", "moonOrchid": "Orchidaceae", "durian": "Malvaceae", "mangosteen": "Clusiaceae", "rambutan": "Sapindaceae", "dipterocarpSeed": "Dipterocarpaceae", "asianArowana": "Osteoglossidae", "birdwing": "Papilionidae", "tokayGecko": "Gekkonidae", "kingProtea": "Proteaceae", "baobab": "Malvaceae", "aloeFerox": "Asphodelaceae", "strelitzia": "Strelitziaceae", "welwitschia": "Welwitschiaceae", "umbrellaThorn": "Fabaceae", "gerbera": "Asteraceae", "nileTilapia": "Cichlidae", "dungBeetle": "Scarabaeidae", "chameleon": "Chamaeleonidae", "gumLeaf": "Myrtaceae", "goldenWattle": "Fabaceae", "banksiaTrue": "Proteaceae", "kangarooPawTrue": "Haemodoraceae", "waratah": "Proteaceae", "sturtsPea": "Fabaceae", "bottlebrush": "Myrtaceae", "barramundiTrue": "Latidae", "platypus": "Ornithorhynchidae", "kookaburra": "Alcedinidae", "silverFern": "Cyatheaceae", "koruTrue": "Cyatheaceae", "kowhaiTrue": "Fabaceae", "pohutukawaTrue": "Myrtaceae", "manuka": "Myrtaceae", "nikau": "Arecaceae", "harakekeTrue": "Asphodelaceae", "snapperTrue": "Sparidae", "kiwiTrue": "Apterygidae", "tui": "Meliphagidae", "tiareTrue": "Rubiaceae", "hibiscusTrue": "Malvaceae", "coconutPalm": "Arecaceae", "breadfruit": "Moraceae", "pandanus": "Pandanaceae", "taro": "Araceae", "ohiaLehua": "Myrtaceae", "reefTriggerfish": "Balistidae", "greenTurtle": "Cheloniidae", "mantaRay": "Mobulidae", "arcticPoppyTrue": "Papaveraceae", "cloudberryTrue": "Rosaceae", "purpleSaxifrage": "Saxifragaceae", "mountainAvens": "Rosaceae", "arcticWillow": "Salicaceae", "reindeerLichen": "Cladoniaceae", "mossCampion": "Caryophyllaceae", "arcticCharTrue": "Salmonidae", "arcticTern": "Laridae", "emperorPenguin": "Spheniscidae"};
+  const SPECIMEN_SCI = {"sugarMapleKeys": "Acer saccharum", "lotusPod": "Nelumbo nucifera", "koruTrue": "Cyathea dealbata", "bamboo": "Phyllostachys edulis", "gumLeaf": "Eucalyptus", "dipterocarpSeed": "Dipterocarpus", "dungBeetle": "Scarabaeus", "chameleon": "Chamaeleo", "manzanita": "Arctostaphylos", "bottlebrush": "Callistemon", "kiwiTrue": "Apteryx", "damaskRose": "Rosa × damascena"};
+  const SPECIMEN_LOCAL = {"sugarMaple": "Ininaatig (Ojibwe)", "whitePine": "Zhingwaak (Ojibwe)", "lowbushBlueberry": "Miinan (Ojibwe)", "lakeTroutTrue": "Namegos (Ojibwe)", "saguaro": "Haʼshañ (Tohono Oʼodham)", "cempasuchil": "Cempōhualxōchitl (Nahuatl)", "dahlia": "Acocoxōchitl (Nahuatl)", "pricklyPear": "Nopal", "parrysAgave": "Maguey", "roadrunner": "Correcaminos", "cacaoPod": "Cacahuatl (Nahuatl)", "cantuta": "Qantu (Quechua)", "quinoa": "Kinwa (Quechua)", "lapacho": "Tajy (Guaraní)", "monkeyPuzzle": "Pewen (Mapudungun)", "victoriaLily": "Irupé (Guaraní)", "lobsterClaw": "Patujú", "royalPalm": "Palma real", "lignumVitae": "Guayacán", "hawksbill": "Carey", "passionflowerTrue": "Maracuyá", "alpineIbex": "Steinbock", "giltheadBream": "Orata", "datePalm": "Nakhla", "pomegranate": "Anār", "hoopoe": "Hudhud", "arabianOryx": "Al-maha", "saffronCrocus": "Zaʻfarān", "frankincense": "Lubān", "orangeSpottedGrouper": "Hamour", "sacredLotus": "Kamal", "peepalLeaf": "Pīpal", "mangoTrue": "Ām", "neem": "Nīm", "butea": "Palāsh", "tulsi": "Tulsī", "hilsa": "Ilish", "peafowl": "Mor", "cherryTrue": "Sakura", "ginkgoTrue": "Ichō", "japaneseMaple": "Momiji", "plumBlossom": "Méihuā", "treePeony": "Mǔdān", "chrysanthemum": "Kiku", "bamboo": "Zhú", "koiTrue": "Nishikigoi", "redCrownedCrane": "Tanchō", "nepenthes": "Periuk kera", "moonOrchid": "Anggrek bulan", "mangosteen": "Manggis", "asianArowana": "Kelesa", "tokayGecko": "Tokek", "baobab": "Mbuyu (Swahili)", "aloeFerox": "Bitteraalwyn (Afrikaans)", "strelitzia": "Kraanvoëlblom (Afrikaans)", "welwitschia": "Tweeblaarkanniedood (Afrikaans)", "umbrellaThorn": "Haak-en-steek (Afrikaans)", "nileTilapia": "Bolti", "silverFern": "Ponga (Māori)", "snapperTrue": "Tāmure (Māori)", "hibiscusTrue": "Maʻo hau hele (Hawaiian)", "coconutPalm": "Niu (Hawaiian)", "breadfruit": "ʻUlu (Hawaiian)", "pandanus": "Hala (Hawaiian)", "taro": "Kalo (Hawaiian)", "reefTriggerfish": "Humuhumunukunukuāpuaʻa (Hawaiian)", "greenTurtle": "Honu (Hawaiian)", "mantaRay": "Hāhālua (Hawaiian)", "cloudberryTrue": "Akpik (Inuktitut)", "purpleSaxifrage": "Aupilattunnguat (Inuktitut)", "arcticCharTrue": "Iqaluk (Inuktitut)", "arcticTern": "Imitqutailaq (Inuktitut)"};
   const KEY_OF = Object.fromEntries(Object.entries(AT).map(([n, i]) => [i, n]));
   const cycle = () => (PLACE ? [0, ...PLACE] : DEFAULT_CYCLE);
   const place = (k) => (!PLACE || k === 0 || k >= BASE ? k : PLACE[(k - 1) % PLACE.length]);

@@ -1672,3 +1672,20 @@ html.snap.work-stagger { scroll-snap-type: none; }
 
 /* The written case studies without a border either: only the mark, the line, the title and Read. */
 .lp-snap.pl-cover { border: 0; }
+
+/* The specimen card a footer glyph opens: the glyph large in the wordmark's
+   ink, its names in a row under a thin rule, and its note. */
+.lp-specimen { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: var(--pad); background: color-mix(in srgb, var(--e-paper) 70%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); opacity: 0; transition: opacity 0.45s ease; }
+.lp-specimen.on { opacity: 1; }
+.spec-in { position: relative; width: min(56rem, 100%); padding: clamp(1.6rem, 4vw, 3rem); background: var(--e-paper); box-shadow: 0 1.6rem 4rem -1.6rem color-mix(in srgb, var(--text) 30%, transparent); color: var(--text); translate: 0 0.8rem; transition: translate 0.6s var(--ease-out); }
+.lp-specimen.on .spec-in { translate: none; }
+.spec-g { display: block; width: clamp(9rem, 22vw, 15rem); height: auto; aspect-ratio: 1; margin: 0 auto clamp(1.2rem, 3vh, 2rem); -webkit-mask: var(--fleck) 0 0 / 256px repeat; mask: var(--fleck) 0 0 / 256px repeat; }
+.spec-row { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin: 0; border-top: 1px solid color-mix(in srgb, var(--text) 22%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--text) 22%, transparent); }
+.spec-row div { padding: 0.8rem 0.9rem; text-align: center; }
+.spec-row div + div { border-left: 1px solid color-mix(in srgb, var(--text) 14%, transparent); }
+.spec-row dt { margin-bottom: 0.45rem; color: var(--soft); font-family: var(--font-title); font-size: 0.78rem; }
+.spec-row dd { margin: 0; font-family: var(--font-title); font-size: clamp(0.95rem, 0.85rem + 0.3vw, 1.15rem); line-height: 1.25; overflow-wrap: anywhere; }
+.spec-note { max-width: 40em; margin: 1.1rem auto 0; color: var(--soft); font-size: 0.95rem; line-height: 1.55; text-align: center; text-wrap: pretty; }
+.spec-x { position: absolute; top: 0.9rem; right: 0.9rem; }
+.dark .spec-g { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--text) 45%, transparent)); }
+@media (max-width: 700px) { .spec-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .spec-row div:nth-child(3) { border-left: 0; } .spec-row div:nth-child(n+3) { border-top: 1px solid color-mix(in srgb, var(--text) 14%, transparent); } }
