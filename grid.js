@@ -3051,7 +3051,9 @@
   // little aglow. Chosen with the dot at the bottom right, kept in
   // native-mode; light is the default.
   let MODE = (() => { try { return localStorage.getItem('native-mode') || 'light'; } catch { return 'light'; } })();
-  const darkOf = (p) => [p[0] + ', dark', p[2], p[1], p[8], p[1], p[1], p[7], p[6], p[3], p[9], p[6]];
+  // Dark mode's ground: the light palette's ink, taken deeper toward black.
+  const deepen = (hex, k = 0.4) => { const m = /^#([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return hex; const n = parseInt(m[1], 16); return '#' + [16, 8, 0].map((sh) => Math.round(((n >> sh) & 255) * (1 - k)).toString(16).padStart(2, '0')).join(''); };
+  const darkOf = (p) => [p[0] + ', dark', deepen(p[2]), p[1], p[8], p[1], p[1], p[7], p[6], p[3], p[9], p[6]];
   let lightPal = null;
   function applyMode() {
     root.classList.toggle('dark', MODE === 'dark');

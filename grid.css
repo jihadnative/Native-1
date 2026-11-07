@@ -1545,3 +1545,15 @@ html.snap.work-stagger { scroll-snap-type: none; }
   .wr-toc { border-top: 1px solid color-mix(in srgb, var(--text) 12%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--text) 12%, transparent); padding-top: 1.1rem; }
   .wr-entry:first-child::before { top: calc(0.8em); }
 }
+
+/* The covers in the columns: padding set by the card itself (not the
+   window), so the mark, the line and the title fill it. */
+.st-pic .lp-snap.pl-cover { padding: 9% 8% 8%; }
+.st-pic .lp-snap .pl-cover-mark { height: 15cqi; margin-top: 0; }
+.st-pic .lp-snap .pl-q { max-width: 100%; font-size: clamp(0.95rem, 9.2cqi, 2.8rem); line-height: 1.12; }
+.st-pic .lp-snap .pl-q.pl-q-long { font-size: clamp(0.85rem, 7.2cqi, 2.2rem); }
+.st-pic .lp-snap .pl-cover-t { max-width: 100%; font-size: clamp(0.72rem, 4.2cqi, 1.05rem); }
+
+/* The line under each case centred under its picture, in a measure a little
+   narrower than the column. */
+.st-cap { align-self: center; width: min(100%, 27rem); text-align: center; text-wrap: balance; }
