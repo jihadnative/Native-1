@@ -1110,6 +1110,300 @@
       cut(c, () => { c.lineWidth = 1.4; c.beginPath(); for (let t = 0; t <= 1; t += 0.05) { const a = Math.PI + t * Math.PI; c.lineTo(50 + Math.cos(a) * 18, 36 + Math.sin(a) * 11); } c.stroke(); });
     },
   });
+  // Writing glyphs: what each place has written with and on. The Writing
+  // page shows these, in the visitor's region (WRITING_GLYPHS).
+  const wline = (c, pts, w) => { c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = '#000'; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); };
+  const wrect = (c, x, y, w, h, r, rot = 0) => { c.save(); c.translate(x + w / 2, y + h / 2); c.rotate(rot); c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, r); c.fill(); c.restore(); };
+  // A feather pen: a shaft with its vane, the nib cut at the tip.
+  const wquill = (c, o = {}) => {
+    const { x0 = 22, y0 = 86, x1 = 82, y1 = 12, w = 11, split = 0 } = o, a = Math.atan2(y1 - y0, x1 - x0), L = Math.hypot(x1 - x0, y1 - y0);
+    const P = (f, s) => [x0 + Math.cos(a) * L * f - Math.sin(a) * s, y0 + Math.sin(a) * L * f + Math.cos(a) * s];
+    c.beginPath(); c.moveTo(...P(0.22, 0));
+    c.bezierCurveTo(...P(0.35, -w * 1.1), ...P(0.8, -w * 1.15), ...P(1.02, -1));
+    c.bezierCurveTo(...P(0.85, w * 0.7), ...P(0.4, w * 0.95), ...P(0.24, 0)); c.fill();
+    stem(c, [P(-0.02, 0), P(0.45, 0.4), P(0.98, 0)], 2.6);
+    cut(c, () => { wline(c, [P(0.6, 0), P(0.7, -w * 0.9)], 1.2); wline(c, [P(0.45, 0), P(0.52, w * 0.8)], 1.1); if (split) wline(c, [P(0.78, 0), P(0.86, w * 0.6)], 1.1); wline(c, [P(0.3, 0), P(0.99, 0)], 0.8); });
+  };
+  Object.assign(PLANTS, {
+    birchBark(c) {   // a curl of birch bark, written on; its pores in lines across
+      wrect(c, 18, 30, 64, 40, 3, -0.08);
+      blob(c, 18, 50, 9, 21, -0.08, 1, 0.04); blob(c, 82, 46, 9, 21, -0.08, 2, 0.04);
+      cut(c, () => { for (const [x, y] of [[18, 50], [82, 46]]) { c.lineWidth = 1.6; c.strokeStyle = '#000'; c.beginPath(); for (let t = 0; t < 4 * Math.PI; t += 0.2) c.lineTo(x + Math.cos(t) * t * 0.55, y + Math.sin(t) * t * 1.2); c.stroke(); } for (let i = 0; i < 5; i++) wline(c, [[34 + (i % 2) * 8, 36 + i * 7], [46 + (i % 2) * 10, 35.4 + i * 7]], 1.6); wline(c, [[56, 40], [70, 39]], 1.4); wline(c, [[58, 58], [72, 57]], 1.4); });
+    },
+    blackWalnut(c) {   // the walnut in its hull, whose stain made ink, under two leaflets
+      blob(c, 50, 60, 24, 23, 0, 3, 0.06);
+      cut(c, () => { c.lineWidth = 1.4; c.strokeStyle = '#000'; c.beginPath(); for (let t = 0; t <= 1; t += 0.05) c.lineTo(50 + Math.sin(t * 9) * 2.2, 40 + t * 40); c.stroke(); for (const [x, y] of [[38, 52], [62, 58], [44, 70], [58, 46]]) blob(c, x, y, 1.6, 1.6, 0, 1, 0); });
+      stem(c, [[50, 37], [52, 26], [56, 16]], 2.4);
+      leaf(c, 54, 22, 26, 7, -2.6, 0.2); leaf(c, 54, 22, 28, 7, -0.35, -0.2);
+    },
+    gooseQuill(c) { wquill(c, { split: 1 }); },
+    sumac(c) {   // a cone of red berries on a leafy stem
+      for (let r = 0; r < 7; r++) for (let k = 0; k <= r; k++) blob(c, 50 - r * 3.4 + k * 6.8, 14 + r * 7, 3.2, 3, 0, r * 3 + k, 0.1);
+      stem(c, [[50, 62], [50, 76], [48, 92]], 3);
+      for (const s of [-1, 1]) { leaf(c, 49, 74, 24, 5, Math.PI / 2 + s * 1.15, s * 0.2); leaf(c, 49, 84, 18, 4.4, Math.PI / 2 + s * 1.3, s * 0.2); }
+    },
+    cedarBough(c) {   // a flat spray of red cedar, the wood painted and carved
+      stem(c, [[24, 90], [42, 60], [62, 34], [80, 12]], 3.2);
+      for (let i = 0; i < 6; i++) { const t = 0.15 + i * 0.13, x = 24 + t * 56, y = 90 - t * 78; for (const s of [-1, 1]) { const a = -0.95 + s * 1.05; stem(c, [[x, y], [x + Math.cos(a) * 9, y + Math.sin(a) * 9], [x + Math.cos(a) * (19 - i * 1.6), y + Math.sin(a) * (19 - i * 1.6)]], 4.2 - i * 0.3); } }
+    },
+    alderCone(c) {   // red alder: small woody cones (its bark gave a red dye)
+      stem(c, [[16, 30], [46, 26], [86, 34]], 2.4);
+      for (const [x, s] of [[34, 1], [52, 2], [70, 3]]) { stem(c, [[x, 28], [x + 1, 40]], 1.6); blob(c, x + 1, 54, 7.5, 13, 0, s, 0.05); cut(c, () => { for (let r = 0; r < 4; r++) wline(c, [[x - 5, 47 + r * 5], [x + 1, 49 + r * 5], [x + 7, 47 + r * 5]], 1.1); }); }
+    },
+    formlineBox(c) {   // a bentwood cedar box, painted with an ovoid
+      wrect(c, 20, 24, 60, 60, 4);
+      cut(c, () => { blob(c, 50, 50, 20, 13, 0, 4, 0.03); wline(c, [[24, 74], [76, 74]], 1.4); });
+      blob(c, 50, 50, 11, 6.5, 0, 5, 0.04); cut(c, () => blob(c, 50, 50, 4.5, 3, 0, 6, 0));
+      for (const s of [-1, 1]) blob(c, 50 + s * 18, 64, 5, 3.6, 0, 7, 0.05);
+      wrect(c, 16, 16, 68, 7, 2.5);
+    },
+    yucca(c) {   // its leaves, beaten to fibre, made brushes for rock paintings
+      for (let i = 0; i < 9; i++) { const a = -Math.PI / 2 + (i - 4) * 0.27; leaf(c, 50, 90, 46 + (4 - Math.abs(i - 4)) * 5, 4.4, a, (i - 4) * 0.02); }
+      stem(c, [[50, 88], [50, 96]], 6);
+    },
+    soapPlant(c) {   // a bulb in its coat of fibres, bound into a paint brush
+      blob(c, 50, 64, 18, 22, 0, 2, 0.05);
+      for (let i = 0; i < 9; i++) { const x = 36 + i * 3.5; stem(c, [[x, 50], [x + (i - 4) * 0.8, 30], [x + (i - 4) * 2.2, 10]], 1.6); }
+      cut(c, () => { for (let i = 0; i < 4; i++) wline(c, [[37, 58 + i * 6], [63, 56 + i * 6]], 1); });
+      stem(c, [[50, 85], [50, 94]], 4);
+    },
+    abalone(c) {   // an abalone shell, its pearly side used as a paint dish
+      blob(c, 52, 52, 36, 26, -0.25, 3, 0.04);
+      cut(c, () => { c.lineWidth = 1.4; c.strokeStyle = '#000'; c.beginPath(); for (let t = 0; t < 3.4 * Math.PI; t += 0.15) c.lineTo(32 + Math.cos(t) * t * 1.4, 56 + Math.sin(t) * t); c.stroke(); for (let i = 0; i < 6; i++) blob(c, 44 + i * 7.5, 32 + i * 1.2, 2.2, 2, 0, i, 0); });
+    },
+    amate(c) {   // a fig leaf, whose bark was beaten into paper for codices
+      leaf(c, 50, 92, 78, 22, -Math.PI / 2, 0.04);
+      cut(c, () => { stem(c, [[50, 86], [50, 50], [50, 18]], 1.6); for (let i = 0; i < 6; i++) for (const s of [-1, 1]) wline(c, [[50, 80 - i * 10], [50 + s * (13 - Math.abs(i - 2.5) * 1.6), 72 - i * 10]], 1); });
+      stem(c, [[50, 90], [50, 98]], 3);
+    },
+    cochineal(c) {   // a nopal pad with the cochineal that made red ink
+      blob(c, 50, 54, 26, 36, 0.1, 1, 0.05);
+      cut(c, () => { for (const [x, y, r] of [[42, 34, 4], [56, 46, 4.6], [44, 58, 3.6], [58, 68, 4.2], [48, 78, 3]]) blob(c, x, y, r, r * 0.8, 0, x, 0.15); });
+      for (const [x, y] of [[42, 34], [56, 46], [44, 58], [58, 68], [48, 78]]) blob(c, x, y, 1.6, 1.4, 0, y, 0);
+    },
+    codex(c) {   // a codex folded like a screen
+      for (let i = 0; i < 4; i++) { const x = 14 + i * 18; c.beginPath(); c.moveTo(x, 28 + (i % 2) * 6); c.lineTo(x + 18, 28 + ((i + 1) % 2) * 6); c.lineTo(x + 18, 76 + ((i + 1) % 2) * 6); c.lineTo(x, 76 + (i % 2) * 6); c.fill(); }
+      cut(c, () => { for (let i = 0; i < 4; i++) { const x = 18 + i * 18; blob(c, x + 5, 46, 3.4, 3.4, 0, i, 0.1); wline(c, [[x, 60], [x + 10, 60]], 1.3); wline(c, [[x, 66], [x + 8, 66]], 1.3); } });
+    },
+    jagua(c) {   // the jagua fruit, whose juice turns blue-black on the skin
+      blob(c, 50, 60, 24, 26, 0, 6, 0.04);
+      for (let i = 0; i < 6; i++) { const a = -Math.PI / 2 + (i - 2.5) * 0.35; leaf(c, 50, 36, 9, 3, a, 0); }
+      leaf(c, 52, 34, 34, 9, -0.55, -0.15);
+      cut(c, () => blob(c, 50, 58, 3, 3, 0, 1, 0));
+    },
+    annatto(c) {   // an achiote pod split open, its seeds the red of body paint
+      for (const s of [-1, 1]) { c.save(); c.translate(50 + s * 10, 54); c.rotate(s * 0.35); blob(c, 0, 0, 13, 26, 0, s + 3, 0.04); for (let i = 0; i < 9; i++) stem(c, [[s * 11, -18 + i * 4.5], [s * 15, -19 + i * 4.5]], 1.4); c.restore(); }
+      cut(c, () => { blob(c, 50, 54, 7, 17, 0, 2, 0.05); });
+      for (let i = 0; i < 5; i++) blob(c, 50 + (i % 2 ? 2 : -2), 42 + i * 6, 2.4, 2.2, 0, i, 0.1);
+      stem(c, [[50, 80], [50, 94]], 3);
+    },
+    seaGrape(c) {   // a round sea grape leaf, once written on with a pin
+      blob(c, 50, 46, 34, 32, 0, 2, 0.05);
+      cut(c, () => { stem(c, [[50, 76], [50, 46], [50, 16]], 1.6); for (let i = 0; i < 4; i++) for (const s of [-1, 1]) wline(c, [[50, 66 - i * 12], [50 + s * 22, 56 - i * 13]], 1); });
+      stem(c, [[50, 76], [48, 94]], 3);
+    },
+    quipu(c) {   // knotted cords that kept the Inca's records
+      stem(c, [[12, 22], [50, 18], [88, 22]], 3.4);
+      for (let i = 0; i < 7; i++) { const x = 18 + i * 10.5, L = 52 + (i % 3) * 10; stem(c, [[x, 22], [x + (i % 2 ? 1.5 : -1.5), 22 + L / 2], [x, 22 + L]], 1.6); for (let k = 0; k < 1 + (i * 5 % 4); k++) blob(c, x, 34 + k * 9 + (i % 3) * 4, 2.7, 2.3, 0, i + k, 0.1); }
+    },
+    cottonBoll(c) {   // an open cotton boll, spun into cords and cloth
+      for (let i = 0; i < 4; i++) { const a = -Math.PI / 2 + (i - 1.5) * 0.85; blob(c, 50 + Math.cos(a) * 15, 46 + Math.sin(a) * 15, 14, 12, a, i, 0.14); }
+      for (const s of [-1, 1]) leaf(c, 50, 66, 18, 6, Math.PI / 2 + s * 0.9, s * 0.2);
+      stem(c, [[50, 64], [50, 94]], 3);
+    },
+    oakGall(c) {   // oak galls, crushed with iron for the ink of old manuscripts
+      stem(c, [[16, 84], [44, 56], [80, 22]], 2.6);
+      for (const [x, y, r] of [[36, 58, 12], [62, 38, 9]]) { blob(c, x, y + r, r, r, 0, x, 0.03); cut(c, () => blob(c, x + r * 0.3, y + r * 0.8, 1.4, 1.4, 0, 1, 0)); }
+      leaf(c, 76, 26, 22, 8, -0.4, 0.2); leaf(c, 74, 26, 20, 7, -1.7, -0.2);
+    },
+    flax(c) {   // flax: its fibres made linen, and linen rags made paper
+      for (const [x, s] of [[40, -1], [58, 1]]) stem(c, [[50, 94], [x, 56], [x + s * 4, 22]], 2);
+      for (const [x, y] of [[36, 20], [62, 20]]) for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; blob(c, x + Math.cos(a) * 5.5, y + Math.sin(a) * 5.5, 5, 3.4, a, i, 0.06); }
+      for (const [x, y] of [[44, 42], [54, 46], [42, 62]]) blob(c, x, y, 3, 3.6, 0, x, 0.04);
+    },
+    runeStave(c) {   // a wooden stave cut with runes
+      wrect(c, 40, 8, 20, 84, 3, 0.04);
+      cut(c, () => { const R = [[[46, 16], [46, 30]], [[46, 22], [54, 18]], [[54, 34], [54, 48]], [[54, 38], [46, 44]], [[46, 52], [54, 58]], [[54, 52], [46, 58]], [[50, 64], [50, 80]], [[50, 66], [55, 71]], [[50, 70], [55, 75]]]; R.forEach((p) => wline(c, p, 1.6)); });
+    },
+    beechLeaf(c) {   // beech, for whose wood the book is named in Germanic tongues
+      leaf(c, 46, 88, 72, 18, -Math.PI / 2 + 0.1, 0.06);
+      cut(c, () => { stem(c, [[48, 84], [50, 50], [53, 20]], 1.4); for (let i = 0; i < 7; i++) for (const s of [-1, 1]) wline(c, [[49 + i * 0.5, 80 - i * 8.5], [49 + s * 13 + i * 0.5, 72 - i * 8.5]], 0.9); });
+      blob(c, 74, 76, 7, 8, 0, 3, 0.1); cut(c, () => wline(c, [[70, 76], [78, 76]], 1)); stem(c, [[47, 88], [46, 96]], 2.6);
+    },
+    reedPen(c) {   // a cut reed pen, its nib slit
+      c.save(); c.translate(50, 50); c.rotate(-0.8);
+      wrect(c, -40, -5, 66, 10, 4);
+      c.beginPath(); c.moveTo(26, -5); c.quadraticCurveTo(36, -4, 44, 0); c.quadraticCurveTo(36, 3, 26, 5); c.fill();
+      cut(c, () => { wline(c, [[30, 0], [42, 0]], 1); for (const x of [-22, 4]) wline(c, [[x, -6], [x, 6]], 1.4); });
+      c.restore();
+    },
+    cuttlefish(c) {   // the cuttlefish, whose ink is sepia
+      blob(c, 44, 46, 26, 15, -0.2, 2, 0.03);
+      cut(c, () => blob(c, 44, 46, 21, 10, -0.2, 3, 0.03));
+      blob(c, 44, 46, 18, 8, -0.2, 4, 0.04);
+      for (let i = 0; i < 6; i++) stem(c, [[68, 42 + i * 1.6], [80, 44 + i * 4 - 6], [92, 48 + i * 6 - 12]], 2);
+      blob(c, 64, 40, 2, 2, 0, 1, 0);
+    },
+    waxTablet(c) {   // a wax tablet and its stylus
+      wrect(c, 14, 26, 56, 46, 3);
+      cut(c, () => { wrect(c, 20, 32, 44, 34, 1.5); });
+      for (let i = 0; i < 4; i++) stem(c, [[24, 38 + i * 7.5], [44 + (i % 2) * 8, 38 + i * 7.5]], 1.4);
+      stem(c, [[86, 14], [74, 50], [64, 88]], 3.2);
+    },
+    qalam(c) {   // the qalam, a reed cut on the slant, over its ink pot
+      c.save(); c.translate(56, 40); c.rotate(-1.1);
+      wrect(c, -32, -4.5, 54, 9, 3.5);
+      c.beginPath(); c.moveTo(22, -4.5); c.lineTo(36, 1.5); c.lineTo(22, 4.5); c.fill();
+      cut(c, () => wline(c, [[24, 0], [32, 0]], 0.9));
+      c.restore();
+      blob(c, 38, 80, 18, 11, 0, 4, 0.03); wrect(c, 28, 66, 20, 8, 2.5);
+    },
+    clayTablet(c) {   // a clay tablet pressed with cuneiform wedges
+      blob(c, 50, 50, 32, 38, 0.05, 5, 0.03);
+      cut(c, () => { for (let r = 0; r < 6; r++) { wline(c, [[24, 24 + r * 10.4], [76, 24 + r * 10.4]], 0.7); for (let k = 0; k < 4; k++) { const x = 28 + k * 12 + (r % 2) * 4, y = 28 + r * 10.4; c.beginPath(); c.moveTo(x, y - 3); c.lineTo(x + 4.5, y); c.lineTo(x, y + 3); c.fill(); } } });
+    },
+    acacia(c) {   // an acacia branch, its gum the binder of ink
+      stem(c, [[14, 84], [46, 52], [84, 22]], 2.4);
+      for (let i = 0; i < 9; i++) for (const s of [-1, 1]) { const t = i / 8, x = 22 + t * 56, y = 76 - t * 48; leaf(c, x, y, 8, 2.4, -0.75 + s * 1.3, 0); }
+      for (const [x, y] of [[34, 74], [60, 54]]) { blob(c, x, y, 4.2, 5, 0, x, 0.15); blob(c, x + 1, y + 7, 2.6, 3, 0, y, 0.15); }
+    },
+    palmLeaf(c) {   // a palm-leaf manuscript: strips, threaded and boarded
+      for (let i = 0; i < 4; i++) wrect(c, 8, 34 + i * 7.2, 84, 5.4, 2.6);
+      wrect(c, 6, 28, 88, 6, 2.5); wrect(c, 6, 63, 88, 6, 2.5);
+      cut(c, () => { for (const x of [30, 70]) blob(c, x, 48.5, 1.8, 1.8, 0, 1, 0); });
+      stem(c, [[30, 48], [26, 78], [20, 92]], 1.4);
+    },
+    diya(c) {   // an oil lamp, its soot ground into ink
+      c.beginPath(); c.moveTo(16, 62); c.quadraticCurveTo(50, 98, 84, 62); c.quadraticCurveTo(50, 70, 16, 62); c.fill();
+      blob(c, 50, 64, 30, 5, 0, 2, 0.02);
+      c.beginPath(); c.moveTo(64, 58); c.bezierCurveTo(54, 50, 62, 34, 70, 22); c.bezierCurveTo(74, 34, 80, 50, 64, 58); c.fill();
+      cut(c, () => blob(c, 67, 50, 2.6, 5, -0.3, 1, 0.1));
+    },
+    paperMulberry(c) {   // a lobed paper mulberry leaf, the bark of paper in East Asia
+      for (const [a, l, w] of [[-Math.PI / 2, 46, 16], [-Math.PI / 2 - 0.85, 34, 13], [-Math.PI / 2 + 0.85, 34, 13]]) leaf(c, 50, 74, l, w, a, 0);
+      cut(c, () => { stem(c, [[50, 72], [50, 36]], 1.2); wline(c, [[50, 70], [30, 54]], 1); wline(c, [[50, 70], [70, 54]], 1); });
+      stem(c, [[50, 72], [50, 94]], 2.6);
+      blob(c, 74, 84, 6, 6, 0, 2, 0.2);
+    },
+    bambooSlips(c) {   // bamboo slips, written top to bottom and tied
+      for (let i = 0; i < 6; i++) wrect(c, 17 + i * 11.4, 12 + (i % 2) * 2, 8.4, 76, 2);
+      cut(c, () => { for (let i = 0; i < 6; i++) for (let k = 0; k < 4; k++) wline(c, [[20.5 + i * 11.4, 26 + k * 14], [22.5 + i * 11.4, 26 + k * 14]], 1.3); });
+      for (const y of [22, 74]) stem(c, [[12, y], [50, y + 1.5], [88, y]], 1.6);
+    },
+    inkBrush(c) {   // a brush of hair in a bamboo handle
+      c.save(); c.translate(50, 50); c.rotate(0.7);
+      wrect(c, -6, -46, 12, 54, 4);
+      c.beginPath(); c.moveTo(-6.5, 8); c.bezierCurveTo(-9, 22, -4, 36, 0, 46); c.bezierCurveTo(4, 36, 9, 22, 6.5, 8); c.fill();
+      cut(c, () => { wline(c, [[-7, -14], [7, -14]], 1.3); wline(c, [[-7, 6], [7, 6]], 1.6); });
+      c.restore();
+    },
+    lontar(c) {   // a lontar palm frond, whose leaves are written with a stylus
+      for (let i = 0; i < 11; i++) { const a = -Math.PI + 0.25 + i * 0.26; leaf(c, 50, 70, 38 + Math.sin(i / 10 * Math.PI) * 10, 4.2, a, 0.03); }
+      stem(c, [[50, 70], [52, 96]], 3.4);
+      blob(c, 50, 70, 6, 4, 0, 1, 0.1);
+    },
+    candlenut(c) {   // the candlenut, burnt to blacken writing and tattoo
+      blob(c, 40, 58, 20, 18, 0.2, 2, 0.08);
+      cut(c, () => { wline(c, [[24, 56], [40, 60], [56, 54]], 1.2); wline(c, [[40, 42], [40, 74]], 1); });
+      blob(c, 70, 40, 12, 11, -0.3, 5, 0.1);
+      cut(c, () => blob(c, 72, 41, 7, 6, -0.3, 6, 0.1));
+      leaf(c, 54, 24, 20, 6, -0.6, 0.2);
+    },
+    bambooScript(c) {   // a length of bamboo with script cut into its skin
+      c.save(); c.translate(50, 50); c.rotate(-0.55);
+      wrect(c, -44, -11, 88, 22, 6);
+      cut(c, () => { for (const x of [-18, 18]) wline(c, [[x, -12], [x, 12]], 1.6); for (let k = 0; k < 6; k++) { const x = -12 + k * 5; wline(c, [[x, -5], [x + 2.5, 0], [x, 5]], 1); } for (let k = 0; k < 3; k++) wline(c, [[24 + k * 5, -5], [24 + k * 5, 5]], 1); });
+      c.restore();
+    },
+    papyrus(c) {   // a papyrus head, the stem cut into strips for sheets
+      stem(c, [[50, 96], [50, 60], [50, 46]], 3.6);
+      for (let i = 0; i < 17; i++) { const a = -Math.PI + 0.2 + i * (Math.PI - 0.4) / 16; stem(c, [[50, 46], [50 + Math.cos(a) * 20, 46 + Math.sin(a) * 18], [50 + Math.cos(a) * 38, 46 + Math.sin(a) * 34 - 2]], 1.3); }
+      blob(c, 50, 46, 4, 3, 0, 1, 0.1);
+    },
+    ostrichEgg(c) {   // an ostrich egg engraved with hatched bands, among the oldest marks
+      blob(c, 50, 52, 28, 36, 0, 2, 0.015);
+      cut(c, () => { wline(c, [[23, 40], [77, 40]], 1.2); wline(c, [[23, 56], [77, 56]], 1.2); for (let i = 0; i < 8; i++) { wline(c, [[27 + i * 6.4, 41], [33 + i * 6.4, 55]], 1); wline(c, [[33 + i * 6.4, 41], [27 + i * 6.4, 55]], 1); } blob(c, 50, 18, 3, 2, 0, 1, 0); });
+    },
+    messageStick(c) {   // a message stick, notched and dotted, carried with words
+      c.save(); c.translate(50, 50); c.rotate(-0.75);
+      wrect(c, -44, -6.5, 88, 13, 6);
+      cut(c, () => { for (let k = 0; k < 6; k++) { c.beginPath(); c.moveTo(-34 + k * 7, -7); c.lineTo(-31 + k * 7, -2); c.lineTo(-28 + k * 7, -7); c.fill(); } for (let k = 0; k < 5; k++) blob(c, 8 + k * 6, k % 2 ? 2 : -2, 1.5, 1.5, 0, k, 0); wline(c, [[-34, 3], [0, 3]], 1); });
+      c.restore();
+    },
+    ochreStone(c) {   // a lump of ochre, ground flat on one face
+      blob(c, 48, 56, 30, 24, -0.2, 7, 0.12);
+      cut(c, () => { c.beginPath(); c.moveTo(26, 40); c.lineTo(58, 30); c.lineTo(62, 36); c.lineTo(30, 46); c.fill(); for (let i = 0; i < 3; i++) wline(c, [[34 + i * 10, 52 + i * 3], [44 + i * 10, 64 + i * 2]], 1); });
+      for (let i = 0; i < 4; i++) blob(c, 72 + i * 4, 28 - i * 4, 1.6 - i * 0.2, 1.6 - i * 0.2, 0, i, 0);
+    },
+    barkSheet(c) {   // stringybark, flattened over fire and painted in fine lines
+      wrect(c, 22, 14, 56, 72, 4, 0.06);
+      cut(c, () => { wrect(c, 28, 20, 44, 60, 2, 0.06); });
+      for (let i = 0; i < 9; i++) wline(c, [[31 + i * 4.6, 24 + i * 0.3], [29 + i * 4.6, 76 + i * 0.3]], 1);
+      for (let i = 0; i < 5; i++) wline(c, [[30, 30 + i * 11], [70, 33 + i * 11]], 1);
+    },
+    kauriCone(c) {   // a kauri cone; its gum was burnt for the soot of moko ink
+      blob(c, 48, 54, 26, 25, 0, 3, 0.03);
+      cut(c, () => { for (let r = 0; r < 4; r++) for (let k = 0; k < 5; k++) { const x = 30 + k * 9 + (r % 2) * 4.5, y = 38 + r * 9; wline(c, [[x - 3.5, y], [x, y + 3], [x + 3.5, y]], 1); } });
+      blob(c, 80, 26, 6, 7.5, 0.3, 4, 0.15); blob(c, 74, 16, 3.4, 4.2, 0.3, 6, 0.15);
+    },
+    ipu(c) {   // a carved ink pot, ipu ngārahu
+      blob(c, 50, 62, 28, 22, 0, 5, 0.03);
+      wrect(c, 34, 30, 32, 10, 4); blob(c, 50, 26, 8, 6, 0, 2, 0.08);
+      cut(c, () => { for (const s of [-1, 1]) { c.lineWidth = 1.4; c.strokeStyle = '#000'; c.beginPath(); for (let t = 0; t < 3 * Math.PI; t += 0.2) c.lineTo(50 + s * 12 + Math.cos(t) * t * 0.9, 62 + Math.sin(t) * t * 0.9); c.stroke(); } wline(c, [[26, 50], [74, 50]], 1); });
+    },
+    uhi(c) {   // the uhi, a chisel of albatross bone that carved moko
+      c.save(); c.translate(50, 50); c.rotate(-0.7);
+      wrect(c, -44, -4.5, 60, 9, 4);
+      wrect(c, 12, -16, 9, 26, 2.5);
+      c.beginPath(); c.moveTo(14, 10); c.lineTo(20, 10); c.lineTo(18.5, 22); c.lineTo(15.5, 22); c.fill();
+      cut(c, () => { for (let k = 0; k < 4; k++) wline(c, [[15 + k * 1.2, 18], [15 + k * 1.2, 22.5]], 0.5); wline(c, [[-36, 0], [-14, 0]], 1); });
+      c.restore();
+    },
+    tapa(c) {   // a sheet of tapa, bark cloth stamped with pattern
+      wrect(c, 16, 16, 68, 68, 2, 0.04);
+      cut(c, () => { for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) { const x = 22 + k * 15, y = 22 + r * 15; c.beginPath(); if ((r + k) % 2) { c.moveTo(x, y); c.lineTo(x + 11, y); c.lineTo(x + 5.5, y + 11); } else { c.moveTo(x, y + 11); c.lineTo(x + 11, y + 11); c.lineTo(x + 5.5, y); } c.fill(); } });
+    },
+    rongorongo(c) {   // a rongorongo board, its glyphs in rows
+      blob(c, 50, 50, 40, 28, -0.08, 8, 0.03);
+      cut(c, () => { for (let r = 0; r < 5; r++) { wline(c, [[16, 30 + r * 10], [84, 26 + r * 10]], 0.6); for (let k = 0; k < 7; k++) { const x = 22 + k * 9, y = 33.5 + r * 10 - k * 0.6; blob(c, x, y - 2, 1.6, 1.6, 0, k + r, 0); wline(c, [[x, y - 1], [x, y + 3]], 1); wline(c, [[x - 2.4, y + 1], [x + 2.4, y + 0.5]], 0.9); } } });
+    },
+    qulliq(c) {   // the qulliq, a soapstone lamp, its flame along a cottongrass wick
+      c.beginPath(); c.moveTo(12, 62); c.lineTo(88, 62); c.quadraticCurveTo(50, 104, 12, 62); c.fill();
+      cut(c, () => { c.beginPath(); c.moveTo(18, 64); c.lineTo(82, 64); c.quadraticCurveTo(50, 92, 18, 64); c.fill(); });
+      for (let i = 0; i < 6; i++) { const x = 22 + i * 11.2; c.beginPath(); c.moveTo(x - 4, 62); c.bezierCurveTo(x - 4, 54, x - 1, 48, x + 1, 40 - (i % 2) * 6); c.bezierCurveTo(x + 2, 50, x + 5, 54, x + 4, 62); c.fill(); }
+    },
+    cottongrass(c) {   // cottongrass, whose fluff was the lamp wick
+      for (const [x, y, s] of [[30, 30, 1], [52, 20, 2], [72, 34, 3]]) { stem(c, [[50, 96], [(x + 50) / 2, 70], [x, y + 8]], 1.8); for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; blob(c, x + Math.cos(a) * 6, y + Math.sin(a) * 6, 6, 5, a, s + i, 0.2); } }
+      leaf(c, 50, 96, 30, 3, -2.0, 0.1); leaf(c, 50, 96, 26, 3, -1.15, -0.1);
+    },
+    walrusTusk(c) {   // a walrus tusk engraved with lines and figures
+      c.beginPath(); c.moveTo(18, 22); c.bezierCurveTo(40, 30, 70, 50, 82, 90); c.bezierCurveTo(64, 60, 38, 40, 14, 34); c.closePath(); c.fill();
+      cut(c, () => { wline(c, [[24, 30], [44, 38], [62, 54]], 1); for (let k = 0; k < 4; k++) wline(c, [[30 + k * 8, 30 + k * 4], [28 + k * 8, 36 + k * 4]], 1); blob(c, 64, 62, 2, 2, 0, 1, 0); });
+    },
+  });
+  const FISH = new Set(['lakeTrout', 'salmon', 'sardine', 'herring', 'catfish', 'angelfish', 'piranha', 'koi', 'carp', 'clownfish', 'tilapia', 'barramundi', 'snapper', 'pufferfish', 'arcticChar']);
+  // Each region's writing glyphs, and one set for a visitor whose place isn't known.
+  const WRITING_GLYPHS = {
+    '': 'gooseQuill reedPen inkBrush papyrus',
+    greatLakes: 'birchBark blackWalnut gooseQuill sumac',
+    pacificNW: 'cedarBough formlineBox alderCone',
+    california: 'yucca soapPlant abalone',
+    desert: 'amate cochineal codex',
+    caribbean: 'jagua annatto seaGrape',
+    southAmerica: 'quipu cottonBoll jagua',
+    northernEurope: 'oakGall flax runeStave gooseQuill',
+    alps: 'beechLeaf oakGall gooseQuill',
+    mediterranean: 'reedPen cuttlefish waxTablet papyrus',
+    middleEast: 'qalam clayTablet acacia',
+    southAsia: 'palmLeaf birchBark diya',
+    eastAsia: 'paperMulberry bambooSlips inkBrush',
+    southeastAsia: 'lontar candlenut bambooScript',
+    africa: 'papyrus ostrichEgg acacia',
+    australia: 'messageStick ochreStone barkSheet',
+    newZealand: 'kauriCone ipu uhi',
+    pacific: 'tapa candlenut rongorongo',
+    polar: 'qulliq cottongrass walrusTusk',
+  };
   const AT = Object.fromEntries(['tree', 'olive', 'fern', 'mushrooms', 'mapleSeeds', 'pinecone', 'dandelion', 'stones', 'poppyHead', 'rosette', 'spiralStar', 'slitDisc', 'daisy', 'tulip', 'clover', 'berries', 'quatrefoil', 'sun', 'seedRing'].map((n, i) => [n, i]));
   for (const [n, f] of Object.entries(PLANTS)) { AT[n] = EMBLEMS.length; EMBLEMS.push(f); }
   // Each plant's name as a visitor reads it.
@@ -1983,6 +2277,13 @@
         <span class="lp-row-view" aria-hidden="true">View</span></button>`).join('')}</div>`;
   function floatsHTML() {
     if (state.work === 'index') return indexHTML();
+    // work=stagger: three loose columns, the middle one set lower; each case
+    // a picture at its own size with its line under it, small.
+    if (state.work === 'stagger') {
+      const item = (p, i) => `<button type="button" class="st-item" data-show="${p.slug}" style="--w: ${[78, 66, 80, 72, 76, 70][i % 6]}%"><span class="st-pic">${ESSAYS[p.slug] ? essaySnap(ESSAYS[p.slug], p.slug) : p.pics.length ? media(p.pics[COVER[p.slug] || 0]) : `<span class="lp-pic-name">${esc(p.name)}</span>`}</span><span class="st-cap"><span class="st-name">${esc(p.name)}</span> ${esc(p.line || '')}</span></button>`;
+      const col = (r) => `<div class="st-col">${WORK.map((p, i) => (i % 3 === r ? item(p, i) : '')).join('')}</div>`;
+      return `<div class="st-cols" aria-label="Work">${col(0)}${col(1)}${col(2)}</div>`;
+    }
     if (state.work !== 'columns') return `<div class="lp-floats">${WORK.map(floatHTML).join('')}</div>`;
     const col = (r) => `<div class="lp-col">${WORK.map((p, i) => (i % 2 === r ? floatHTML(p, i) : '')).join('')}</div>`;
     return `<div class="lp-floats">${col(0)}${col(1)}</div>`;
@@ -2001,7 +2302,7 @@
       // from one company into another. Each place has a spot on a wide screen
       // (x, y) and one on a phone (mx, my), in percent of the field.
       SCATTER.map(([x, y, mx, my], k) => `<div class="lp-slot" style="--x:${x};--y:${y};--mx:${mx};--my:${my}"><canvas class="lp-client-morph" data-slot="${k}" data-ink="${CREAM}" aria-hidden="true"></canvas><span class="lp-slot-name">${esc(CLIENTS[k].name)}</span></div>`).join('')
-    }</div></section>` + `<footer class="lp-footer"><form class="lp-ask" novalidate><label class="lp-ask-h" for="lp-ask-email">Inquire</label><div class="lp-ask-line"><input id="lp-ask-email" type="email" name="email" autocomplete="email" placeholder="Your email" required spellcheck="false"><button type="submit" class="lp-seal" aria-label="Send"><svg class="lp-seal-ring" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="lp-seal-arc" d="M50,50 m-39,0 a39,39 0 1,1 78,0 a39,39 0 1,1 -78,0"/></defs><text><textPath href="#lp-seal-arc" textLength="244" lengthAdjust="spacing">Send · Send · Send · Send · </textPath></text></svg><span class="lp-seal-disc" aria-hidden="true"></span><canvas class="lp-seal-g" aria-hidden="true"></canvas></button></div></form><div class="lp-foot-logo" role="img" aria-label="Native"><div class="lp-glyph-info" role="tooltip" hidden></div><span class="lp-foot-name" aria-live="polite"></span><canvas class="lp-foot-tree" aria-hidden="true"></canvas><span class="lp-foot-word"></span></div></footer>`;
+    }</div></section>` + `<footer class="lp-footer"><form class="lp-ask" novalidate><label class="lp-ask-h" for="lp-ask-email">Inquire</label><div class="lp-ask-line"><input id="lp-ask-email" type="email" name="email" autocomplete="email" placeholder="Your email" required spellcheck="false"><button type="submit" class="lp-seal lp-send" aria-label="Send"><span class="lp-send-w" aria-hidden="true">Send</span><canvas class="lp-seal-g" aria-hidden="true"></canvas></button></div></form><div class="lp-foot-logo" role="img" aria-label="Native"><div class="lp-glyph-info" role="tooltip" hidden></div><span class="lp-foot-name" aria-live="polite"></span><canvas class="lp-foot-tree" aria-hidden="true"></canvas><span class="lp-foot-word"></span></div></footer>`;
   }
 
   // Writing, Media and Contact keep the letterhead's columns, inside its
@@ -2045,7 +2346,9 @@
     const entries = [...room.querySelectorAll('.wr-entry')];
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     // Each piece has its own glyph: the visitor's own plants, or the site's shapes.
-    const glyphOf = (i) => { const C = cycle(); return C[(i + 1) % C.length]; };
+    // Each piece has its own glyph from what the visitor's place has written
+    // with and on (WRITING_GLYPHS): birch bark, reed pens, palm leaves, quipu.
+    const glyphOf = (i) => { const C = (WRITING_GLYPHS[placeKey] || WRITING_GLYPHS['']).split(' ').map((n) => AT[n]); return C[i % C.length]; };
     let on = 0, shownG = -1, morphing = 0, swapT = 0, idleT = 0, hover = false;
     const drawG = (from, to, t) => drawMorphHi(cv, from, to, t, ink(), 1.3);
     const morphTo = (k) => {
@@ -2054,9 +2357,12 @@
       if (shownG < 0 || still) { drawG(k, k, 0); shownG = k; return; }
       const from = shownG, t0 = performance.now(), my = ++morphing;
       shownG = k;
+      // The glyph turns over the time the quote takes to write in, so the
+      // two arrive together.
+      const w = P[on], dur = Math.min(3400, Math.max(1400, (w.quote || w.dek || '').length * 16 + 900));
       const tick = (now) => {
         if (my !== morphing || run !== roomRun || !cv.isConnected) return;
-        const t = Math.min(1, (now - t0) / 1100);
+        const e = Math.min(1, (now - t0) / dur), t = e < 0.5 ? 2 * e * e : 1 - Math.pow(-2 * e + 2, 2) / 2;
         drawG(from, k, t);
         if (t < 1) requestAnimationFrame(tick);
       };
@@ -2080,12 +2386,21 @@
     };
     // Left alone, the room reads through the pieces by itself.
     const idle = () => { clearTimeout(idleT); if (still) return; idleT = setTimeout(function next() { if (run !== roomRun || !room.isConnected) return; if (!hover && !document.hidden) set((on + 1) % P.length); idleT = setTimeout(next, 7000); }, 9000); };
-    entries.forEach((e) => {
-      const go = () => { set(+e.dataset.i); idle(); };
-      e.addEventListener('pointerenter', () => { hover = true; go(); });
-      e.addEventListener('pointerleave', () => { hover = false; });
-      e.addEventListener('focus', go);
+    // Pointing picks a piece only when the pointer itself moves and rests a
+    // moment on it: when an entry opens, the ones below shift, and that shift
+    // alone (the pointer still) must not pick the next one, or it flickers.
+    const toc = room.querySelector('.wr-toc');
+    let pickT = 0;
+    toc.addEventListener('pointerenter', () => { hover = true; });
+    toc.addEventListener('pointerleave', () => { hover = false; clearTimeout(pickT); });
+    toc.addEventListener('pointermove', (ev) => {
+      if (ev.pointerType !== 'mouse' || (!ev.movementX && !ev.movementY)) return;
+      const e = ev.target.closest('.wr-entry');
+      clearTimeout(pickT);
+      if (!e || +e.dataset.i === on) return;
+      pickT = setTimeout(() => { set(+e.dataset.i); idle(); }, 110);
     });
+    entries.forEach((e) => e.addEventListener('focus', () => { set(+e.dataset.i); idle(); }));
     makeFields().then(() => { if (run === roomRun) morphTo(glyphOf(0)); });
     idle();
   }
@@ -2276,6 +2591,7 @@
     // through freely, each fading in as it comes up, to compare.
     root.classList.toggle('work-cols', state.work === 'columns');
     root.classList.toggle('work-index', state.work === 'index');
+    root.classList.toggle('work-stagger', state.work === 'stagger');
     // work=split: the words held at the top left, and the case studies in a
     // column down the right, each with its name above and its line below.
     root.classList.toggle('work-split', state.work === 'split');
@@ -2404,11 +2720,28 @@
     f.classList.remove('lp-ask-bad');
     f.classList.toggle('lp-ask-ready', !!i.value.trim() && i.checkValidity());
   });
-  // The seal carries the visitor's own glyph (the tree until their place is known).
+  // Send is a fish native to the visitor's place (the region's fish), facing
+  // right like an arrow; it morphs in from their first plant as the foot
+  // comes into view.
+  let sendRun = 0;
   function drawSeal() {
     const cv = main.querySelector('.lp-seal-g');
     if (!cv) return;
-    makeFields().then(() => { if (!cv.isConnected) return; const k = PLACE ? PLACE[0] : 0; ensureFields([k]); drawMorphHi(cv, k, k, 0, ink(), 0.8); });
+    const run = ++sendRun;
+    makeFields().then(() => {
+      if (!cv.isConnected || run !== sendRun) return;
+      const from = PLACE ? PLACE[0] : 0, to = PLACE ? PLACE.find((k) => FISH.has(KEY_OF[k])) ?? AT.herring : AT.herring;
+      ensureFields([from, to]);
+      drawMorphHi(cv, from, from, 0, ink(), 1);
+      const go = () => {
+        const t0 = performance.now();
+        const tick = (now) => { if (run !== sendRun || !cv.isConnected) return; const e = Math.min(1, (now - t0) / 1600), t = e < 0.5 ? 2 * e * e : 1 - Math.pow(-2 * e + 2, 2) / 2; drawMorphHi(cv, from, to, t, ink(), 1); if (e < 1) requestAnimationFrame(tick); };
+        requestAnimationFrame(tick);
+      };
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { drawMorphHi(cv, to, to, 0, ink(), 1); return; }
+      const seen = new IntersectionObserver(([en]) => { if (!en.isIntersecting) return; seen.disconnect(); setTimeout(go, 300); }, { threshold: 0.6 });
+      seen.observe(cv);
+    });
   }
   document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.closest?.('[data-visit]')) visit(e); }, true);
   // Straight down to the first case study.

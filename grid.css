@@ -1378,3 +1378,75 @@ a.wr-item.wr-row-i:hover .wr-quote { color: var(--text); }
 .lp-snap .pl-q { max-width: 24ch; font-size: clamp(1.05rem, 7.4cqi, 3rem); }
 .lp-snap .pl-q.pl-q-long { max-width: 30ch; font-size: clamp(0.95rem, 5.6cqi, 2.3rem); }
 .lp-snap .pl-cover-t { font-size: clamp(0.72rem, 2.7cqi, 0.95rem); }
+
+/* Writing: the title a step smaller; the glyph larger, at the top middle
+   just above the quote; more room between the quote and its title. */
+.wr-mast h1 { font-size: clamp(1.9rem, 1.1rem + 2.3vw, 3.3rem); }
+.wr-stage .wr-stage-g { align-self: center; width: clamp(7.4rem, 12vw, 10.8rem); margin-top: auto; }
+.wr-stage .wr-stage-q { margin-top: clamp(0.4rem, 1.4vh, 1rem); }
+.wr-stage .wr-stage-src { margin-top: clamp(1.4rem, 4vh, 2.6rem); margin-bottom: auto; }
+
+/* Inquire: "Your email" just above its line, and the whole line lower. */
+.lp-ask-h { margin-bottom: clamp(2.6rem, 8vh, 5rem); }
+.lp-ask-line { padding-bottom: 0.2rem; }
+.lp-ask input { line-height: 1; padding: 0; }
+
+/* The footer glyph's name, glowing a little more. */
+.lp-foot-name { text-shadow: 0 0 6px color-mix(in srgb, currentColor 70%, transparent), 0 0 16px color-mix(in srgb, currentColor 50%, transparent), 0 0 32px color-mix(in srgb, currentColor 30%, transparent); }
+
+/* Only the piece on the stage stands out; pointing at another just lifts its colour until it is picked. */
+.wr-entry:hover:not(.on) { padding-left: 0; }
+.wr-e-dek { transition: max-height 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease; }
+.wr-entry { transition: color 0.45s ease, padding-left 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* Inquire and its line both a little lower; Writing's title and its line centred on each other. */
+.lp-ask { margin-top: clamp(3rem, 9vh, 6rem); }
+.lp-ask-h { margin-bottom: clamp(3.4rem, 10vh, 6.4rem); }
+.wr-mast { align-items: center; }
+
+/* The light/dark button closer to the place name. */
+.lp-mid { gap: 0.35em; }
+
+/* Trial (work=stagger): the case studies in three loose columns, the middle
+   one set lower, each a picture at its own width with its line under it. */
+.st-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 calc(var(--pad) * 2.4); width: calc(100% - 2 * var(--pad)); max-width: 92rem; margin: 18vh auto 22vh; align-items: start; }
+.st-col { display: flex; flex-direction: column; gap: 9rem; }
+.st-col:nth-child(2) { padding-top: 16rem; }
+.st-col:nth-child(3) { padding-top: 4rem; }
+.st-item { display: flex; flex-direction: column; align-items: flex-start; gap: 0.9rem; width: 100%; padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.st-col:nth-child(2) .st-item { align-items: center; }
+.st-col:nth-child(3) .st-item { align-items: flex-end; }
+.st-pic { display: block; width: var(--w, 86%); }
+.st-pic img, .st-pic video { display: block; width: 100%; height: auto; }
+.st-pic .lp-snap { aspect-ratio: 4 / 5; }
+.st-cap { display: block; width: var(--w, 86%); max-width: 24rem; font-family: var(--font-text, inherit); font-size: 0.85rem; line-height: 1.4; color: var(--soft); text-align: left; text-wrap: pretty; }
+.st-name { color: var(--text); }
+.work-stagger .lp-view { display: none; }
+.st-pic { position: relative; isolation: isolate; }
+.st-pic::after { content: ""; position: absolute; inset: 0; background: var(--bg); mix-blend-mode: color; pointer-events: none; transition: opacity 0.9s ease; }
+.st-item:hover .st-pic::after, .st-item:focus-visible .st-pic::after { opacity: 0; }
+html.snap.work-stagger { scroll-snap-type: none; }
+
+/* Send: "Send" small, right above a fish native to the visitor's place,
+   facing right like an arrow. Faint until the address is a whole one. */
+.lp-ask .lp-seal.lp-send { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; width: clamp(5.4rem, 8vw, 7.6rem); aspect-ratio: auto; border-radius: 0; }
+.lp-send-w { font-family: var(--font-title); font-size: 0.8rem; color: var(--soft); transition: color 0.5s ease; }
+.lp-send .lp-seal-g { position: static; inset: auto; width: 100%; height: auto; aspect-ratio: 1; margin: -18% 0; opacity: 0.45; filter: none; rotate: none; transition: opacity 0.6s ease, translate 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+.lp-send:hover .lp-seal-g, .lp-send:focus-visible .lp-seal-g { translate: 8% 0; rotate: none; opacity: 0.8; }
+.lp-send:hover .lp-send-w, .lp-ask-ready .lp-send-w { color: var(--text); }
+.lp-ask-ready .lp-send .lp-seal-g { opacity: 1; filter: none; }
+.dark .lp-ask-ready .lp-send .lp-seal-g { filter: none; }
+.lp-ask-sent .lp-send { animation: none; }
+.lp-ask-sent .lp-send .lp-seal-g { animation: lp-fish-go 0.9s cubic-bezier(0.5, 0, 0.3, 1); }
+@keyframes lp-fish-go { 0% { translate: 0 0; } 45% { translate: 40% 0; opacity: 0; } 55% { translate: -30% 0; opacity: 0; } 100% { translate: 0 0; opacity: 1; } }
+@media (max-width: 700px) { .lp-ask .lp-seal.lp-send { width: 4.6rem; } }
+
+/* work=stagger, closer to the reference: three columns from the same top,
+   pictures centred at about three quarters of the column, the line under
+   each as a paragraph across the column, in the text colour. */
+.st-cols { gap: 0 clamp(1.6rem, 3vw, 3.4rem); max-width: 100rem; margin-top: 14vh; }
+.st-col { gap: clamp(5rem, 12vh, 8rem); }
+.st-col:nth-child(2), .st-col:nth-child(3) { padding-top: 0; }
+.st-item, .st-col:nth-child(2) .st-item, .st-col:nth-child(3) .st-item { align-items: stretch; gap: clamp(1.2rem, 3vh, 2rem); }
+.st-pic { align-self: center; width: min(var(--w, 78%), 80%); }
+.st-cap { width: 100%; max-width: none; font-size: clamp(0.98rem, 0.82rem + 0.36vw, 1.2rem); line-height: 1.42; color: var(--text); }
