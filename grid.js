@@ -1966,7 +1966,10 @@
     fuser: 'Because the messy middle – the process of creativity – is where the magic happens.',
     falcon: 'The best designers have always known what should exist.',
   };
-  const essaySnap = (e, slug) => `<span class="lp-snap lp-quote" aria-hidden="true"><span class="lp-quote-q">“${esc(QUOTES[slug] || e.title)}”</span><span class="lp-quote-t">${esc(e.title)}</span></span>`;
+  // Set as a cover in the case's own dark colour: its mark at the head, the
+  // pulled line in the middle (written in letter by letter as the case comes
+  // into view), the title at the foot.
+  const essaySnap = (e, slug) => `<span class="lp-snap lp-quote pl-cover" style="--case: ${CASE_COLOURS[slug]?.startsWith('#') ? CASE_COLOURS[slug] : 'var(--e-clay)'}" aria-hidden="true"><canvas class="lp-mark pl-cover-mark" data-mark="${slug}"></canvas><span class="pl-q${(QUOTES[slug] || e.title).length > 90 ? ' pl-q-long' : ''}">“${chars(QUOTES[slug] || e.title, true)}”</span><span class="pl-cover-t">${esc(e.title)}</span></span>`;
   // One case study floating up: its picture, its mark and its line.
   const floatHTML = (p, i) => `<div class="lp-float${i % 2 ? ' lp-flip' : ''}"${here(`case:${p.slug}`)} style="--x: ${SPOTS[i % SPOTS.length]}; --nudge: ${NUDGE[i % NUDGE.length]}"><button type="button" class="lp-block" data-show="${p.slug}" aria-pressed="${p.slug === state.sel}" aria-label="${esc(p.name)}">
         <span class="lp-ttl">${esc(p.name)}</span><span class="lp-pic">${ESSAYS[p.slug] ? essaySnap(ESSAYS[p.slug], p.slug) : p.pics.length ? media(p.pics[COVER[p.slug] || 0]) : `<span class="lp-pic-name">${esc(p.name)}</span>`}</span>
@@ -1998,7 +2001,7 @@
       // from one company into another. Each place has a spot on a wide screen
       // (x, y) and one on a phone (mx, my), in percent of the field.
       SCATTER.map(([x, y, mx, my], k) => `<div class="lp-slot" style="--x:${x};--y:${y};--mx:${mx};--my:${my}"><canvas class="lp-client-morph" data-slot="${k}" data-ink="${CREAM}" aria-hidden="true"></canvas><span class="lp-slot-name">${esc(CLIENTS[k].name)}</span></div>`).join('')
-    }</div></section>` + `<footer class="lp-footer"><form class="lp-ask" novalidate><label class="lp-ask-h" for="lp-ask-email">Inquire</label><div class="lp-ask-line"><input id="lp-ask-email" type="email" name="email" autocomplete="email" placeholder="Your email" required><button type="submit">Send</button></div></form><div class="lp-foot-logo" role="img" aria-label="Native"><div class="lp-glyph-info" role="tooltip" hidden></div><span class="lp-foot-name" aria-live="polite"></span><canvas class="lp-foot-tree" aria-hidden="true"></canvas><span class="lp-foot-word"></span></div></footer>`;
+    }</div></section>` + `<footer class="lp-footer"><form class="lp-ask" novalidate><label class="lp-ask-h" for="lp-ask-email">Inquire</label><div class="lp-ask-line"><input id="lp-ask-email" type="email" name="email" autocomplete="email" placeholder="Your email" required spellcheck="false"><button type="submit" class="lp-seal" aria-label="Send"><svg class="lp-seal-ring" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="lp-seal-arc" d="M50,50 m-39,0 a39,39 0 1,1 78,0 a39,39 0 1,1 -78,0"/></defs><text><textPath href="#lp-seal-arc" textLength="244" lengthAdjust="spacing">Send · Send · Send · Send · </textPath></text></svg><span class="lp-seal-disc" aria-hidden="true"></span><canvas class="lp-seal-g" aria-hidden="true"></canvas></button></div></form><div class="lp-foot-logo" role="img" aria-label="Native"><div class="lp-glyph-info" role="tooltip" hidden></div><span class="lp-foot-name" aria-live="polite"></span><canvas class="lp-foot-tree" aria-hidden="true"></canvas><span class="lp-foot-word"></span></div></footer>`;
   }
 
   // Writing, Media and Contact keep the letterhead's columns, inside its
@@ -2009,10 +2012,82 @@
   // Writing: the title and its line, then the pieces as a simple index,
   // each with a line pulled from it above one line of its title, who wrote
   // it and when, a thin line between each.
+  // Writing, the reading room: the pieces as a close list of titles at the
+  // right; at the left, held still while the list scrolls, a stage with the
+  // line pulled from whichever piece is pointed at, written in letter by
+  // letter under a glyph that turns into a new plant for each piece. Left
+  // alone, the room turns through the pieces by itself, slowly.
+  const quoteHTML = (w) => `“${chars(w.quote || w.dek, true)}”`;
   function writingList() {
-    return `<div class="wr-list"><canvas class="lp-emblem pg-emblem" aria-hidden="true"></canvas>
-      <header class="wr-head"><h1>Writing</h1><p>${WRITING.intro}</p></header>
-      <div class="wr-index">${WRITING.pieces.map((w) => `<a class="wr-item wr-row-i" href="${w.href}" data-piece="${w.href}">${w.quote ? `<span class="wr-quote">“${w.quote}”</span>` : ''}<span class="wr-line3"><span class="wr-title">${w.title}</span><span class="wr-by">${w.byline.replace(/^by /, '')}</span><span class="wr-date">${w.date}</span></span></a>`).join('')}</div></div>`;
+    const P = WRITING.pieces, w0 = P[0];
+    return `<div class="wr-room">
+      <header class="wr-mast"><h1>Writing</h1><p>${WRITING.intro}</p></header>
+      <div class="wr-split">
+        <a class="wr-stage" href="${w0.href}" data-piece="${w0.href}" tabindex="-1" aria-hidden="true">
+          <canvas class="wr-stage-g"></canvas>
+          <span class="wr-stage-q">${quoteHTML(w0)}</span>
+          <span class="wr-stage-src"><span class="wr-stage-t">${w0.title}</span><span class="wr-stage-by">${w0.byline.replace(/^by /, '')}</span></span>
+        </a>
+        <div class="wr-toc">${P.map((w, i) => `<a class="wr-entry${i ? '' : ' on'}" href="${w.href}" data-piece="${w.href}" data-i="${i}">
+          <span class="wr-e-title">${w.title}</span><span class="wr-e-date">${w.date}</span>
+          <span class="wr-e-dek">${w.dek}</span>
+          <span class="wr-e-by">${w.byline.replace(/^by /, '')}</span>
+          ${w.quote ? `<span class="wr-e-quote">“${w.quote}”</span>` : ''}</a>`).join('')}</div>
+      </div></div>`;
+  }
+  // The room's moving parts: which piece is on the stage, and its glyph.
+  let roomRun = 0;
+  function readingRoom() {
+    const room = main.querySelector('.wr-room');
+    if (!room) return;
+    const run = ++roomRun, P = WRITING.pieces;
+    const stage = room.querySelector('.wr-stage'), q = stage.querySelector('.wr-stage-q'), cv = stage.querySelector('.wr-stage-g');
+    const entries = [...room.querySelectorAll('.wr-entry')];
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Each piece has its own glyph: the visitor's own plants, or the site's shapes.
+    const glyphOf = (i) => { const C = cycle(); return C[(i + 1) % C.length]; };
+    let on = 0, shownG = -1, morphing = 0, swapT = 0, idleT = 0, hover = false;
+    const drawG = (from, to, t) => drawMorphHi(cv, from, to, t, ink(), 1.3);
+    const morphTo = (k) => {
+      if (!fields) return;
+      ensureFields([k, shownG < 0 ? k : shownG]);
+      if (shownG < 0 || still) { drawG(k, k, 0); shownG = k; return; }
+      const from = shownG, t0 = performance.now(), my = ++morphing;
+      shownG = k;
+      const tick = (now) => {
+        if (my !== morphing || run !== roomRun || !cv.isConnected) return;
+        const t = Math.min(1, (now - t0) / 1100);
+        drawG(from, k, t);
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+    const set = (i) => {
+      if (i === on && shownG >= 0) return;
+      on = i;
+      const w = P[i];
+      entries.forEach((e, j) => e.classList.toggle('on', j === i));
+      stage.href = w.href; stage.dataset.piece = w.href;
+      stage.classList.add('out');
+      clearTimeout(swapT);
+      swapT = setTimeout(() => {
+        q.innerHTML = quoteHTML(w);
+        stage.querySelector('.wr-stage-t').textContent = w.title;
+        stage.querySelector('.wr-stage-by').textContent = w.byline.replace(/^by /, '');
+        requestAnimationFrame(() => stage.classList.remove('out'));
+      }, still ? 0 : 320);
+      morphTo(glyphOf(i));
+    };
+    // Left alone, the room reads through the pieces by itself.
+    const idle = () => { clearTimeout(idleT); if (still) return; idleT = setTimeout(function next() { if (run !== roomRun || !room.isConnected) return; if (!hover && !document.hidden) set((on + 1) % P.length); idleT = setTimeout(next, 7000); }, 9000); };
+    entries.forEach((e) => {
+      const go = () => { set(+e.dataset.i); idle(); };
+      e.addEventListener('pointerenter', () => { hover = true; go(); });
+      e.addEventListener('pointerleave', () => { hover = false; });
+      e.addEventListener('focus', go);
+    });
+    makeFields().then(() => { if (run === roomRun) morphTo(glyphOf(0)); });
+    idle();
   }
 
   // Media: the series, two still to come.
@@ -2173,7 +2248,7 @@
     paint();
     const page = state.page;
     // Writing has its own shape, the dandelion; About grows the Native tree.
-    if (page === 'writing') { main.innerHTML = topBar() + writingList(); pageEmblem(place(6)); }
+    if (page === 'writing') { main.innerHTML = topBar() + writingList(); readingRoom(); }
     else if (page === 'about') { main.innerHTML = topBar() + aboutView(); pageEmblem(0); makeFields().then(() => watchClients(main, true)); watchPlaces(); }
     else if (page === 'media') main.innerHTML = topBar() + mediaView();
     else if (page === 'contact') main.innerHTML = topBar() + contactView();
@@ -2181,7 +2256,7 @@
     else {
       const opening = arrived;
       main.innerHTML = letterPage(); arrived = false; formOn.length = 0; if (paraFlow()) para(+heroKey(step).slice(5)); watchSteps(); watchFloats(); watchFoot(); maskData = null; morph(true); sproutAt = -1; sproutStart = 0; sprouting();
-      if (fields) { watchMarks(); watchClients(); } footShown = 0; queueFoot();
+      if (fields) { watchMarks(); watchClients(); } footShown = 0; queueFoot(); drawSeal();
       if (folded) drawFoldTree();
       // A link to a case study opens on it.
       const linked = opening && state.sel && main.querySelector(`[data-step="case:${state.sel}"]`);
@@ -2315,8 +2390,26 @@
     e.preventDefault();
     const i = f.querySelector('input'), ok = i.checkValidity();
     f.classList.toggle('lp-ask-bad', !ok);
-    if (ok) location.href = `mailto:${INQUIRIES.join(',')}?subject=${encodeURIComponent('Inquiry')}&body=${encodeURIComponent(`Reply to: ${i.value.trim()}\n\n`)}`;
+    if (!ok) { i.focus(); return; }
+    // The seal is pressed, then the visitor's own email opens.
+    f.classList.add('lp-ask-sent');
+    setTimeout(() => { location.href = `mailto:${INQUIRIES.join(',')}?subject=${encodeURIComponent('Inquiry')}&body=${encodeURIComponent(`Reply to: ${i.value.trim()}\n\n`)}`; }, 650);
+    setTimeout(() => f.classList.remove('lp-ask-sent'), 2200);
   });
+  // The seal inks in once the address is a whole one.
+  document.addEventListener('input', (e) => {
+    const f = e.target.closest?.('.lp-ask');
+    if (!f) return;
+    const i = f.querySelector('input');
+    f.classList.remove('lp-ask-bad');
+    f.classList.toggle('lp-ask-ready', !!i.value.trim() && i.checkValidity());
+  });
+  // The seal carries the visitor's own glyph (the tree until their place is known).
+  function drawSeal() {
+    const cv = main.querySelector('.lp-seal-g');
+    if (!cv) return;
+    makeFields().then(() => { if (!cv.isConnected) return; const k = PLACE ? PLACE[0] : 0; ensureFields([k]); drawMorphHi(cv, k, k, 0, ink(), 0.8); });
+  }
   document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.closest?.('[data-visit]')) visit(e); }, true);
   // Straight down to the first case study.
   document.addEventListener('click', (e) => {
@@ -2563,7 +2656,7 @@
       const [cc = '', region = ''] = hit.split(' ');
       keep({ region, cc });
       if (!REGIONS[region]) { bye(0); return; }
-      setPlace(region); await makeFields(); repaintPlace(); showWhere(); queueCyano();
+      setPlace(region); await makeFields(); repaintPlace(); showWhere(); queueCyano(); drawSeal();
       // The ten they will be seeing, each named under it, then on to the site.
       const card = ask.querySelector('.lp-place-in');
       card.classList.add('shown');

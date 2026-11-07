@@ -1240,3 +1240,141 @@ a.wr-item.wr-row-i:hover .wr-quote { color: var(--text); }
 /* The word at the foot printed in the glyphs' flecked ink. */
 .lp-foot-word { -webkit-mask: url("assets/brand/native-wordmark-foot.png") center bottom / contain no-repeat, var(--fleck) 0 0 / 256px repeat; -webkit-mask-composite: source-in; mask: url("assets/brand/native-wordmark-foot.png") center bottom / contain no-repeat, var(--fleck) 0 0 / 256px repeat; mask-composite: intersect; }
 .dark .lp-foot-word { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--e-glyph) 55%, transparent)) drop-shadow(0 0 10px color-mix(in srgb, var(--e-glyph) 25%, transparent)); }
+
+
+/* ===================================================================
+   2026-11: the reading room (Writing) and the seal (Inquire).
+   =================================================================== */
+:root { --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-io: cubic-bezier(0.65, 0, 0.35, 1); --wide: min(100% - 2 * var(--pad) * 2.2, 84rem); }
+
+/* Writing, the reading room ------------------------------------------- */
+.wr-room { width: var(--wide); margin: 0 auto; padding: calc(var(--head-h, 50px) + clamp(3rem, 9vh, 6rem)) 0 16vh; }
+.wr-mast { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(2rem, 5vw, 6rem); align-items: baseline; padding-bottom: clamp(2rem, 6vh, 3.6rem); }
+.wr-mast h1 { margin: 0; font-family: var(--font-title); font-weight: 400; font-size: clamp(2.4rem, 1.4rem + 3.4vw, 4.6rem); line-height: 1; }
+.wr-mast p { max-width: 34em; margin: 0; color: var(--soft); font-size: 1.02rem; line-height: 1.55; }
+.wr-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(2rem, 5vw, 6rem); align-items: start; }
+
+/* The stage: held still at the left while the list scrolls past it. */
+.wr-stage { position: sticky; top: calc(var(--head-h, 50px) + 4vh); display: flex; flex-direction: column; gap: clamp(1.2rem, 3vh, 2rem); min-height: min(68vh, 36rem); padding: clamp(1.6rem, 2.6vw, 2.6rem); border-radius: 3px; background: color-mix(in srgb, var(--e-paper) 88%, var(--e-haze)); color: var(--text); text-decoration: none; overflow: hidden; isolation: isolate; }
+.wr-stage::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(110% 80% at 20% 0%, color-mix(in srgb, var(--e-card) 75%, transparent), transparent 65%); }
+.wr-stage-g { width: clamp(4.4rem, 7vw, 6.4rem); height: auto; aspect-ratio: 1; }
+.wr-stage-q { display: block; margin-top: auto; font-family: var(--font-title); font-size: clamp(1.6rem, 0.9rem + 1.9vw, 2.9rem); line-height: 1.12; text-wrap: balance; }
+.wr-stage-q span { display: inline; opacity: 0; filter: blur(6px); animation: wr-ink 0.9s var(--ease-out) forwards; animation-delay: calc(var(--c) * 16ms); }
+@keyframes wr-ink { to { opacity: 1; filter: none; } }
+.wr-stage-src { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem 1.4rem; font-size: 0.9rem; color: var(--soft); transition: opacity 0.4s ease; }
+.wr-stage-t { color: var(--text); font-family: var(--font-title); font-size: 1rem; }
+.wr-stage.out .wr-stage-q, .wr-stage.out .wr-stage-src { opacity: 0; transition: opacity 0.3s ease; }
+.wr-stage:hover .wr-stage-t { text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+
+/* The list: each piece a title and its date on one line, its line (dek)
+   and who wrote it under; the one on stage in full ink, a mark beside it. */
+.wr-toc { display: flex; flex-direction: column; }
+.wr-entry { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1.5rem; row-gap: 0.3rem; padding: clamp(0.95rem, 2.1vh, 1.35rem) 0 clamp(0.95rem, 2.1vh, 1.35rem) 0; color: var(--soft); text-decoration: none; transition: color 0.45s ease, padding-left 0.6s var(--ease-out); }
+.wr-entry::before { content: ""; position: absolute; left: 0; top: calc(clamp(0.95rem, 2.1vh, 1.35rem) + 0.8em); width: 1.2rem; height: 1px; background: currentColor; scale: 0 1; transform-origin: left; transition: scale 0.6s var(--ease-out); }
+.wr-entry.on, .wr-entry:hover, .wr-entry:focus-visible { color: var(--text); padding-left: 2rem; outline: none; }
+.wr-entry.on::before, .wr-entry:focus-visible::before { scale: 1 1; }
+.wr-e-title { font-family: var(--font-title); font-size: clamp(1.3rem, 0.95rem + 0.95vw, 1.95rem); line-height: 1.15; }
+.wr-e-date { font-size: 0.85rem; white-space: nowrap; color: var(--soft); }
+.wr-e-year { margin-left: 0.4em; }
+.wr-e-dek { grid-column: 1; max-width: 40em; font-size: 0.95rem; line-height: 1.45; color: var(--soft); max-height: 0; opacity: 0; overflow: hidden; transition: max-height 0.6s var(--ease-out), opacity 0.5s ease; }
+.wr-entry.on .wr-e-dek { max-height: 4.5em; opacity: 1; }
+.wr-e-by { grid-column: 2; grid-row: 2; align-self: start; font-size: 0.85rem; color: var(--soft); text-align: right; opacity: 0; transition: opacity 0.5s ease; }
+.wr-entry.on .wr-e-by { opacity: 1; }
+.wr-e-quote { display: none; }
+
+@media (max-width: 860px) {
+  .wr-mast, .wr-split { grid-template-columns: 1fr; row-gap: 1rem; }
+  .wr-stage { display: none; }
+  .wr-entry { padding-left: 0 !important; }
+  .wr-entry::before { display: none; }
+  .wr-e-dek { max-height: none; opacity: 1; }
+  .wr-e-quote { display: block; grid-column: 1 / -1; order: -1; margin-bottom: 0.4rem; font-family: var(--font-title); font-size: 1.05rem; line-height: 1.35; color: var(--text); }
+  .wr-e-by { opacity: 1; grid-column: 1; grid-row: auto; text-align: left; }
+}
+@media (max-width: 700px) {
+  .wr-mast h1, .wr-e-title { font-size: 1.35rem; }
+  .wr-mast p, .wr-e-quote, .wr-e-dek { font-size: 0.95rem; }
+}
+@media (prefers-reduced-motion: reduce) { .wr-stage-q span { animation: none; opacity: 1; filter: none; } }
+.wr-e-date, .wr-e-by { justify-self: end; text-align: right; }
+.wr-entry { padding-top: clamp(0.8rem, 1.8vh, 1.15rem); padding-bottom: clamp(0.8rem, 1.8vh, 1.15rem); }
+.wr-entry::before { top: calc(clamp(0.8rem, 1.8vh, 1.15rem) + 0.8em); }
+.wr-stage-g { width: clamp(6.5rem, 10.5vw, 9.5rem); }
+.wr-stage { min-height: min(64vh, 34rem); }
+.pl-cap { padding-right: 2px; }
+@media (max-width: 860px) { .wr-e-by { justify-self: start; text-align: left; } }
+.wr-e-date, .wr-e-by { justify-self: end; text-align: right; }
+.wr-entry { padding-top: clamp(0.8rem, 1.8vh, 1.15rem); padding-bottom: clamp(0.8rem, 1.8vh, 1.15rem); }
+.wr-entry::before { top: calc(clamp(0.8rem, 1.8vh, 1.15rem) + 0.8em); }
+.wr-stage-g { width: clamp(6.5rem, 10.5vw, 9.5rem); }
+.wr-stage { min-height: min(64vh, 34rem); }
+@media (max-width: 860px) { .wr-e-by { justify-self: start; text-align: left; } }
+
+/* Inquire: the address set large as it's typed, sent with a seal that
+   carries the visitor's glyph, its edge reading Send, turning slowly. The
+   seal inks in once the address is whole, and is pressed on Send. */
+.lp-ask-h { margin-bottom: clamp(0.6rem, 2vh, 1.2rem); font-size: 0.95rem; color: var(--soft); }
+.lp-ask-line { position: relative; align-items: center; gap: clamp(1rem, 3vw, 3rem); padding-bottom: clamp(0.6rem, 1.6vh, 1rem); border-bottom: 1px solid color-mix(in srgb, var(--text) 18%, transparent); }
+.lp-ask-line::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--text); transform-origin: left; scale: 0 1; transition: scale 1.1s var(--ease-out); }
+.lp-ask:focus-within .lp-ask-line::after, .lp-ask-ready .lp-ask-line::after { scale: 1 1; }
+.lp-ask input { font-family: var(--font-title); font-size: clamp(2rem, 1rem + 4.4vw, 5.4rem); line-height: 1.05; caret-color: var(--text); text-overflow: ellipsis; }
+.lp-ask input::placeholder { color: color-mix(in srgb, var(--soft) 55%, transparent); transition: color 0.6s ease; }
+.lp-ask input:focus::placeholder { color: color-mix(in srgb, var(--soft) 30%, transparent); }
+.lp-ask .lp-seal { position: relative; flex: 0 0 auto; width: clamp(4.6rem, 7vw, 6.6rem); aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--text); cursor: pointer; transition: scale 0.5s var(--ease-out); }
+.lp-seal-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; animation: lp-seal-turn 24s linear infinite; }
+.lp-seal-ring text { fill: currentColor; font: 8.6px var(--font-title); letter-spacing: 0.08em; }
+.lp-seal-disc { position: absolute; inset: 19%; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--text) 40%, transparent); background: transparent; transition: background-color 0.6s var(--ease-out), border-color 0.6s ease, scale 0.6s var(--ease-out); }
+.lp-seal-g { position: absolute; inset: 29%; width: 42%; height: 42%; opacity: 0.55; transition: filter 0.6s ease, opacity 0.6s ease, rotate 0.8s var(--ease-out); }
+.lp-seal:hover .lp-seal-ring, .lp-seal:focus-visible .lp-seal-ring { animation-duration: 7s; }
+.lp-seal:hover .lp-seal-g { rotate: -8deg; opacity: 0.85; }
+.lp-seal:focus-visible { outline: none; }
+.lp-seal:focus-visible .lp-seal-disc { border-color: var(--text); border-width: 2px; }
+.lp-ask-ready .lp-seal-disc { background: var(--text); border-color: var(--text); }
+.lp-ask-ready .lp-seal-g { opacity: 1; filter: invert(1); }
+.dark .lp-ask-ready .lp-seal-g { filter: invert(1) brightness(0.9); }
+.lp-ask-sent .lp-seal { animation: lp-seal-press 0.65s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.lp-ask-sent .lp-seal-ring { animation-duration: 1.4s; }
+.lp-ask-bad .lp-ask-line { border-bottom-color: color-mix(in srgb, var(--text) 18%, transparent); }
+.lp-ask-bad input { animation: ct-nope 0.5s var(--ease-out); }
+.lp-ask-bad .lp-ask-line::after { scale: 1 1; height: 2px; }
+@keyframes lp-seal-turn { to { rotate: 360deg; } }
+@keyframes lp-seal-press { 0% { scale: 1; } 35% { scale: 0.86; } 100% { scale: 1; } }
+@media (max-width: 700px) {
+  .lp-ask input { font-size: 1.35rem; }
+  .lp-ask .lp-seal { width: 3.8rem; }
+  .lp-seal-ring text { font-size: 9.5px; }
+}
+@media (prefers-reduced-motion: reduce) { .lp-seal-ring { animation: none; } }
+.lp-ask input { line-height: 1.3; padding: 0.05em 0 0.12em; }
+.lp-ask .lp-seal { width: clamp(5.6rem, 8.4vw, 8rem); }
+.lp-seal-ring text { font-size: 10.5px; letter-spacing: 0.04em; }
+@media (max-width: 700px) { .lp-ask .lp-seal { width: 4.4rem; } .lp-seal-ring text { font-size: 11px; } }
+@keyframes ct-nope { 20% { translate: -6px 0; } 40% { translate: 5px 0; } 60% { translate: -3px 0; } 80% { translate: 2px 0; } }
+
+/* Written case studies as covers: the case's own dark colour, its mark at
+   the head, the pulled line large in the middle, the title at the foot, all
+   on the centre line, like a book jacket. The line writes itself in, letter
+   by letter, as the case comes into view. */
+.lp-snap.pl-cover { justify-content: space-between; gap: 3cqi; padding: 7cqi 8cqi; background: var(--case); color: var(--e-cream); text-align: center; }
+.lp-snap.pl-cover::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(90% 70% at 85% 0%, color-mix(in srgb, var(--e-cream) 9%, transparent), transparent 60%), var(--fleck) 0 0 / 256px repeat; opacity: 0.55; mix-blend-mode: soft-light; }
+.lp-snap.pl-cover { isolation: isolate; }
+.lp-pic:has(.pl-cover)::after { display: none; }
+.pl-cover-mark { width: auto; height: 8.5cqi; aspect-ratio: 520 / 220; flex: 0 0 auto; filter: invert(1) brightness(1.6) contrast(0.9); opacity: 0.92; }
+.pl-q { display: block; max-width: 20ch; font-family: var(--font-title); font-size: clamp(1.05rem, 6.4cqi, 2.6rem); line-height: 1.14; text-wrap: balance; }
+.pl-q span { opacity: 0; filter: blur(5px); transition: opacity 0.8s ease, filter 0.8s ease; }
+.lp-float.seen .pl-q span, .work-index .pl-q span { opacity: 1; filter: none; transition-delay: calc(300ms + var(--c) * 14ms); }
+.pl-cover-t { max-width: 34ch; font-family: var(--font-text); font-size: clamp(0.7rem, 2.9cqi, 0.95rem); line-height: 1.4; color: var(--e-cream-soft); }
+.lp-block:hover .pl-cover, .lp-block:focus-visible .pl-cover { box-shadow: 0 1.4rem 2.6rem -1.4rem color-mix(in srgb, var(--case) 80%, transparent); }
+/* In dark mode the palette turns round (cream becomes the dark ground), so
+   the covers take the light ink instead. */
+.dark .pl-cover { color: var(--e-ink); }
+.dark .pl-cover-t { color: color-mix(in srgb, var(--e-ink) 70%, var(--case)); }
+.dark .pl-cover-mark { filter: none; }
+.dark .lp-snap.pl-cover::before { background: radial-gradient(90% 70% at 85% 0%, color-mix(in srgb, var(--e-ink) 8%, transparent), transparent 60%), var(--fleck) 0 0 / 256px repeat; }
+@media (prefers-reduced-motion: reduce) { .pl-q span { opacity: 1; filter: none; transition: none; } }
+/* Sized to the cover's own width: the line large, the longest a size down. */
+.lp-snap.pl-cover { padding: 6cqi 7cqi 5.5cqi; }
+.lp-snap .pl-cover-mark { height: 13cqi; margin-top: -2cqi; }
+.lp-snap .pl-q { max-width: 24ch; font-size: clamp(1.05rem, 7.4cqi, 3rem); }
+.lp-snap .pl-q.pl-q-long { max-width: 30ch; font-size: clamp(0.95rem, 5.6cqi, 2.3rem); }
+.lp-snap .pl-cover-t { font-size: clamp(0.72rem, 2.7cqi, 0.95rem); }

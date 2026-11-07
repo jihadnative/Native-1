@@ -53,12 +53,12 @@ All in `grid.js` unless noted.
 - **Case studies:** the `work` JSON in `grid.html`. Each entry has `slug`, `name`, `line`, `pics` (`src`, `w`, `h`, `alt`), and optionally `url` and `urlLabel`. `"hidden": true` hides one (Behold is hidden).
   - Cover picture on the home page: `COVER` (the index into `pics`).
   - Case colours, only used with `#bg=change`: `CASE_COLOURS`.
-  - Written (essay) case studies: `ESSAYS`, keyed by slug. Their square on the home page (and their row in the index) shows a line pulled from the piece, large, with the title under it: `QUOTES`, keyed by slug (Falcon, Fuser, AIVC, Basis). Body items are paragraphs (strings, may contain links), `{h: 'Heading'}`, or `{img: [{src, w, h}], cap: 'Caption'}`.
+  - Written (essay) case studies: `ESSAYS`, keyed by slug. Their square on the home page is set as a cover in the case's own dark colour (`CASE_COLOURS`): its mark at the head, a line pulled from the piece large in the middle (written in letter by letter as the case comes into view), its title at the foot. The lines are `QUOTES`, keyed by slug (Falcon, Fuser, AIVC, Basis); the index rows show the same line. Body items are paragraphs (strings, may contain links), `{h: 'Heading'}`, or `{img: [{src, w, h}], cap: 'Caption'}`.
 - **Logos:** `MARKS` maps a slug to a file in `assets/clients/`. `CLIENTS` is the list shown in Clients & Collaborations (home and About), in order.
 - **Trusted by layout:** `SCATTER`, one `[x, y, phoneX, phoneY]` per place, in percent.
 - **Team, services, locations:** `TEAM`, `SERVICES`, `PLACES_AT`.
 - **Media page:** `MEDIA`, one `[title, note]` per item.
-- **Writing page:** the title and its line at the top in the middle, under the page's glyph; then the pieces as a simple index, a thin line between each: a line pulled from the piece (`quote` in the `writing` JSON in `grid.html`, word for word), then its title at the left, who wrote it in the middle and the date at the right.
+- **Writing page (the reading room):** the title large at the left with its line beside it; under them, a stage at the left held still while the list scrolls, and the pieces as a close list of titles at the right (`writingList` / `readingRoom` in `grid.js`). Pointing at a piece puts its pulled line (`quote` in the `writing` JSON in `grid.html`, word for word) on the stage, written in letter by letter, under a glyph that changes into a new plant for each piece (the visitor's own plants once their place is known). Left alone, the room turns through the pieces by itself every seven seconds. The piece pointed at shows its line (`dek`) and who wrote it. On a phone the stage is left out and each piece shows its pulled line above its title.
 - **About:** the column of sentences is set square (justified) under the centred tree and title; the email addresses under Inquiries are `INQUIRIES`.
 - **Top left:** the tree, small, is the link home.
 - **Opened case:** closed with the crossed glyph at the top right (drawn with `stem` into the `--x-g` mask).
@@ -67,7 +67,7 @@ All in `grid.js` unless noted.
 - **Clients & Collaborations:** the logos section on the home page and About (`CLIENTS`). The way in and out of it is a soft blend from the paper to the dark over a screen each way.
 - **Images** keep the page's tint until pointed at, on the home page, in opened cases and in the written case studies.
 - **Top bar:** a veil of the paper with one thin line under it; Scroll and Index sit on a small card.
-- **Inquire:** the email line above the footer (`.lp-ask`). Send checks the address, then opens the visitor's email app with a message to everyone in `INQUIRIES` (subject "Inquiry", their address in the body to reply to).
+- **Inquire:** the email line above the footer (`.lp-ask`). The address is set large as it's typed, the line under it drawing in. Send is a round seal with the visitor's own glyph (the tree until their place is known; `drawSeal`) inside a ring reading Send that turns slowly, faster when pointed at. The seal inks in once the address is a whole one. Send checks the address, presses the seal, then opens the visitor's email app with a message to everyone in `INQUIRIES` (subject "Inquiry", their address in the body to reply to).
 - **Colours (Glacier palette, the default since 2026-11-06):**
   - Icy lavender paper `#e7eaf3`, cool near-black glyphs `#0a0d12` and text `#0c0e11`, soft lines in deep slate `#3a4353`.
   - Trusted by sits on a near-black `#0c1116` with pale lavender logos; the glow round the glyphs is a lavender grey.
