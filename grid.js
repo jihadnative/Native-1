@@ -415,7 +415,7 @@
   function watchFloats() {
     floats?.disconnect();
     floats = new IntersectionObserver((entries) => entries.forEach((e) => e.isIntersecting && e.target.classList.add('seen')), { threshold: 0.12 });
-    main.querySelectorAll('.lp-float').forEach((el) => floats.observe(el));
+    main.querySelectorAll('.lp-float, .st-item').forEach((el) => floats.observe(el));
     rise();
     requestAnimationFrame(centreMarks);
   }
@@ -1110,22 +1110,24 @@
       cut(c, () => { c.lineWidth = 1.4; c.beginPath(); for (let t = 0; t <= 1; t += 0.05) { const a = Math.PI + t * Math.PI; c.lineTo(50 + Math.cos(a) * 18, 36 + Math.sin(a) * 11); } c.stroke(); });
     },
   });
-  // Writing glyphs: what each place has written with and on. The Writing
-  // page shows these, in the visitor's region (WRITING_GLYPHS).
+  // Writing glyphs: the plants, creatures and earth each place has made
+  // its inks, pens and pages from, drawn as they grow, never as the made
+  // thing. The Writing page shows these, in the visitor's region
+  // (WRITING_GLYPHS).
   const wline = (c, pts, w) => { c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = '#000'; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); };
   const wrect = (c, x, y, w, h, r, rot = 0) => { c.save(); c.translate(x + w / 2, y + h / 2); c.rotate(rot); c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, r); c.fill(); c.restore(); };
-  // A feather pen: a shaft with its vane, the nib cut at the tip.
+  // A feather: a shaft with its vane, a little split here and there.
   const wquill = (c, o = {}) => {
     const { x0 = 22, y0 = 86, x1 = 82, y1 = 12, w = 11, split = 0 } = o, a = Math.atan2(y1 - y0, x1 - x0), L = Math.hypot(x1 - x0, y1 - y0);
     const P = (f, s) => [x0 + Math.cos(a) * L * f - Math.sin(a) * s, y0 + Math.sin(a) * L * f + Math.cos(a) * s];
     c.beginPath(); c.moveTo(...P(0.22, 0));
     c.bezierCurveTo(...P(0.35, -w * 1.1), ...P(0.8, -w * 1.15), ...P(1.02, -1));
     c.bezierCurveTo(...P(0.85, w * 0.7), ...P(0.4, w * 0.95), ...P(0.24, 0)); c.fill();
-    stem(c, [P(-0.02, 0), P(0.45, 0.4), P(0.98, 0)], 2.6);
-    cut(c, () => { wline(c, [P(0.6, 0), P(0.7, -w * 0.9)], 1.2); wline(c, [P(0.45, 0), P(0.52, w * 0.8)], 1.1); if (split) wline(c, [P(0.78, 0), P(0.86, w * 0.6)], 1.1); wline(c, [P(0.3, 0), P(0.99, 0)], 0.8); });
+    stem(c, [P(-0.04, 0), P(0.45, 0.4), P(0.98, 0)], 2.2); blob(c, ...P(0.12, 0), 2.2, 2.2, 0, 1, 0.3);
+    cut(c, () => { wline(c, [P(0.6, 0), P(0.7, -w * 0.9)], 1.2); wline(c, [P(0.45, 0), P(0.52, w * 0.8)], 1.1); if (split) wline(c, [P(0.78, 0), P(0.86, w * 0.6)], 1.1); });
   };
   Object.assign(PLANTS, {
-    birchBark(c) {   // a curl of birch bark, written on; its pores in lines across
+    birchBark(c) {   // a curl of birch bark, peeled from the tree, its pores in lines across
       wrect(c, 18, 30, 64, 40, 3, -0.08);
       blob(c, 18, 50, 9, 21, -0.08, 1, 0.04); blob(c, 82, 46, 9, 21, -0.08, 2, 0.04);
       cut(c, () => { for (const [x, y] of [[18, 50], [82, 46]]) { c.lineWidth = 1.6; c.strokeStyle = '#000'; c.beginPath(); for (let t = 0; t < 4 * Math.PI; t += 0.2) c.lineTo(x + Math.cos(t) * t * 0.55, y + Math.sin(t) * t * 1.2); c.stroke(); } for (let i = 0; i < 5; i++) wline(c, [[34 + (i % 2) * 8, 36 + i * 7], [46 + (i % 2) * 10, 35.4 + i * 7]], 1.6); wline(c, [[56, 40], [70, 39]], 1.4); wline(c, [[58, 58], [72, 57]], 1.4); });
@@ -1136,12 +1138,6 @@
       stem(c, [[50, 37], [52, 26], [56, 16]], 2.4);
       leaf(c, 54, 22, 26, 7, -2.6, 0.2); leaf(c, 54, 22, 28, 7, -0.35, -0.2);
     },
-    gooseQuill(c) { wquill(c, { split: 1 }); },
-    sumac(c) {   // a cone of red berries on a leafy stem
-      for (let r = 0; r < 7; r++) for (let k = 0; k <= r; k++) blob(c, 50 - r * 3.4 + k * 6.8, 14 + r * 7, 3.2, 3, 0, r * 3 + k, 0.1);
-      stem(c, [[50, 62], [50, 76], [48, 92]], 3);
-      for (const s of [-1, 1]) { leaf(c, 49, 74, 24, 5, Math.PI / 2 + s * 1.15, s * 0.2); leaf(c, 49, 84, 18, 4.4, Math.PI / 2 + s * 1.3, s * 0.2); }
-    },
     cedarBough(c) {   // a flat spray of red cedar, the wood painted and carved
       stem(c, [[24, 90], [42, 60], [62, 34], [80, 12]], 3.2);
       for (let i = 0; i < 6; i++) { const t = 0.15 + i * 0.13, x = 24 + t * 56, y = 90 - t * 78; for (const s of [-1, 1]) { const a = -0.95 + s * 1.05; stem(c, [[x, y], [x + Math.cos(a) * 9, y + Math.sin(a) * 9], [x + Math.cos(a) * (19 - i * 1.6), y + Math.sin(a) * (19 - i * 1.6)]], 4.2 - i * 0.3); } }
@@ -1149,13 +1145,6 @@
     alderCone(c) {   // red alder: small woody cones (its bark gave a red dye)
       stem(c, [[16, 30], [46, 26], [86, 34]], 2.4);
       for (const [x, s] of [[34, 1], [52, 2], [70, 3]]) { stem(c, [[x, 28], [x + 1, 40]], 1.6); blob(c, x + 1, 54, 7.5, 13, 0, s, 0.05); cut(c, () => { for (let r = 0; r < 4; r++) wline(c, [[x - 5, 47 + r * 5], [x + 1, 49 + r * 5], [x + 7, 47 + r * 5]], 1.1); }); }
-    },
-    formlineBox(c) {   // a bentwood cedar box, painted with an ovoid
-      wrect(c, 20, 24, 60, 60, 4);
-      cut(c, () => { blob(c, 50, 50, 20, 13, 0, 4, 0.03); wline(c, [[24, 74], [76, 74]], 1.4); });
-      blob(c, 50, 50, 11, 6.5, 0, 5, 0.04); cut(c, () => blob(c, 50, 50, 4.5, 3, 0, 6, 0));
-      for (const s of [-1, 1]) blob(c, 50 + s * 18, 64, 5, 3.6, 0, 7, 0.05);
-      wrect(c, 16, 16, 68, 7, 2.5);
     },
     yucca(c) {   // its leaves, beaten to fibre, made brushes for rock paintings
       for (let i = 0; i < 9; i++) { const a = -Math.PI / 2 + (i - 4) * 0.27; leaf(c, 50, 90, 46 + (4 - Math.abs(i - 4)) * 5, 4.4, a, (i - 4) * 0.02); }
@@ -1181,10 +1170,6 @@
       cut(c, () => { for (const [x, y, r] of [[42, 34, 4], [56, 46, 4.6], [44, 58, 3.6], [58, 68, 4.2], [48, 78, 3]]) blob(c, x, y, r, r * 0.8, 0, x, 0.15); });
       for (const [x, y] of [[42, 34], [56, 46], [44, 58], [58, 68], [48, 78]]) blob(c, x, y, 1.6, 1.4, 0, y, 0);
     },
-    codex(c) {   // a codex folded like a screen
-      for (let i = 0; i < 4; i++) { const x = 14 + i * 18; c.beginPath(); c.moveTo(x, 28 + (i % 2) * 6); c.lineTo(x + 18, 28 + ((i + 1) % 2) * 6); c.lineTo(x + 18, 76 + ((i + 1) % 2) * 6); c.lineTo(x, 76 + (i % 2) * 6); c.fill(); }
-      cut(c, () => { for (let i = 0; i < 4; i++) { const x = 18 + i * 18; blob(c, x + 5, 46, 3.4, 3.4, 0, i, 0.1); wline(c, [[x, 60], [x + 10, 60]], 1.3); wline(c, [[x, 66], [x + 8, 66]], 1.3); } });
-    },
     jagua(c) {   // the jagua fruit, whose juice turns blue-black on the skin
       blob(c, 50, 60, 24, 26, 0, 6, 0.04);
       for (let i = 0; i < 6; i++) { const a = -Math.PI / 2 + (i - 2.5) * 0.35; leaf(c, 50, 36, 9, 3, a, 0); }
@@ -1202,10 +1187,6 @@
       cut(c, () => { stem(c, [[50, 76], [50, 46], [50, 16]], 1.6); for (let i = 0; i < 4; i++) for (const s of [-1, 1]) wline(c, [[50, 66 - i * 12], [50 + s * 22, 56 - i * 13]], 1); });
       stem(c, [[50, 76], [48, 94]], 3);
     },
-    quipu(c) {   // knotted cords that kept the Inca's records
-      stem(c, [[12, 22], [50, 18], [88, 22]], 3.4);
-      for (let i = 0; i < 7; i++) { const x = 18 + i * 10.5, L = 52 + (i % 3) * 10; stem(c, [[x, 22], [x + (i % 2 ? 1.5 : -1.5), 22 + L / 2], [x, 22 + L]], 1.6); for (let k = 0; k < 1 + (i * 5 % 4); k++) blob(c, x, 34 + k * 9 + (i % 3) * 4, 2.7, 2.3, 0, i + k, 0.1); }
-    },
     cottonBoll(c) {   // an open cotton boll, spun into cords and cloth
       for (let i = 0; i < 4; i++) { const a = -Math.PI / 2 + (i - 1.5) * 0.85; blob(c, 50 + Math.cos(a) * 15, 46 + Math.sin(a) * 15, 14, 12, a, i, 0.14); }
       for (const s of [-1, 1]) leaf(c, 50, 66, 18, 6, Math.PI / 2 + s * 0.9, s * 0.2);
@@ -1221,21 +1202,10 @@
       for (const [x, y] of [[36, 20], [62, 20]]) for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; blob(c, x + Math.cos(a) * 5.5, y + Math.sin(a) * 5.5, 5, 3.4, a, i, 0.06); }
       for (const [x, y] of [[44, 42], [54, 46], [42, 62]]) blob(c, x, y, 3, 3.6, 0, x, 0.04);
     },
-    runeStave(c) {   // a wooden stave cut with runes
-      wrect(c, 40, 8, 20, 84, 3, 0.04);
-      cut(c, () => { const R = [[[46, 16], [46, 30]], [[46, 22], [54, 18]], [[54, 34], [54, 48]], [[54, 38], [46, 44]], [[46, 52], [54, 58]], [[54, 52], [46, 58]], [[50, 64], [50, 80]], [[50, 66], [55, 71]], [[50, 70], [55, 75]]]; R.forEach((p) => wline(c, p, 1.6)); });
-    },
     beechLeaf(c) {   // beech, for whose wood the book is named in Germanic tongues
       leaf(c, 46, 88, 72, 18, -Math.PI / 2 + 0.1, 0.06);
       cut(c, () => { stem(c, [[48, 84], [50, 50], [53, 20]], 1.4); for (let i = 0; i < 7; i++) for (const s of [-1, 1]) wline(c, [[49 + i * 0.5, 80 - i * 8.5], [49 + s * 13 + i * 0.5, 72 - i * 8.5]], 0.9); });
       blob(c, 74, 76, 7, 8, 0, 3, 0.1); cut(c, () => wline(c, [[70, 76], [78, 76]], 1)); stem(c, [[47, 88], [46, 96]], 2.6);
-    },
-    reedPen(c) {   // a cut reed pen, its nib slit
-      c.save(); c.translate(50, 50); c.rotate(-0.8);
-      wrect(c, -40, -5, 66, 10, 4);
-      c.beginPath(); c.moveTo(26, -5); c.quadraticCurveTo(36, -4, 44, 0); c.quadraticCurveTo(36, 3, 26, 5); c.fill();
-      cut(c, () => { wline(c, [[30, 0], [42, 0]], 1); for (const x of [-22, 4]) wline(c, [[x, -6], [x, 6]], 1.4); });
-      c.restore();
     },
     cuttlefish(c) {   // the cuttlefish, whose ink is sepia
       blob(c, 44, 46, 26, 15, -0.2, 2, 0.03);
@@ -1244,58 +1214,16 @@
       for (let i = 0; i < 6; i++) stem(c, [[68, 42 + i * 1.6], [80, 44 + i * 4 - 6], [92, 48 + i * 6 - 12]], 2);
       blob(c, 64, 40, 2, 2, 0, 1, 0);
     },
-    waxTablet(c) {   // a wax tablet and its stylus
-      wrect(c, 14, 26, 56, 46, 3);
-      cut(c, () => { wrect(c, 20, 32, 44, 34, 1.5); });
-      for (let i = 0; i < 4; i++) stem(c, [[24, 38 + i * 7.5], [44 + (i % 2) * 8, 38 + i * 7.5]], 1.4);
-      stem(c, [[86, 14], [74, 50], [64, 88]], 3.2);
-    },
-    qalam(c) {   // the qalam, a reed cut on the slant, over its ink pot
-      c.save(); c.translate(56, 40); c.rotate(-1.1);
-      wrect(c, -32, -4.5, 54, 9, 3.5);
-      c.beginPath(); c.moveTo(22, -4.5); c.lineTo(36, 1.5); c.lineTo(22, 4.5); c.fill();
-      cut(c, () => wline(c, [[24, 0], [32, 0]], 0.9));
-      c.restore();
-      blob(c, 38, 80, 18, 11, 0, 4, 0.03); wrect(c, 28, 66, 20, 8, 2.5);
-    },
-    clayTablet(c) {   // a clay tablet pressed with cuneiform wedges
-      blob(c, 50, 50, 32, 38, 0.05, 5, 0.03);
-      cut(c, () => { for (let r = 0; r < 6; r++) { wline(c, [[24, 24 + r * 10.4], [76, 24 + r * 10.4]], 0.7); for (let k = 0; k < 4; k++) { const x = 28 + k * 12 + (r % 2) * 4, y = 28 + r * 10.4; c.beginPath(); c.moveTo(x, y - 3); c.lineTo(x + 4.5, y); c.lineTo(x, y + 3); c.fill(); } } });
-    },
     acacia(c) {   // an acacia branch, its gum the binder of ink
       stem(c, [[14, 84], [46, 52], [84, 22]], 2.4);
       for (let i = 0; i < 9; i++) for (const s of [-1, 1]) { const t = i / 8, x = 22 + t * 56, y = 76 - t * 48; leaf(c, x, y, 8, 2.4, -0.75 + s * 1.3, 0); }
       for (const [x, y] of [[34, 74], [60, 54]]) { blob(c, x, y, 4.2, 5, 0, x, 0.15); blob(c, x + 1, y + 7, 2.6, 3, 0, y, 0.15); }
-    },
-    palmLeaf(c) {   // a palm-leaf manuscript: strips, threaded and boarded
-      for (let i = 0; i < 4; i++) wrect(c, 8, 34 + i * 7.2, 84, 5.4, 2.6);
-      wrect(c, 6, 28, 88, 6, 2.5); wrect(c, 6, 63, 88, 6, 2.5);
-      cut(c, () => { for (const x of [30, 70]) blob(c, x, 48.5, 1.8, 1.8, 0, 1, 0); });
-      stem(c, [[30, 48], [26, 78], [20, 92]], 1.4);
-    },
-    diya(c) {   // an oil lamp, its soot ground into ink
-      c.beginPath(); c.moveTo(16, 62); c.quadraticCurveTo(50, 98, 84, 62); c.quadraticCurveTo(50, 70, 16, 62); c.fill();
-      blob(c, 50, 64, 30, 5, 0, 2, 0.02);
-      c.beginPath(); c.moveTo(64, 58); c.bezierCurveTo(54, 50, 62, 34, 70, 22); c.bezierCurveTo(74, 34, 80, 50, 64, 58); c.fill();
-      cut(c, () => blob(c, 67, 50, 2.6, 5, -0.3, 1, 0.1));
     },
     paperMulberry(c) {   // a lobed paper mulberry leaf, the bark of paper in East Asia
       for (const [a, l, w] of [[-Math.PI / 2, 46, 16], [-Math.PI / 2 - 0.85, 34, 13], [-Math.PI / 2 + 0.85, 34, 13]]) leaf(c, 50, 74, l, w, a, 0);
       cut(c, () => { stem(c, [[50, 72], [50, 36]], 1.2); wline(c, [[50, 70], [30, 54]], 1); wline(c, [[50, 70], [70, 54]], 1); });
       stem(c, [[50, 72], [50, 94]], 2.6);
       blob(c, 74, 84, 6, 6, 0, 2, 0.2);
-    },
-    bambooSlips(c) {   // bamboo slips, written top to bottom and tied
-      for (let i = 0; i < 6; i++) wrect(c, 17 + i * 11.4, 12 + (i % 2) * 2, 8.4, 76, 2);
-      cut(c, () => { for (let i = 0; i < 6; i++) for (let k = 0; k < 4; k++) wline(c, [[20.5 + i * 11.4, 26 + k * 14], [22.5 + i * 11.4, 26 + k * 14]], 1.3); });
-      for (const y of [22, 74]) stem(c, [[12, y], [50, y + 1.5], [88, y]], 1.6);
-    },
-    inkBrush(c) {   // a brush of hair in a bamboo handle
-      c.save(); c.translate(50, 50); c.rotate(0.7);
-      wrect(c, -6, -46, 12, 54, 4);
-      c.beginPath(); c.moveTo(-6.5, 8); c.bezierCurveTo(-9, 22, -4, 36, 0, 46); c.bezierCurveTo(4, 36, 9, 22, 6.5, 8); c.fill();
-      cut(c, () => { wline(c, [[-7, -14], [7, -14]], 1.3); wline(c, [[-7, 6], [7, 6]], 1.6); });
-      c.restore();
     },
     lontar(c) {   // a lontar palm frond, whose leaves are written with a stylus
       for (let i = 0; i < 11; i++) { const a = -Math.PI + 0.25 + i * 0.26; leaf(c, 50, 70, 38 + Math.sin(i / 10 * Math.PI) * 10, 4.2, a, 0.03); }
@@ -1309,100 +1237,116 @@
       cut(c, () => blob(c, 72, 41, 7, 6, -0.3, 6, 0.1));
       leaf(c, 54, 24, 20, 6, -0.6, 0.2);
     },
-    bambooScript(c) {   // a length of bamboo with script cut into its skin
-      c.save(); c.translate(50, 50); c.rotate(-0.55);
-      wrect(c, -44, -11, 88, 22, 6);
-      cut(c, () => { for (const x of [-18, 18]) wline(c, [[x, -12], [x, 12]], 1.6); for (let k = 0; k < 6; k++) { const x = -12 + k * 5; wline(c, [[x, -5], [x + 2.5, 0], [x, 5]], 1); } for (let k = 0; k < 3; k++) wline(c, [[24 + k * 5, -5], [24 + k * 5, 5]], 1); });
-      c.restore();
-    },
     papyrus(c) {   // a papyrus head, the stem cut into strips for sheets
       stem(c, [[50, 96], [50, 60], [50, 46]], 3.6);
       for (let i = 0; i < 17; i++) { const a = -Math.PI + 0.2 + i * (Math.PI - 0.4) / 16; stem(c, [[50, 46], [50 + Math.cos(a) * 20, 46 + Math.sin(a) * 18], [50 + Math.cos(a) * 38, 46 + Math.sin(a) * 34 - 2]], 1.3); }
       blob(c, 50, 46, 4, 3, 0, 1, 0.1);
-    },
-    ostrichEgg(c) {   // an ostrich egg engraved with hatched bands, among the oldest marks
-      blob(c, 50, 52, 28, 36, 0, 2, 0.015);
-      cut(c, () => { wline(c, [[23, 40], [77, 40]], 1.2); wline(c, [[23, 56], [77, 56]], 1.2); for (let i = 0; i < 8; i++) { wline(c, [[27 + i * 6.4, 41], [33 + i * 6.4, 55]], 1); wline(c, [[33 + i * 6.4, 41], [27 + i * 6.4, 55]], 1); } blob(c, 50, 18, 3, 2, 0, 1, 0); });
-    },
-    messageStick(c) {   // a message stick, notched and dotted, carried with words
-      c.save(); c.translate(50, 50); c.rotate(-0.75);
-      wrect(c, -44, -6.5, 88, 13, 6);
-      cut(c, () => { for (let k = 0; k < 6; k++) { c.beginPath(); c.moveTo(-34 + k * 7, -7); c.lineTo(-31 + k * 7, -2); c.lineTo(-28 + k * 7, -7); c.fill(); } for (let k = 0; k < 5; k++) blob(c, 8 + k * 6, k % 2 ? 2 : -2, 1.5, 1.5, 0, k, 0); wline(c, [[-34, 3], [0, 3]], 1); });
-      c.restore();
-    },
-    ochreStone(c) {   // a lump of ochre, ground flat on one face
-      blob(c, 48, 56, 30, 24, -0.2, 7, 0.12);
-      cut(c, () => { c.beginPath(); c.moveTo(26, 40); c.lineTo(58, 30); c.lineTo(62, 36); c.lineTo(30, 46); c.fill(); for (let i = 0; i < 3; i++) wline(c, [[34 + i * 10, 52 + i * 3], [44 + i * 10, 64 + i * 2]], 1); });
-      for (let i = 0; i < 4; i++) blob(c, 72 + i * 4, 28 - i * 4, 1.6 - i * 0.2, 1.6 - i * 0.2, 0, i, 0);
-    },
-    barkSheet(c) {   // stringybark, flattened over fire and painted in fine lines
-      wrect(c, 22, 14, 56, 72, 4, 0.06);
-      cut(c, () => { wrect(c, 28, 20, 44, 60, 2, 0.06); });
-      for (let i = 0; i < 9; i++) wline(c, [[31 + i * 4.6, 24 + i * 0.3], [29 + i * 4.6, 76 + i * 0.3]], 1);
-      for (let i = 0; i < 5; i++) wline(c, [[30, 30 + i * 11], [70, 33 + i * 11]], 1);
     },
     kauriCone(c) {   // a kauri cone; its gum was burnt for the soot of moko ink
       blob(c, 48, 54, 26, 25, 0, 3, 0.03);
       cut(c, () => { for (let r = 0; r < 4; r++) for (let k = 0; k < 5; k++) { const x = 30 + k * 9 + (r % 2) * 4.5, y = 38 + r * 9; wline(c, [[x - 3.5, y], [x, y + 3], [x + 3.5, y]], 1); } });
       blob(c, 80, 26, 6, 7.5, 0.3, 4, 0.15); blob(c, 74, 16, 3.4, 4.2, 0.3, 6, 0.15);
     },
-    ipu(c) {   // a carved ink pot, ipu ngārahu
-      blob(c, 50, 62, 28, 22, 0, 5, 0.03);
-      wrect(c, 34, 30, 32, 10, 4); blob(c, 50, 26, 8, 6, 0, 2, 0.08);
-      cut(c, () => { for (const s of [-1, 1]) { c.lineWidth = 1.4; c.strokeStyle = '#000'; c.beginPath(); for (let t = 0; t < 3 * Math.PI; t += 0.2) c.lineTo(50 + s * 12 + Math.cos(t) * t * 0.9, 62 + Math.sin(t) * t * 0.9); c.stroke(); } wline(c, [[26, 50], [74, 50]], 1); });
-    },
-    uhi(c) {   // the uhi, a chisel of albatross bone that carved moko
-      c.save(); c.translate(50, 50); c.rotate(-0.7);
-      wrect(c, -44, -4.5, 60, 9, 4);
-      wrect(c, 12, -16, 9, 26, 2.5);
-      c.beginPath(); c.moveTo(14, 10); c.lineTo(20, 10); c.lineTo(18.5, 22); c.lineTo(15.5, 22); c.fill();
-      cut(c, () => { for (let k = 0; k < 4; k++) wline(c, [[15 + k * 1.2, 18], [15 + k * 1.2, 22.5]], 0.5); wline(c, [[-36, 0], [-14, 0]], 1); });
-      c.restore();
-    },
-    tapa(c) {   // a sheet of tapa, bark cloth stamped with pattern
-      wrect(c, 16, 16, 68, 68, 2, 0.04);
-      cut(c, () => { for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) { const x = 22 + k * 15, y = 22 + r * 15; c.beginPath(); if ((r + k) % 2) { c.moveTo(x, y); c.lineTo(x + 11, y); c.lineTo(x + 5.5, y + 11); } else { c.moveTo(x, y + 11); c.lineTo(x + 11, y + 11); c.lineTo(x + 5.5, y); } c.fill(); } });
-    },
-    rongorongo(c) {   // a rongorongo board, its glyphs in rows
-      blob(c, 50, 50, 40, 28, -0.08, 8, 0.03);
-      cut(c, () => { for (let r = 0; r < 5; r++) { wline(c, [[16, 30 + r * 10], [84, 26 + r * 10]], 0.6); for (let k = 0; k < 7; k++) { const x = 22 + k * 9, y = 33.5 + r * 10 - k * 0.6; blob(c, x, y - 2, 1.6, 1.6, 0, k + r, 0); wline(c, [[x, y - 1], [x, y + 3]], 1); wline(c, [[x - 2.4, y + 1], [x + 2.4, y + 0.5]], 0.9); } } });
-    },
-    qulliq(c) {   // the qulliq, a soapstone lamp, its flame along a cottongrass wick
-      c.beginPath(); c.moveTo(12, 62); c.lineTo(88, 62); c.quadraticCurveTo(50, 104, 12, 62); c.fill();
-      cut(c, () => { c.beginPath(); c.moveTo(18, 64); c.lineTo(82, 64); c.quadraticCurveTo(50, 92, 18, 64); c.fill(); });
-      for (let i = 0; i < 6; i++) { const x = 22 + i * 11.2; c.beginPath(); c.moveTo(x - 4, 62); c.bezierCurveTo(x - 4, 54, x - 1, 48, x + 1, 40 - (i % 2) * 6); c.bezierCurveTo(x + 2, 50, x + 5, 54, x + 4, 62); c.fill(); }
-    },
     cottongrass(c) {   // cottongrass, whose fluff was the lamp wick
       for (const [x, y, s] of [[30, 30, 1], [52, 20, 2], [72, 34, 3]]) { stem(c, [[50, 96], [(x + 50) / 2, 70], [x, y + 8]], 1.8); for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; blob(c, x + Math.cos(a) * 6, y + Math.sin(a) * 6, 6, 5, a, s + i, 0.2); } }
       leaf(c, 50, 96, 30, 3, -2.0, 0.1); leaf(c, 50, 96, 26, 3, -1.15, -0.1);
     },
-    walrusTusk(c) {   // a walrus tusk engraved with lines and figures
-      c.beginPath(); c.moveTo(18, 22); c.bezierCurveTo(40, 30, 70, 50, 82, 90); c.bezierCurveTo(64, 60, 38, 40, 14, 34); c.closePath(); c.fill();
-      cut(c, () => { wline(c, [[24, 30], [44, 38], [62, 54]], 1); for (let k = 0; k < 4; k++) wline(c, [[30 + k * 8, 30 + k * 4], [28 + k * 8, 36 + k * 4]], 1); blob(c, 64, 62, 2, 2, 0, 1, 0); });
+    sumac(c) {   // a cone of red berries on a leafy stem
+      for (let r = 0; r < 7; r++) for (let k = 0; k <= r; k++) blob(c, 50 - r * 3.4 + k * 6.8, 14 + r * 7, 3.2, 3, 0, r * 3 + k, 0.1);
+      stem(c, [[50, 62], [50, 76], [48, 92]], 3);
+      for (const s of [-1, 1]) { leaf(c, 49, 74, 24, 5, Math.PI / 2 + s * 1.15, s * 0.2); leaf(c, 49, 84, 18, 4.4, Math.PI / 2 + s * 1.3, s * 0.2); }
+    },
+    gooseFeather(c) { wquill(c, { split: 1 }); },
+    albatrossFeather(c) { wquill(c, { x0: 14, y0: 80, x1: 88, y1: 24, w: 8, split: 1 }); blob(c, 80, 28, 7, 4, -0.6, 3, 0.1); },
+    westernHemlock(c) {   // a hemlock sprig, its bark boiled for a dark dye
+      stem(c, [[18, 30], [50, 36], [86, 30]], 2.2);
+      for (let i = 0; i < 12; i++) { const x = 22 + i * 5.4; for (const s of [-1, 1]) leaf(c, x, 33 + Math.sin(i) * 0.6, 7, 1.8, Math.PI / 2 + s * 1.15 - 0.3, 0); }
+      for (const [x, s] of [[36, 1], [60, 2]]) { stem(c, [[x, 36], [x, 46]], 1.2); blob(c, x, 56, 5.5, 9, 0, s, 0.05); cut(c, () => { for (let r = 0; r < 3; r++) wline(c, [[x - 4, 51 + r * 4.6], [x, 53 + r * 4.6], [x + 4, 51 + r * 4.6]], 0.9); }); }
+    },
+    indigoPlant(c) {   // indigo: its leaves steeped for the blue of codices and cloth
+      stem(c, [[50, 96], [50, 56], [52, 10]], 2.6);
+      for (let i = 0; i < 5; i++) { const y = 82 - i * 15; for (const s of [-1, 1]) { stem(c, [[50, y], [50 + s * 12, y - 6]], 1.2); for (let k = 0; k < 3; k++) leaf(c, 50 + s * (4 + k * 4), y - 2 - k * 2, 7, 2.6, -Math.PI / 2 + s * 0.6, 0); } }
+      for (const [x, y] of [[60, 30], [40, 46], [62, 60]]) for (let k = 0; k < 3; k++) stem(c, [[x, y], [x + (x > 50 ? 6 : -6), y + 4 + k * 3]], 1.6);
+    },
+    honeycomb(c) {   // honeycomb, whose wax made writing tablets
+      for (let r = 0; r < 4; r++) for (let k = 0; k < 4 - (r % 2); k++) { const x = 28 + k * 14.5 + (r % 2) * 7.2, y = 26 + r * 12.6; c.beginPath(); for (let j = 0; j < 6; j++) { const a = Math.PI / 6 + j * Math.PI / 3; c.lineTo(x + Math.cos(a) * 8, y + Math.sin(a) * 8); } c.fill(); cut(c, () => blob(c, x, y, 4.6, 4.6, 0, r + k, 0.04)); }
+      blob(c, 72, 84, 4, 2.6, 0.3, 1, 0.05); for (const s of [-1, 1]) blob(c, 72 + s * 1, 80, 3.4, 1.6, -0.5 * s, 2, 0.05);
+    },
+    giantReed(c) {   // giant reed, cut on the slant for pens
+      for (const [x, h, s] of [[40, 8, -1], [56, 20, 1]]) { stem(c, [[x, 96], [x + s, 50], [x + s * 2, h]], 3.4); cut(c, () => { for (let k = 0; k < 4; k++) wline(c, [[x - 3, 82 - k * 17], [x + 3, 82 - k * 17]], 0.9); }); }
+      for (let k = 0; k < 4; k++) { leaf(c, 41, 80 - k * 17, 26, 3, -Math.PI / 2 - 0.9, 0.2); leaf(c, 57, 74 - k * 15, 24, 3, -Math.PI / 2 + 0.9, -0.2); }
+    },
+    reedPlume(c) {   // a common reed in plume, the qalam's plant
+      stem(c, [[50, 96], [50, 60], [52, 34]], 2.4);
+      for (let i = 0; i < 14; i++) { const a = -Math.PI / 2 + (i - 6.5) * 0.11; leaf(c, 52, 40 - i * 0.6, 22 + Math.sin(i / 13 * Math.PI) * 10, 2.6, a, (i - 6.5) * 0.02); }
+      leaf(c, 50, 80, 34, 3.2, -Math.PI / 2 - 0.75, 0.25); leaf(c, 50, 66, 30, 3, -Math.PI / 2 + 0.7, -0.25);
+    },
+    pineBranch(c) {   // a pine branch, its soot pressed into ink sticks
+      stem(c, [[14, 76], [50, 52], [88, 38]], 3);
+      for (const [x, y] of [[30, 66], [52, 52], [74, 44]]) for (let i = 0; i < 9; i++) { const a = -Math.PI / 2 + (i - 4) * 0.3; stem(c, [[x, y], [x + Math.cos(a) * 18, y + Math.sin(a) * 18 - 2]], 1.2); }
+      blob(c, 40, 78, 6, 9, 0.2, 2, 0.05); cut(c, () => { for (let r = 0; r < 3; r++) wline(c, [[35, 74 + r * 4], [40, 76 + r * 4], [45, 74 + r * 4]], 0.9); });
+    },
+    ostrichEgg(c) {   // an ostrich egg, its shell among the oldest things marked
+      blob(c, 50, 52, 28, 36, 0, 2, 0.015);
+      cut(c, () => { for (const [x, y] of [[40, 34], [58, 40], [46, 58], [62, 66], [38, 72], [54, 26]]) blob(c, x, y, 0.9, 0.9, 0, x, 0); });
+    },
+    walrusTusk(c) {   // a walrus with its tusks, the ivory once engraved
+      blob(c, 50, 40, 26, 20, 0, 3, 0.05);
+      blob(c, 50, 54, 16, 9, 0, 4, 0.06);
+      for (const s of [-1, 1]) { c.beginPath(); c.moveTo(50 + s * 7, 58); c.quadraticCurveTo(50 + s * 9, 76, 50 + s * 6, 94); c.quadraticCurveTo(50 + s * 5, 76, 50 + s * 3, 59); c.fill(); }
+      cut(c, () => { for (const s of [-1, 1]) { blob(c, 50 + s * 11, 32, 2, 2, 0, 1, 0); for (let k = 0; k < 3; k++) blob(c, 50 + s * (5 + k * 3), 52 + k, 0.7, 0.7, 0, k, 0); } });
+    },
+    ochreStone(c) {   // a lump of ochre, as it is dug from the ground
+      blob(c, 48, 56, 30, 24, -0.2, 7, 0.12);
+      cut(c, () => { for (const [x, y, r] of [[36, 50, 2], [58, 62, 1.6], [50, 44, 1.2]]) blob(c, x, y, r, r * 0.8, 0, x, 0.2); wline(c, [[30, 64], [44, 70]], 1); });
+    },
+    stringybark(c) {   // stringybark: its fibrous bark peeled in long strips
+      wrect(c, 34, 8, 32, 86, 6, 0.04);
+      cut(c, () => { for (let i = 0; i < 6; i++) wline(c, [[38 + i * 4.8, 12], [37 + i * 4.8 + Math.sin(i) * 2, 50], [39 + i * 4.8, 90]], 1); });
+      c.beginPath(); c.moveTo(66, 30); c.bezierCurveTo(78, 40, 84, 60, 78, 84); c.bezierCurveTo(74, 64, 70, 46, 64, 38); c.fill();
+    },
+    grassTree(c) {   // a grass tree, whose resin bound spear and paint
+      wrect(c, 42, 54, 16, 40, 5);
+      for (let i = 0; i < 17; i++) { const a = -Math.PI / 2 + (i - 8) * 0.19; leaf(c, 50, 56, 34 + Math.cos((i - 8) * 0.2) * 6, 2.2, a, (i - 8) * 0.03); }
+      stem(c, [[50, 50], [50, 10]], 4.6); cut(c, () => { for (let k = 0; k < 7; k++) wline(c, [[48, 14 + k * 4], [52, 14 + k * 4]], 0.8); });
+    },
+    harakeke(c) {   // harakeke, New Zealand flax, its fibre woven and its stalks tall
+      for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + (i - 3) * 0.24; leaf(c, 50, 94, 48 + (3 - Math.abs(i - 3)) * 7, 4.4, a, (i - 3) * 0.05); }
+      stem(c, [[56, 90], [62, 50], [66, 10]], 2); for (const [x, y] of [[63, 30], [65, 20], [64, 40]]) leaf(c, x, y, 9, 2.6, -0.4, 0.2);
+    },
+    toromiro(c) {   // toromiro, the tree whose wood carried rongorongo
+      stem(c, [[50, 96], [50, 54], [48, 14]], 2.4);
+      for (let i = 0; i < 8; i++) for (const s of [-1, 1]) leaf(c, 50 - i * 0.2, 84 - i * 9, 11 - i * 0.5, 4, -Math.PI / 2 + s * 1.2, s * 0.1);
+      for (const [x, y] of [[38, 30], [62, 40]]) { stem(c, [[50, y + 6], [x, y]], 1.2); blob(c, x, y, 3.4, 5.4, 0.3, x, 0.1); }
+    },
+    lichen(c) {   // lichen on stone, boiled for dye in the north
+      blob(c, 50, 64, 34, 22, 0, 4, 0.06);
+      for (const [x, y, r] of [[34, 46, 9], [50, 40, 11], [66, 48, 8], [44, 56, 7], [60, 60, 7]]) { for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; blob(c, x + Math.cos(a) * r * 0.6, y + Math.sin(a) * r * 0.6, r * 0.5, r * 0.36, a, i + x, 0.2); } }
+      cut(c, () => { for (const [x, y] of [[34, 46], [50, 40], [66, 48]]) blob(c, x, y, 1.8, 1.8, 0, x, 0); });
     },
   });
   const FISH = new Set(['lakeTrout', 'salmon', 'sardine', 'herring', 'catfish', 'angelfish', 'piranha', 'koi', 'carp', 'clownfish', 'tilapia', 'barramundi', 'snapper', 'pufferfish', 'arcticChar']);
   // Each region's writing glyphs, and one set for a visitor whose place isn't known.
   const WRITING_GLYPHS = {
-    '': 'gooseQuill reedPen inkBrush papyrus',
-    greatLakes: 'birchBark blackWalnut gooseQuill sumac',
-    pacificNW: 'cedarBough formlineBox alderCone',
+    '': 'gooseFeather giantReed paperMulberry papyrus',
+    greatLakes: 'birchBark blackWalnut gooseFeather sumac',
+    pacificNW: 'cedarBough alderCone westernHemlock',
     california: 'yucca soapPlant abalone',
-    desert: 'amate cochineal codex',
+    desert: 'amate cochineal indigoPlant',
     caribbean: 'jagua annatto seaGrape',
-    southAmerica: 'quipu cottonBoll jagua',
-    northernEurope: 'oakGall flax runeStave gooseQuill',
-    alps: 'beechLeaf oakGall gooseQuill',
-    mediterranean: 'reedPen cuttlefish waxTablet papyrus',
-    middleEast: 'qalam clayTablet acacia',
-    southAsia: 'palmLeaf birchBark diya',
-    eastAsia: 'paperMulberry bambooSlips inkBrush',
-    southeastAsia: 'lontar candlenut bambooScript',
+    southAmerica: 'cottonBoll jagua cochineal',
+    northernEurope: 'oakGall flax beechLeaf gooseFeather',
+    alps: 'beechLeaf oakGall gooseFeather',
+    mediterranean: 'giantReed cuttlefish honeycomb papyrus',
+    middleEast: 'reedPlume oakGall acacia',
+    southAsia: 'lontar birchBark indigoPlant',
+    eastAsia: 'paperMulberry pineBranch bamboo',
+    southeastAsia: 'lontar candlenut bamboo',
     africa: 'papyrus ostrichEgg acacia',
-    australia: 'messageStick ochreStone barkSheet',
-    newZealand: 'kauriCone ipu uhi',
-    pacific: 'tapa candlenut rongorongo',
-    polar: 'qulliq cottongrass walrusTusk',
+    australia: 'stringybark ochreStone grassTree',
+    newZealand: 'kauriCone harakeke albatrossFeather',
+    pacific: 'paperMulberry candlenut toromiro',
+    polar: 'cottongrass walrusTusk lichen',
   };
   const AT = Object.fromEntries(['tree', 'olive', 'fern', 'mushrooms', 'mapleSeeds', 'pinecone', 'dandelion', 'stones', 'poppyHead', 'rosette', 'spiralStar', 'slitDisc', 'daisy', 'tulip', 'clover', 'berries', 'quatrefoil', 'sun', 'seedRing'].map((n, i) => [n, i]));
   for (const [n, f] of Object.entries(PLANTS)) { AT[n] = EMBLEMS.length; EMBLEMS.push(f); }

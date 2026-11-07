@@ -1450,3 +1450,16 @@ html.snap.work-stagger { scroll-snap-type: none; }
 .st-item, .st-col:nth-child(2) .st-item, .st-col:nth-child(3) .st-item { align-items: stretch; gap: clamp(1.2rem, 3vh, 2rem); }
 .st-pic { align-self: center; width: min(var(--w, 78%), 80%); }
 .st-cap { width: 100%; max-width: none; font-size: clamp(0.98rem, 0.82rem + 0.36vw, 1.2rem); line-height: 1.42; color: var(--text); }
+
+/* work=stagger: the written cases as Jihad's covers, across the column. */
+.st-pic:has(.pl-cover) { width: 100%; }
+.st-pic .lp-snap.pl-cover { aspect-ratio: 6 / 5; border-radius: 3px; }
+.st-pic:has(.pl-cover)::after { display: none; }
+.st-item.seen .pl-q span { opacity: 1; filter: none; transition-delay: calc(300ms + var(--c) * 14ms); }
+.st-pic .lp-snap.pl-cover { aspect-ratio: 5 / 6; }
+.st-pic .lp-snap .pl-q { font-size: clamp(0.8rem, 8cqi, 2.4rem); }
+.st-pic .lp-snap .pl-q.pl-q-long { font-size: clamp(0.72rem, 6.2cqi, 1.9rem); }
+.st-pic .lp-snap .pl-cover-t { font-size: clamp(0.62rem, 3.6cqi, 0.95rem); }
+
+/* The footer glyph's name: a softer glow. */
+.lp-foot-name { text-shadow: 0 0 5px color-mix(in srgb, currentColor 40%, transparent), 0 0 14px color-mix(in srgb, currentColor 22%, transparent); }
