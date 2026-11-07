@@ -1754,3 +1754,41 @@ html.snap.work-stagger { scroll-snap-type: none; }
   .menu-open .lp-top .lp-side:first-of-type { margin-top: calc(50vh - 11rem); }
   .menu-open .lp-top .lp-home { align-self: center; }
 }
+/* Phone Writing: the list of pieces first, the square with the pull quote under it. */
+@media (max-width: 860px) { .wr-split .wr-toc { order: 0; height: 40vh; padding-bottom: calc(40vh - 4rem); } .wr-split .wr-stage { order: 1; } }
+/* Phone Writing: the list and a smaller square both fit in one screen, so the pull quote is in view while the list scrolls. */
+@media (max-width: 860px) {
+  .wr-room { padding-top: 5.2rem; }
+  .wr-mast { padding-bottom: 0.9rem; }
+  .wr-mast h1 { margin-bottom: 0.35rem; }
+  .wr-split { gap: 1rem; }
+  .wr-split .wr-toc { height: 30vh; padding-top: 0.6rem; padding-bottom: calc(30vh - 3.4rem); }
+  .wr-split .wr-stage { width: min(100%, 36vh); align-self: center; padding: 1rem; gap: 0.5rem; }
+  .wr-stage .wr-stage-g { width: 26%; }
+  .wr-stage .wr-stage-q { font-size: clamp(0.95rem, 2.3vh, 1.2rem) !important; line-height: 1.2; }
+  .wr-stage .wr-stage-src { font-size: 0.75rem; margin-top: 0.6rem; gap: 0.2rem 0.8rem; }
+  .wr-stage .wr-stage-t { font-size: 0.8rem; }
+}
+
+/* Phone Writing: a simple index. Each piece's own glyph above it (morphing in
+   from the tree), its title, then who wrote it and when; a thin line between. */
+.wr-e-g { display: none; }
+@media (max-width: 860px) {
+  .wr-split .wr-stage { display: none !important; }
+  .wr-split .wr-toc { height: auto !important; overflow: visible; padding: 0 !important; border-top: 0; border-bottom: 0; }
+  .wr-entry { display: grid; grid-template-columns: minmax(0, 1fr) auto; justify-items: start; row-gap: 0.4rem; padding: 1.6rem 0 !important; border-top: 1px solid color-mix(in srgb, var(--text) 12%, transparent); color: var(--text); }
+  .wr-entry::before { display: none; }
+  .wr-e-g { display: block; grid-column: 1 / -1; justify-self: center; width: 4.6rem; height: 4.6rem; margin-bottom: 0.6rem; -webkit-mask: var(--fleck) 0 0 / 256px repeat; mask: var(--fleck) 0 0 / 256px repeat; }
+  .wr-e-title { grid-column: 1 / -1; font-size: 1.35rem !important; }
+  .wr-e-dek { display: none !important; }
+  .wr-e-by { grid-column: 1; grid-row: auto; opacity: 1 !important; justify-self: start; text-align: left; color: var(--soft); }
+  .wr-e-date { grid-column: 2; grid-row: auto; align-self: end; color: var(--soft); }
+  .wr-entry .wr-e-by, .wr-entry .wr-e-date { order: 3; }
+}
+@media (max-width: 860px) {
+  .wr-split, .wr-split .wr-toc, .wr-entry { width: 100%; }
+  .wr-e-g { grid-row: 1; }
+  .wr-e-title { grid-row: 2; }
+  .wr-e-by { grid-row: 3 !important; grid-column: 1 !important; }
+  .wr-e-date { grid-row: 3 !important; grid-column: 2 !important; align-self: baseline; }
+}

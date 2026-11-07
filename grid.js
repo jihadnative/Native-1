@@ -3669,6 +3669,22 @@
       if (i >= 0 && i !== on) { clearTimeout(pickT); set(i); idle(); }
     }, { passive: true });
     makeFields().then(() => { if (run === roomRun) morphTo(glyphOf(0)); });
+    // On a phone: a simple index, each piece with its own glyph above it,
+    // morphing in from the tree as the piece comes into view.
+    if (matchMedia('(max-width: 860px)').matches) {
+      const seenG = new IntersectionObserver((es) => es.forEach((en) => {
+        if (!en.isIntersecting) return;
+        seenG.unobserve(en.target);
+        const cv = en.target, k = +cv.dataset.k;
+        makeFields().then(() => {
+          ensureFields([0, k]);
+          const t0 = performance.now();
+          const tick = (now) => { if (!cv.isConnected) return; const e = Math.min(1, (now - t0) / 1500), t = e < 0.5 ? 2 * e * e : 1 - Math.pow(-2 * e + 2, 2) / 2; drawMorphHi(cv, 0, k, t, ink(), 1); if (e < 1) requestAnimationFrame(tick); };
+          drawMorphHi(cv, 0, 0, 0, ink(), 1); setTimeout(() => requestAnimationFrame(tick), 250);
+        });
+      }), { threshold: 0.5 });
+      entries.forEach((e, i) => { const cv = document.createElement('canvas'); cv.className = 'wr-e-g'; cv.setAttribute('aria-hidden', 'true'); cv.dataset.k = glyphOf(i); e.prepend(cv); seenG.observe(cv); });
+    }
     idle();
   }
 
