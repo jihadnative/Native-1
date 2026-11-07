@@ -3539,7 +3539,7 @@
     // The way the work shows unless asked otherwise (work=float brings back
     // the old one-at-a-time view).
     if (state.work === 'stagger' || state.work === '') {
-      const item = (p, i) => `<button type="button" class="st-item" data-show="${p.slug}" style="--w: ${[78, 66, 80, 72, 76, 70][i % 6]}%"><span class="st-pic">${ESSAYS[p.slug] ? essaySnap(ESSAYS[p.slug], p.slug) : p.pics.length ? media(p.pics[COVER[p.slug] || 0]) : `<span class="lp-pic-name">${esc(p.name)}</span>`}</span><span class="st-cap"><span class="st-name">${esc(p.name)}</span> ${esc(p.line || '')}</span></button>`;
+      const item = (p, i) => `<button type="button" class="st-item" data-show="${p.slug}" style="--w: ${[78, 66, 80, 72, 76, 70][i % 6]}%"><span class="st-pic">${ESSAYS[p.slug] ? essaySnap(ESSAYS[p.slug], p.slug) : p.pics.length ? media(p.pics[COVER[p.slug] || 0]) : `<span class="lp-pic-name">${esc(p.name)}</span>`}</span><span class="st-cap">${ESSAYS[p.slug] ? '' : `<canvas class="lp-mark st-mark" data-mark="${p.slug}" aria-hidden="true"></canvas>`}<span class="st-name">${esc(p.name)}</span>${p.line ? `<span class="st-line">${esc(p.line)}</span>` : ''}</span></button>`;
       const col = (r) => `<div class="st-col">${WORK.map((p, i) => (i % 3 === r ? item(p, i) : '')).join('')}</div>`;
       return `<div class="st-cols" aria-label="Work">${col(0)}${col(1)}${col(2)}</div>`;
     }

@@ -1792,3 +1792,32 @@ html.snap.work-stagger { scroll-snap-type: none; }
   .wr-e-by { grid-row: 3 !important; grid-column: 1 !important; }
   .wr-e-date { grid-row: 3 !important; grid-column: 2 !important; align-self: baseline; }
 }
+
+/* Articles: the reading column a little narrower and the text a little smaller. */
+.wr-article .wr-body { max-width: 35rem; margin-left: auto; margin-right: auto; font-size: 1.08rem; }
+@media (max-width: 700px) {
+  .wr-article .wr-body { padding-left: 0.9rem; padding-right: 0.9rem; }
+  body .wr-article .wr-body p, body .wr-article .wr-body li, body .wr-article .wr-body blockquote { font-size: 0.9rem !important; }
+}
+
+/* About: the opening sentences at the same size as the rest of the page's text. */
+.ab-page .wr-head p { font-size: 1.12rem; }
+@media (max-width: 700px) { body .ab-page .wr-head p { font-size: 0.95rem !important; } }
+
+/* Phone menu: the morphing glyph a little larger. */
+@media (max-width: 700px) { .menu-open .nav-home, .menu-open .nav-home-cv { width: 1.6rem; height: 1.6rem; } .menu-open .lp-home { min-width: 1.6rem; } }
+
+/* Case studies: under each picture, the company's logo (for the picture cases),
+   its name on a line of its own, then the description under it. */
+.st-cap { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+.st-mark { display: block; width: auto; height: clamp(1.3rem, 1.8vw, 1.8rem); margin-bottom: 0.2rem; }
+.st-name { display: block; font-family: var(--font-title); font-size: clamp(1.15rem, 0.95rem + 0.5vw, 1.45rem); line-height: 1.15; color: var(--text); }
+.st-line { display: block; color: var(--soft); }
+
+/* Web nav: a little more room inside each pair. */
+@media (min-width: 901px) { html:not(.work-split) .lp-top .lp-side { gap: 2.9rem; } }
+
+/* About: every section the same width as the opening sentences. */
+.ab-page .ab.ab-in { max-width: 33.6rem; margin-left: auto; margin-right: auto; }
+@media (max-width: 700px) { .ab-page .ab.ab-in { max-width: 19rem; } }
+.st-mark { width: clamp(6.5rem, 9vw, 8.5rem); height: auto; aspect-ratio: 520 / 220; margin: 0 0 -0.2rem; }
