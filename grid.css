@@ -1592,3 +1592,12 @@ html.snap.work-stagger { scroll-snap-type: none; }
 }
 /* The scroll line moved by the page itself, frame by frame: no transition of its own. */
 .lp-top::after { transition: background-color 0.9s ease; scale: none; transform: scaleX(var(--read, 0)); will-change: transform; }
+
+/* The foot glyph printed through the same speckle as the word "Native". */
+.lp-foot-tree { -webkit-mask: var(--fleck) 0 0 / 256px repeat; mask: var(--fleck) 0 0 / 256px repeat; }
+
+/* The sun, the place and the time evenly spaced: the button no wider than
+   its glyph, and one gap between all three. */
+.lp-mid { gap: 0.75em; }
+.lp-mid .lp-where { gap: 0.75em; }
+.lp-mid .lp-mode { width: auto; height: auto; margin: 0; padding: 0; }

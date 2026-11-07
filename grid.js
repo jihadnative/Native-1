@@ -309,7 +309,11 @@
       // No card opens on the glyph: its name above it is enough.
       info.hidden = true;
     }
-    cycleGlyph(main.querySelector('.lp-foot-tree'), () => GLYPH_GREEN);
+    // The glyph at the foot is inked like the word beside it: solid in the
+    // word's colour (its speckle comes from the same --fleck print as the word).
+    const footCv = main.querySelector('.lp-foot-tree');
+    if (footCv) footCv.dataset.plain = '1';
+    cycleGlyph(footCv, () => getComputedStyle(root).getPropertyValue('--e-nav').trim() || INK);
   }
   let footInfoShut = null;
   document.addEventListener('click', (e) => { if (footInfoShut && !e.target.closest('.lp-glyph-info, .lp-foot-tree')) footInfoShut(); });
@@ -1313,6 +1317,876 @@
       for (let k = 0; k < 8; k++) blob(c, 50, 47 + k * 5.4, 3 - k * 0.15, 3.1, 0, k, 0.02);
     },
   });
+  // Shared ways of drawing parts that many species have.
+  const petalRing = (c, cx, cy, n, L, w, rot = 0, bend = 0, inset = 0) => { for (let k = 0; k < n; k++) { const a = rot + k * 2 * Math.PI / n; leaf(c, cx + Math.cos(a) * inset, cy + Math.sin(a) * inset, L, w, a, bend); } };
+  const pinnate = (c, [x0, y0], [x1, y1], pairs, L, w, spread = 1.0, end = true) => {
+    stem(c, [[x0, y0], [(x0 + x1) / 2, (y0 + y1) / 2], [x1, y1]], 1.6);
+    const a0 = Math.atan2(y1 - y0, x1 - x0);
+    for (let k = 1; k <= pairs; k++) { const t = k / (pairs + 0.6), x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t; for (const s of [-1, 1]) leaf(c, x, y, L, w, a0 + s * spread, s * 0.1); }
+    if (end) leaf(c, x1, y1, L, w, a0, 0);
+  };
+  const shell = (c, pts) => { c.beginPath(); pts.forEach(([x, y], k) => (k ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.fill(); };
+  Object.assign(PLANTS, {
+    // California
+    californiaPoppy(c) {   // Eschscholzia californica: four silky petals in a cup, standing on a flat pink rim (the torus); leaves finely cut
+      shell(c, [[50, 64], [34, 60], [24, 40], [30, 20], [44, 30], [50, 16], [56, 30], [70, 20], [76, 40], [66, 60]]);
+      cut(c, () => { sline(c, [[50, 62], [50, 22]], 0.7); sline(c, [[48, 60], [34, 26]], 0.6); sline(c, [[52, 60], [66, 26]], 0.6); });
+      c.beginPath(); c.ellipse(50, 66, 9, 2.6, 0, 0, Math.PI * 2); c.fill();
+      stem(c, [[50, 66], [50, 96]], 2);
+      for (const s of [-1, 1]) for (let k = 0; k < 4; k++) stem(c, [[50, 84], [50 + s * (6 + k * 4), 80 - k * 5], [50 + s * (10 + k * 5), 74 - k * 6]], 1);
+    },
+    coastLiveOak(c) {   // Quercus agrifolia: small, convex, holly-like leaves with spine-tipped teeth; a slender pointed acorn
+      for (const [x, y, a] of [[34, 38, -0.6], [62, 30, 0.4], [48, 60, 0.1]]) { c.save(); c.translate(x, y); c.rotate(a); shell(c, [[0, -20], [6, -15], [10, -15], [10, -8], [14, -4], [11, 2], [13, 8], [8, 12], [4, 16], [0, 20], [-4, 16], [-8, 12], [-13, 8], [-11, 2], [-14, -4], [-10, -8], [-10, -15], [-6, -15]]); cut(c, () => { sline(c, [[0, 18], [0, -18]], 0.7); for (let k = -2; k <= 2; k++) for (const s of [-1, 1]) sline(c, [[0, k * 6], [s * 8, k * 6 - 4]], 0.45); }); c.restore(); }
+      blob(c, 78, 74, 4.2, 10, 0.2, 2, 0.02); c.beginPath(); c.ellipse(76.5, 66, 5.4, 3.2, 0.2, 0, Math.PI * 2); c.fill();
+    },
+    coastRedwood(c) {   // Sequoia sempervirens: flat needles in two neat rows along the twig; a small round cone of wrinkled scales
+      stem(c, [[10, 70], [50, 50], [90, 30]], 2);
+      for (let k = 0; k < 16; k++) { const t = 0.05 + k * 0.058, x = 10 + t * 80, y = 70 - t * 40; for (const s of [-1, 1]) leaf(c, x, y, 13 - Math.abs(k - 8) * 0.5, 2, -0.46 + s * 1.35, 0); }
+      blob(c, 72, 66, 8, 9, 0, 3, 0.04); cut(c, () => { for (const [x, y] of [[69, 62], [75, 62], [72, 68], [68, 69], [76, 69]]) blob(c, x, y, 1.6, 1, 0.4, x, 0); });
+      stem(c, [[72, 57], [70, 50]], 1.4);
+    },
+    manzanita(c) {   // Arctostaphylos: smooth, twisting red-barked branches; nodding clusters of small urn-shaped flowers
+      stem(c, [[30, 96], [34, 70], [26, 50], [40, 30]], 4.2); stem(c, [[34, 70], [52, 56], [66, 40]], 3);
+      for (const [x, y, a] of [[40, 26, -1.2], [66, 34, -0.6], [24, 46, -2.4]]) leaf(c, x, y, 16, 6, a, 0);
+      for (const [x, y] of [[54, 62], [60, 66], [66, 62], [57, 72], [63, 74]]) { stem(c, [[60, 56], [x, y - 4]], 0.8); blob(c, x, y, 3, 4, 0, x, 0.03); cut(c, () => blob(c, x, y + 3.6, 1, 0.7, 0, 1, 0)); }
+    },
+    californiaBuckeye(c) {   // Aesculus californica: palmate leaves of five finely toothed leaflets; a long upright candle of flowers
+      for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + (k - 2) * 0.62; leaf(c, 30, 74, 26 - Math.abs(k - 2) * 3, 6.4, a, 0.05); }
+      stem(c, [[30, 74], [30, 96]], 2);
+      stem(c, [[66, 96], [66, 60], [66, 8]], 2.2);
+      for (let k = 0; k < 18; k++) { const y = 12 + k * 2.8, w = 5 + Math.sin(k / 17 * Math.PI) * 6; for (const s of [-1, 1]) blob(c, 66 + s * w * (0.5 + (k % 2) * 0.3), y, 2, 1.6, 0, k + s, 0.2); }
+    },
+    whiteSage(c) {   // Salvia apiana: silvery felted leaves at the base; tall wands carrying whorls of white flowers
+      for (let k = 0; k < 6; k++) { const a = -Math.PI / 2 + (k - 2.5) * 0.5; leaf(c, 50, 92, 26, 7, a, 0.1); }
+      for (const [x, h] of [[44, 14], [56, 8]]) { stem(c, [[50, 80], [x, 50], [x, h]], 1.6); for (let k = 0; k < 5; k++) { const y = h + 6 + k * 8; for (const s of [-1, 1]) leaf(c, x, y, 6, 2.2, -Math.PI / 2 + s * 1.1, 0); } }
+    },
+    toyon(c) {   // Heteromeles arbutifolia: leathery, sharply toothed leaves; flat clusters of bright red berries (the holly of Hollywood)
+      for (const [x, y, a] of [[30, 60, -2.4], [70, 60, -0.7], [50, 70, -1.6]]) { leaf(c, x, y, 26, 7, a, 0.05); cut(c, () => { for (let k = 1; k < 7; k++) { const t = k / 7; sline(c, [[x + Math.cos(a) * 26 * t, y + Math.sin(a) * 26 * t], [x + Math.cos(a) * 26 * t - Math.sin(a) * 1.5, y + Math.sin(a) * 26 * t + Math.cos(a) * 1.5]], 0.6); } }); }
+      for (let k = 0; k < 13; k++) { const a = k * 2.4, r = 3 + Math.sqrt(k) * 4.4; blob(c, 50 + Math.cos(a) * r, 34 + Math.sin(a) * r * 0.7, 3.2, 3, 0, k, 0.04); cut(c, () => blob(c, 50 + Math.cos(a) * r, 34 + Math.sin(a) * r * 0.7 - 1.6, 0.7, 0.7, 0, 1, 0)); }
+    },
+    garibaldi(c) {   // Hypsypops rubicundus: a deep, flattened, all-orange damselfish with a heart-shaped tail
+      fish(c, { L: 50, H: 22, x: 54, seed: 6, tail: 'fan', tl: 0.38, dorsal: 1.2, anal: 1, sweep: 1.1, dx: -0.05 });
+      cut(c, () => { blob(c, 16, 50, 4, 5, 0, 1, 0); });
+    },
+    annasHummingbird(c) {   // Calypte anna: a straight fine bill, an iridescent rose gorget and crown, wings a blur, short tail
+      blob(c, 52, 52, 13, 9, -0.3, 2, 0.03); blob(c, 66, 40, 7, 6.5, 0, 3, 0.03);
+      stem(c, [[71, 38], [86, 32], [95, 29]], 1.6);
+      c.beginPath(); c.moveTo(62, 44); c.quadraticCurveTo(68, 52, 62, 54); c.quadraticCurveTo(58, 50, 62, 44); c.fill();
+      cut(c, () => blob(c, 68, 38, 1.2, 1.2, 0, 1, 0));
+      for (const [a, L] of [[-2.0, 34], [-2.2, 30]]) leaf(c, 52, 46, L, 6, a, 0.15);
+      for (const a of [2.6, 2.8, 3.0]) leaf(c, 42, 58, 18, 3, a, 0);
+    },
+    ochreStar(c) {   // Pisaster ochraceus: five thick arms, the upper side a net of small white spines
+      c.beginPath(); for (let k = 0; k <= 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 13 : 42; c.lineTo(50 + Math.cos(a) * r, 54 + Math.sin(a) * r); } c.closePath(); c.fill();
+      for (let k = 0; k < 5; k++) blob(c, 50 + Math.cos(-Math.PI / 2 + k * 1.2566) * 40, 54 + Math.sin(-Math.PI / 2 + k * 1.2566) * 40, 4.6, 4.6, 0, k, 0.04);
+      cut(c, () => { for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k * 1.2566; for (let r = 8; r < 38; r += 4.5) { const w = (40 - r) * 0.18; for (const s of [-1, 0, 1]) blob(c, 50 + Math.cos(a) * r - Math.sin(a) * s * w, 54 + Math.sin(a) * r + Math.cos(a) * s * w, 0.9, 0.9, 0, r + s, 0); } } });
+    },
+    // The deserts and Mexico
+    saguaro(c) {   // Carnegiea gigantea: a ribbed column with upturned arms, areoles of spines down each rib, white flowers at the tips
+      c.beginPath(); c.roundRect(42, 12, 16, 84, [8, 8, 1, 1]); c.fill();
+      c.beginPath(); c.roundRect(20, 34, 11, 30, [6, 6, 1, 1]); c.fill(); c.beginPath(); c.roundRect(20, 56, 26, 9, [1, 1, 4, 4]); c.fill();
+      c.beginPath(); c.roundRect(69, 24, 11, 30, [6, 6, 1, 1]); c.fill(); c.beginPath(); c.roundRect(55, 46, 25, 9, [1, 1, 4, 4]); c.fill();
+      cut(c, () => { for (const x of [46, 50, 54]) sline(c, [[x, 18], [x, 94]], 0.6); for (const x of [24, 27]) sline(c, [[x, 40], [x, 60]], 0.5); for (const x of [73, 76]) sline(c, [[x, 30], [x, 50]], 0.5); });
+      for (const [x, y] of [[50, 10], [25.5, 32], [74.5, 22]]) petalRing(c, x, y, 5, 4, 1.8, -Math.PI / 2, 0, 1);
+    },
+    parrysAgave(c) {   // Agave parryi: a tight rosette of broad grey leaves, each ending in a dark terminal spine, edges toothed, the imprints of the leaf above
+      for (let k = 0; k < 13; k++) { const a = -Math.PI / 2 + (k - 6) * 0.25, L = 40 - Math.abs(k - 6) * 3; leaf(c, 50, 84, L, 8, a, 0.02); stem(c, [[50 + Math.cos(a) * (L - 1), 84 + Math.sin(a) * (L - 1)], [50 + Math.cos(a) * (L + 6), 84 + Math.sin(a) * (L + 6)]], 1.2); }
+      cut(c, () => { for (let k = 4; k < 9; k++) { const a = -Math.PI / 2 + (k - 6) * 0.25; sline(c, [[50 + Math.cos(a) * 14, 84 + Math.sin(a) * 14], [50 + Math.cos(a) * 26, 84 + Math.sin(a) * 26]], 0.5); } });
+    },
+    pricklyPear(c) {   // Opuntia engelmannii: flat jointed pads dotted with areoles of spines and glochids; red egg-shaped fruit (tunas) on the rims
+      for (const [x, y, rx, ry, a] of [[50, 72, 17, 22, 0], [36, 36, 13, 17, -0.4], [66, 34, 12, 16, 0.4]]) { blob(c, x, y, rx, ry, a, x, 0.03); cut(c, () => { for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) if ((i + j) % 2 === 0 && i * i / 6 + j * j / 6 < 1.1) blob(c, x + i * rx * 0.32, y + j * ry * 0.32, 1, 1, 0, i + j, 0); }); }
+      for (const [x, y] of [[30, 18], [40, 16], [64, 16], [74, 20]]) blob(c, x, y, 3.4, 4.6, 0, x, 0.04);
+    },
+    ocotillo(c) {   // Fouquieria splendens: whip-like spiny canes rising from one base, each tipped with a spike of red tubular flowers
+      for (let k = 0; k < 7; k++) { const a = -Math.PI / 2 + (k - 3) * 0.17, x = 50 + Math.cos(a) * 80, y = 96 + Math.sin(a) * 80; stem(c, [[50, 96], [50 + Math.cos(a) * 40, 96 + Math.sin(a) * 40], [x, y]], 1.6); for (let j = 0; j < 6; j++) { const t = 0.3 + j * 0.1; stem(c, [[50 + Math.cos(a) * 80 * t, 96 + Math.sin(a) * 80 * t], [50 + Math.cos(a) * 80 * t + 2.4, 96 + Math.sin(a) * 80 * t - 1]], 0.7); } for (let j = 0; j < 4; j++) blob(c, x + Math.cos(a) * j * 2.4, y + Math.sin(a) * j * 2.4, 1.8, 2.6, a + Math.PI / 2, j, 0.1); }
+    },
+    dahlia(c) {   // Dahlia coccinea, the wild dahlia and national flower of Mexico: eight broad ray florets round a yellow disc
+      petalRing(c, 50, 50, 8, 32, 9, -Math.PI / 2, 0, 4);
+      cut(c, () => { for (let k = 0; k < 8; k++) { const a = -Math.PI / 2 + k * Math.PI / 4; sline(c, [[50 + Math.cos(a) * 12, 50 + Math.sin(a) * 12], [50 + Math.cos(a) * 30, 50 + Math.sin(a) * 30]], 0.6); } blob(c, 50, 50, 10, 10, 0, 1, 0.02); });
+      for (let k = 0; k < 21; k++) { const a = k * 2.4, r = Math.sqrt(k) * 1.9; blob(c, 50 + Math.cos(a) * r, 50 + Math.sin(a) * r, 1, 1, 0, k, 0); }
+    },
+    cempasuchil(c) {   // Tagetes erecta: a dense pompom of ruffled orange florets (the flower of the Day of the Dead), deeply cut leaves
+      for (let ring = 4; ring >= 0; ring--) { const n = 6 + ring * 3, r = 5 + ring * 7; for (let k = 0; k < n; k++) { const a = k * 2 * Math.PI / n + ring * 0.3; blob(c, 50 + Math.cos(a) * r, 40 + Math.sin(a) * r * 0.85, 5.6, 4.2, a, k + ring, 0.25); } }
+      cut(c, () => { for (let ring = 1; ring < 5; ring++) for (let k = 0; k < 6 + ring * 3; k++) { const a = k * 2 * Math.PI / (6 + ring * 3) + ring * 0.3, r = 5 + ring * 7; sline(c, [[50 + Math.cos(a) * (r - 2), 40 + Math.sin(a) * (r - 2) * 0.85], [50 + Math.cos(a) * (r + 2), 40 + Math.sin(a) * (r + 2) * 0.85]], 0.5); } });
+      stem(c, [[50, 74], [50, 97]], 2.2); pinnate(c, [50, 90], [28, 78], 4, 6, 1.8, 0.9); pinnate(c, [50, 88], [74, 76], 4, 6, 1.8, 0.9);
+    },
+    joshuaTree(c) {   // Yucca brevifolia: shaggy branching arms, each ending in a dense ball of stiff spiky leaves
+      stem(c, [[50, 96], [50, 64], [44, 46], [30, 30]], 6); stem(c, [[50, 64], [62, 50], [74, 34]], 5); stem(c, [[44, 46], [52, 30], [54, 20]], 4);
+      for (const [x, y] of [[30, 26], [74, 30], [54, 16]]) for (let k = 0; k < 14; k++) { const a = k * 2 * Math.PI / 14; leaf(c, x, y, 11, 1.8, a, 0); }
+      cut(c, () => { for (let k = 0; k < 8; k++) sline(c, [[47, 90 - k * 4], [53, 88 - k * 4]], 0.5); });
+    },
+    desertPupfish(c) {   // Cyprinodon macularius: a small, chunky, round-bodied fish; the breeding male blue with dark vertical bars and a dark tail band
+      fish(c, { L: 52, H: 19, x: 54, seed: 9, tail: 'round', tl: 0.26, dorsal: 1, anal: 0.9, sweep: 1, bands: [0.35, 0.15, -0.05, -0.25] });
+      cut(c, () => sline(c, [[20, 42], [20, 58]], 1.6));
+    },
+    gilaMonster(c) {   // Heloderma suspectum: a heavy lizard of bead-like scales in black and pink bands, a short fat tail ringed with black
+      c.beginPath(); c.moveTo(8, 52); c.bezierCurveTo(16, 42, 30, 42, 44, 42); c.bezierCurveTo(62, 40, 76, 42, 86, 46); c.quadraticCurveTo(96, 50, 86, 56); c.bezierCurveTo(70, 60, 50, 60, 36, 58); c.bezierCurveTo(24, 58, 14, 58, 8, 52); c.fill();
+      for (const [x, s] of [[30, 1], [64, 1]]) for (const d of [-1, 1]) stem(c, [[x, 52], [x + d * 2, 64], [x + d * 7, 68]], 3);
+      cut(c, () => { for (let k = 0; k < 26; k++) { const x = 12 + k * 2.9, y = 46 + ((k * 7) % 9) * 0.9; blob(c, x, y, 0.9, 0.9, 0, k, 0); } for (const x of [20, 40, 60]) sline(c, [[x, 43], [x + 2, 57]], 1.4); blob(c, 88, 49, 0.9, 0.9, 0, 1, 0); });
+    },
+    roadrunner(c) {   // Geococcyx californianus: a ground cuckoo with a shaggy crest, long heavy bill, streaked body and a long tail held high
+      blob(c, 48, 54, 16, 9, -0.2, 2, 0.04); blob(c, 66, 40, 6.5, 6, 0, 3, 0.04);
+      c.beginPath(); c.moveTo(70, 38); c.lineTo(92, 40); c.lineTo(70, 43); c.fill();
+      for (let k = 0; k < 5; k++) leaf(c, 64 - k, 35, 8 - k * 0.6, 1.6, -1.2 - k * 0.2, 0);
+      leaf(c, 36, 50, 36, 5, -2.7, 0.05); leaf(c, 36, 52, 32, 4, -2.55, 0.05);
+      for (const d of [-1, 1]) stem(c, [[50, 60], [50 + d * 4, 76], [52 + d * 8, 90]], 1.4);
+      cut(c, () => { blob(c, 68, 39, 1, 1, 0, 1, 0); for (let k = 0; k < 7; k++) sline(c, [[38 + k * 4, 50], [40 + k * 4, 56]], 0.5); });
+    },
+    // The Caribbean and the tropical Americas
+    lobsterClaw(c) {   // Heliconia rostrata: a hanging zigzag of boat-shaped red bracts tipped yellow, alternating down the stalk
+      stem(c, [[50, 4], [50, 50], [50, 96]], 2);
+      for (let k = 0; k < 8; k++) { const y = 10 + k * 10.5, s = k % 2 ? 1 : -1; c.beginPath(); c.moveTo(50, y); c.quadraticCurveTo(50 + s * 26, y + 2, 50 + s * 30, y + 16); c.quadraticCurveTo(50 + s * 16, y + 10, 50, y + 8); c.fill(); cut(c, () => sline(c, [[50 + s * 4, y + 5], [50 + s * 26, y + 13]], 0.6)); }
+    },
+    frangipani(c) {   // Plumeria rubra: five thick waxy petals overlapping in a pinwheel, each twisted one way
+      for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k * 2 * Math.PI / 5; c.save(); c.translate(50, 50); c.rotate(a); c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(10, -10, 38, -10, 40, 4); c.bezierCurveTo(36, 14, 14, 10, 0, 0); c.fill(); c.restore(); }
+      cut(c, () => { blob(c, 50, 50, 4.4, 4.4, 0, 1, 0); for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k * 2 * Math.PI / 5; sline(c, [[50 + Math.cos(a) * 6, 50 + Math.sin(a) * 6], [50 + Math.cos(a + 0.25) * 22, 50 + Math.sin(a + 0.25) * 22]], 0.6); } });
+    },
+    monsteraTrue(c) {   // Monstera deliciosa: a heart-based leaf deeply split to the midrib, with rows of holes (fenestrations) between the splits
+      blob(c, 50, 48, 38, 36, 0, 2, 0.02);
+      cut(c, () => { for (const s of [-1, 1]) for (let k = 0; k < 4; k++) { const y = 24 + k * 13; sline(c, [[50 + s * 24, y - 6], [50 + s * 42, y - 14]], 3); blob(c, 50 + s * 12, y + 2, 2.6, 4, s * 0.6, k, 0.1); } blob(c, 50, 86, 6, 6, 0, 1, 0); });
+      stem(c, [[50, 82], [50, 98]], 2.4);
+      cut(c, () => sline(c, [[50, 82], [50, 14]], 1));
+    },
+    royalPalm(c) {   // Roystonea regia: a smooth grey trunk swelling at the middle, a green crownshaft, and arching feather-leaves
+      c.beginPath(); c.moveTo(46, 98); c.bezierCurveTo(42, 70, 46, 50, 47, 34); c.lineTo(53, 34); c.bezierCurveTo(54, 50, 58, 70, 54, 98); c.fill();
+      c.beginPath(); c.roundRect(46.5, 22, 7, 14, 2); c.fill();
+      for (const [a, L] of [[-2.6, 38], [-2.1, 36], [-1.57, 30], [-1.0, 36], [-0.5, 38], [2.7, 30], [0.4, 30]]) { const x1 = 50 + Math.cos(a) * L, y1 = 22 + Math.sin(a) * L + (Math.abs(a) > 1.8 || Math.abs(a) < 1 ? 14 : 0); stem(c, [[50, 22], [50 + Math.cos(a) * L * 0.6, 22 + Math.sin(a) * L * 0.6 - 4], [x1, y1]], 1.2); for (let k = 1; k < 9; k++) { const t = k / 9, x = 50 + (x1 - 50) * t, y = 22 + (y1 - 22) * t - Math.sin(t * Math.PI) * 4; stem(c, [[x, y], [x, y + 5]], 0.8); } }
+      cut(c, () => { for (let k = 0; k < 9; k++) sline(c, [[47, 92 - k * 6.5], [53, 92 - k * 6.5]], 0.5); });
+    },
+    passionflowerTrue(c) {   // Passiflora edulis: ten petals and sepals, a crown (corona) of wavy filaments banded purple and white, five stamens and three styles above
+      petalRing(c, 50, 50, 10, 36, 6.4, -Math.PI / 2, 0, 2);
+      cut(c, () => blob(c, 50, 50, 24, 24, 0, 1, 0));
+      for (let k = 0; k < 40; k++) { const a = k * 2 * Math.PI / 40; stem(c, [[50 + Math.cos(a) * 8, 50 + Math.sin(a) * 8], [50 + Math.cos(a + 0.06) * 16, 50 + Math.sin(a + 0.06) * 16], [50 + Math.cos(a) * 23, 50 + Math.sin(a) * 23]], 0.8); }
+      cut(c, () => blob(c, 50, 50, 7, 7, 0, 2, 0));
+      for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k * 2 * Math.PI / 5; leaf(c, 50, 50, 8, 2.6, a, 0); }
+      for (let k = 0; k < 3; k++) { const a = -Math.PI / 2 + k * 2 * Math.PI / 3 + Math.PI / 3; stem(c, [[50, 50], [50 + Math.cos(a) * 9, 50 + Math.sin(a) * 9]], 1); blob(c, 50 + Math.cos(a) * 10, 50 + Math.sin(a) * 10, 1.8, 1.8, 0, k, 0); }
+    },
+    pineappleTrue(c) {   // Ananas comosus: a fruit of fused berries in interlocking spirals (the eyes, each with a tiny bract), crowned with stiff toothed leaves
+      blob(c, 50, 66, 20, 27, 0, 4, 0.02);
+      cut(c, () => { for (let i = -6; i <= 6; i++) { sline(c, [[30 + i * 6, 42], [58 + i * 6, 94]], 0.7); sline(c, [[70 + i * 6, 42], [42 + i * 6, 94]], 0.7); } });
+      for (let k = 0; k < 11; k++) { const a = -Math.PI / 2 + (k - 5) * 0.2; leaf(c, 50, 40, 32 - Math.abs(k - 5) * 3, 3.4, a, (k - 5) * 0.02); }
+    },
+    lignumVitae(c) {   // Guaiacum officinale, national flower of Jamaica: small pinnate leaves and five-petalled blue flowers on long stalks
+      pinnate(c, [20, 80], [50, 54], 2, 10, 4.6, 1.1, false); pinnate(c, [80, 82], [56, 58], 2, 10, 4.6, 1.1, false);
+      for (const [x, y] of [[36, 30], [62, 24], [50, 44]]) { stem(c, [[50, 60], [x, y + 6]], 0.8); petalRing(c, x, y, 5, 8, 3.4, -Math.PI / 2, 0, 1); cut(c, () => blob(c, x, y, 1.6, 1.6, 0, 1, 0)); }
+    },
+    queenAngelfish(c) {   // Holacanthus ciliaris: a tall, flat body, a blue-ringed dark crown on the forehead, dorsal and anal fins drawn out in long trails
+      fish(c, { L: 48, H: 22, x: 56, seed: 8, tail: 'fan', tl: 0.36, dorsal: 1.8, anal: 1.7, sweep: 1.3, dx: -0.1 });
+      cut(c, () => { blob(c, 68, 38, 3.4, 3.4, 0, 1, 0); for (let k = 0; k < 6; k++) sline(c, [[40 + k * 4, 40], [42 + k * 4, 60]], 0.4); });
+      blob(c, 68, 38, 1.6, 1.6, 0, 2, 0);
+    },
+    hawksbill(c) {   // Eretmochelys imbricata: a narrow hawk-like beak, and overlapping (imbricate) shell plates with serrated rear edges
+      blob(c, 50, 52, 24, 30, 0, 2, 0.02);
+      cut(c, () => { for (let k = 0; k < 5; k++) { const y = 28 + k * 11; sline(c, [[42, y], [58, y]], 0.8); } sline(c, [[42, 26], [42, 80]], 0.8); sline(c, [[58, 26], [58, 80]], 0.8); for (let k = 0; k < 4; k++) for (const s of [-1, 1]) sline(c, [[50 + s * 8, 32 + k * 12], [50 + s * 22, 30 + k * 12]], 0.8); });
+      for (let k = 0; k < 9; k++) { const t = k / 8, a = Math.PI * 0.2 + t * Math.PI * 0.6; c.beginPath(); c.moveTo(50 + Math.cos(a) * 23, 52 + Math.sin(a) * 29); c.lineTo(50 + Math.cos(a + 0.08) * 27, 52 + Math.sin(a + 0.08) * 32); c.lineTo(50 + Math.cos(a + 0.16) * 23, 52 + Math.sin(a + 0.16) * 29); c.fill(); }
+      blob(c, 50, 18, 7, 8, 0, 3, 0.02); c.beginPath(); c.moveTo(46, 12); c.lineTo(50, 4); c.lineTo(54, 12); c.fill();
+      for (const s of [-1, 1]) { leaf(c, 50 + s * 18, 34, 28, 7, -Math.PI / 2 + s * 1.9, s * 0.2); leaf(c, 50 + s * 16, 74, 14, 5, Math.PI / 2 - s * 1.0, 0); }
+    },
+    greenIguana(c) {   // Iguana iguana: a crest of spines down the back, a hanging dewlap, the large round scale on the cheek, a long banded tail
+      c.beginPath(); c.moveTo(88, 40); c.bezierCurveTo(80, 34, 70, 36, 62, 40); c.bezierCurveTo(48, 44, 34, 46, 22, 50); c.bezierCurveTo(14, 54, 8, 62, 6, 74); c.bezierCurveTo(12, 64, 20, 58, 28, 56); c.bezierCurveTo(44, 54, 58, 54, 66, 50); c.bezierCurveTo(74, 48, 84, 50, 90, 46); c.fill();
+      c.beginPath(); c.moveTo(78, 46); c.quadraticCurveTo(80, 58, 72, 58); c.quadraticCurveTo(70, 52, 72, 48); c.fill();
+      for (let k = 0; k < 14; k++) { const x = 80 - k * 4, y = 37 + k * 0.9; c.beginPath(); c.moveTo(x - 1.6, y + 1); c.lineTo(x, y - 4); c.lineTo(x + 1.6, y + 1); c.fill(); }
+      for (const x of [40, 62]) for (const d of [-1, 1]) stem(c, [[x, 52], [x + d * 3, 62], [x + d * 7, 66]], 2);
+      cut(c, () => { blob(c, 76, 44, 2.2, 2.2, 0, 1, 0); blob(c, 84, 40, 0.9, 0.9, 0, 2, 0); for (const t of [0.3, 0.5, 0.7]) sline(c, [[22 - t * 14, 48 + t * 12], [26 - t * 14, 56 + t * 10]], 1); });
+    },
+    // South America
+    victoriaLily(c) {   // Victoria amazonica: a vast round floating leaf with an upturned rim and a notch, ribbed beneath; a white flower opening
+      c.beginPath(); c.ellipse(50, 66, 44, 16, 0, 0, Math.PI * 2); c.fill();
+      cut(c, () => { c.beginPath(); c.ellipse(50, 64, 40, 12.5, 0, 0, Math.PI * 2); c.fill(); });
+      c.beginPath(); c.ellipse(50, 66, 38, 11, 0, 0, Math.PI * 2); c.fill();
+      cut(c, () => { for (let k = 0; k < 14; k++) { const a = k * Math.PI / 7; sline(c, [[50, 66], [50 + Math.cos(a) * 36, 66 + Math.sin(a) * 10]], 0.5); } sline(c, [[86, 62], [94, 66]], 2); });
+      for (let k = 0; k < 9; k++) { const a = -Math.PI / 2 + (k - 4) * 0.3; leaf(c, 50, 50, 22 - Math.abs(k - 4) * 1.6, 4.6, a, 0); }
+    },
+    monkeyPuzzle(c) {   // Araucaria araucana: rope-like branches densely clad in stiff, sharp, overlapping triangular leaves in spirals
+      for (const [x0, y0, x1, y1] of [[50, 96, 50, 6], [50, 40, 18, 30], [50, 40, 82, 30], [50, 64, 14, 58], [50, 64, 86, 58]]) {
+        const L = Math.hypot(x1 - x0, y1 - y0), a = Math.atan2(y1 - y0, x1 - x0);
+        for (let k = 0; k < L / 3; k++) { const t = k / (L / 3), x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t, w = x0 === x1 ? 6 : 5; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a + s * 0.7) * w, y + Math.sin(a + s * 0.7) * w); c.lineTo(x + Math.cos(a) * 3, y + Math.sin(a) * 3); c.fill(); } }
+      }
+    },
+    cacaoPod(c) {   // Theobroma cacao: ridged, furrowed pods growing straight from the trunk, and the small flowers on cushions beside them
+      c.beginPath(); c.roundRect(14, 4, 14, 92, 4); c.fill();
+      blob(c, 56, 52, 18, 30, 0.35, 2, 0.02);
+      cut(c, () => { for (let k = -3; k <= 3; k++) sline(c, [[56 + k * 5 + 10, 26], [56 + k * 5.5, 52], [56 + k * 5 - 10, 78]], 0.8); });
+      stem(c, [[28, 34], [40, 34]], 2.4);
+      for (const [x, y] of [[32, 66], [34, 74]]) { stem(c, [[28, y], [x, y]], 0.8); petalRing(c, x + 2, y, 5, 3, 1.2, 0, 0, 0.5); }
+    },
+    ceibo(c) {   // Erythrina crista-galli, national flower of Argentina and Uruguay: fleshy crimson flowers, the broad upper petal folded like a keel, on a long raceme
+      stem(c, [[50, 96], [50, 50], [52, 6]], 2);
+      for (let k = 0; k < 6; k++) { const y = 18 + k * 13, s = k % 2 ? 1 : -1; stem(c, [[50, y], [50 + s * 6, y - 2]], 0.9); c.beginPath(); c.moveTo(50 + s * 6, y - 2); c.bezierCurveTo(50 + s * 24, y - 14, 50 + s * 34, y - 4, 50 + s * 30, y + 6); c.bezierCurveTo(50 + s * 22, y + 4, 50 + s * 14, y + 2, 50 + s * 6, y - 2); c.fill(); cut(c, () => sline(c, [[50 + s * 10, y - 1], [50 + s * 28, y + 2]], 0.6)); }
+      for (const s of [-1, 1]) for (let k = 0; k < 3; k++) leaf(c, 50, 88, 16, 6, -Math.PI / 2 + s * (0.9 + k * 0.5), 0);
+    },
+    cantuta(c) {   // Cantua buxifolia, national flower of Peru and Bolivia: hanging, long, narrow tubular flowers flaring into five lobes
+      stem(c, [[8, 18], [50, 12], [92, 18]], 2);
+      for (const [x, L] of [[24, 62], [40, 74], [58, 70], [76, 58]]) { stem(c, [[x, 14], [x, 20]], 1); c.beginPath(); c.moveTo(x - 2.4, 20); c.lineTo(x - 1.6, 20 + L * 0.7); c.lineTo(x - 7, 20 + L); c.lineTo(x + 7, 20 + L); c.lineTo(x + 1.6, 20 + L * 0.7); c.lineTo(x + 2.4, 20); c.fill(); cut(c, () => { for (const d of [-3.5, 0, 3.5]) sline(c, [[x + d * 0.4, 20 + L * 0.82], [x + d, 20 + L - 0.5]], 0.5); }); blob(c, x, 22, 3, 3.6, 0, x, 0.05); }
+    },
+    quinoa(c) {   // Chenopodium quinoa: a dense, clustered panicle of tiny grains atop the stalk; goosefoot-shaped leaves
+      stem(c, [[50, 97], [50, 56], [50, 8]], 2.2);
+      for (let k = 0; k < 14; k++) { const y = 10 + k * 3.4, w = 4 + Math.sin(k / 13 * Math.PI) * 13; for (const s of [-1, 1]) for (let j = 0; j < 3; j++) blob(c, 50 + s * (w * (0.4 + j * 0.3)), y + j * 0.6, 2.2, 1.9, 0, k * 3 + j + s, 0.2); }
+      for (const [y, s] of [[66, -1], [74, 1], [84, -1]]) { c.save(); c.translate(50, y); c.scale(s, 1); shell(c, [[0, 0], [10, -6], [20, -8], [26, -4], [22, 0], [26, 4], [16, 6], [8, 4]]); c.restore(); }
+    },
+    lapacho(c) {   // Handroanthus impetiginosus: clusters of pink trumpet flowers, each with a yellow throat, on bare branches
+      stem(c, [[50, 96], [50, 66], [34, 48]], 3); stem(c, [[50, 66], [66, 50]], 2.4);
+      for (const [cx, cy] of [[34, 40], [66, 42]]) for (let k = 0; k < 6; k++) { const a = -Math.PI / 2 + (k - 2.5) * 0.55, x = cx + Math.cos(a) * 14, y = cy + Math.sin(a) * 14; c.beginPath(); c.moveTo(cx + Math.cos(a) * 3, cy + Math.sin(a) * 3); c.lineTo(x - Math.sin(a) * 5, y + Math.cos(a) * 5); c.lineTo(x + Math.sin(a) * 5, y - Math.cos(a) * 5); c.fill(); blob(c, x + Math.cos(a) * 2, y + Math.sin(a) * 2, 5, 4, a, k, 0.15); cut(c, () => blob(c, x, y, 1.6, 1.4, 0, 1, 0)); }
+    },
+    redBelliedPiranha(c) {   // Pygocentrus nattereri: a deep, compressed body, blunt head with a jutting jaw of triangular teeth, an adipose fin, the belly red
+      fish(c, { L: 56, H: 21, seed: 9, tl: 0.3, dorsal: 0.9, anal: 1.1, jaw: 1, second: 1 });
+      cut(c, () => { for (let k = 0; k < 4; k++) { c.beginPath(); c.moveTo(80 + k * 1.6, 54); c.lineTo(80.8 + k * 1.6, 51.5); c.lineTo(81.6 + k * 1.6, 54); c.fill(); } for (let k = 0; k < 12; k++) blob(c, 40 + (k % 4) * 8, 40 + Math.floor(k / 4) * 5, 0.8, 0.8, 0, k, 0); });
+    },
+    blueMorpho(c) {   // Morpho menelaus: broad wings, the upper side brilliant blue edged in black, the forewing with white spots near the tip
+      for (const s of [-1, 1]) { c.beginPath(); c.moveTo(50 + s * 2, 44); c.bezierCurveTo(50 + s * 18, 20, 50 + s * 38, 14, 50 + s * 46, 20); c.bezierCurveTo(50 + s * 44, 36, 50 + s * 34, 46, 50 + s * 4, 50); c.fill(); c.beginPath(); c.moveTo(50 + s * 3, 50); c.bezierCurveTo(50 + s * 26, 48, 50 + s * 40, 60, 50 + s * 34, 76); c.bezierCurveTo(50 + s * 26, 86, 50 + s * 12, 80, 50 + s * 3, 62); c.fill(); cut(c, () => { c.beginPath(); c.moveTo(50 + s * 5, 46); c.bezierCurveTo(50 + s * 18, 28, 50 + s * 32, 24, 50 + s * 38, 26); c.bezierCurveTo(50 + s * 34, 38, 50 + s * 24, 46, 50 + s * 6, 49); c.fill(); c.beginPath(); c.moveTo(50 + s * 6, 52); c.bezierCurveTo(50 + s * 22, 52, 50 + s * 32, 60, 50 + s * 28, 72); c.bezierCurveTo(50 + s * 22, 78, 50 + s * 12, 74, 50 + s * 6, 62); c.fill(); }); c.beginPath(); c.moveTo(50 + s * 6, 47); c.bezierCurveTo(50 + s * 18, 32, 50 + s * 28, 30, 50 + s * 32, 31); c.bezierCurveTo(50 + s * 30, 38, 50 + s * 22, 45, 50 + s * 6, 49); c.fill(); c.beginPath(); c.moveTo(50 + s * 7, 54); c.bezierCurveTo(50 + s * 20, 55, 50 + s * 26, 62, 50 + s * 24, 69); c.bezierCurveTo(50 + s * 18, 72, 50 + s * 12, 69, 50 + s * 7, 61); c.fill(); for (const [x, y] of [[40, 22], [36, 26]]) cut(c, () => blob(c, 50 + s * x, y, 1.4, 1.4, 0, 1, 0)); }
+      blob(c, 50, 52, 2.2, 15, 0, 1, 0.04); for (const s of [-1, 1]) stem(c, [[50 + s, 38], [50 + s * 6, 26], [50 + s * 8, 18]], 0.9);
+    },
+    poisonDartFrog(c) {   // Dendrobates tinctorius: a small frog in bold blotches, the toes ending in round adhesive discs
+      blob(c, 50, 52, 18, 22, 0, 2, 0.03); blob(c, 50, 32, 13, 9, 0, 3, 0.03);
+      for (const s of [-1, 1]) { blob(c, 50 + s * 8, 26, 4, 4, 0, s, 0); stem(c, [[50 + s * 14, 40], [50 + s * 24, 46], [50 + s * 28, 36]], 3); for (const d of [-1, 0, 1]) { stem(c, [[50 + s * 28, 36], [50 + s * (30 + d * 3), 28 + Math.abs(d)]], 1.2); blob(c, 50 + s * (30 + d * 3), 27 + Math.abs(d), 1.6, 1.6, 0, d, 0); } stem(c, [[50 + s * 14, 66], [50 + s * 28, 76], [50 + s * 22, 88]], 3.4); for (const d of [-1, 0, 1]) { stem(c, [[50 + s * 22, 88], [50 + s * (20 + d * 4), 95]], 1.2); blob(c, 50 + s * (20 + d * 4), 95.5, 1.6, 1.6, 0, d, 0); } }
+      cut(c, () => { blob(c, 50, 48, 6, 10, 0, 1, 0.1); blob(c, 41, 60, 3.4, 5, 0.3, 2, 0.1); blob(c, 59, 62, 3.4, 5, -0.3, 3, 0.1); for (const s of [-1, 1]) blob(c, 50 + s * 8, 26, 1.6, 1.6, 0, s, 0); });
+    },
+  });
+  Object.assign(PLANTS, {
+    // Northern Europe
+    englishOak(c) {   // Quercus robur: rounded lobes, ear-like lobes (auricles) at the base of a very short stalk; acorns on long stalks
+      const R = [[50, 8], [55, 9], [57, 16], [54, 20], [58, 24], [64, 22], [66, 30], [59, 36], [63, 40], [70, 40], [71, 50], [62, 54], [62, 60], [56, 66], [54, 72], [53, 74], [50, 75]];
+      shell(c, mirror(R)); for (const s of [1, -1]) for (const [x, y, r] of [[55, 13, 3.6], [63, 26, 4.4], [67, 45, 5]]) blob(c, 50 + s * (x - 50), y, r, r * 0.9, 0, x, 0.04);
+      for (const s of [-1, 1]) blob(c, 50 + s * 4, 74, 2.6, 2, 0, s, 0);
+      cut(c, () => { sline(c, [[50, 74], [50, 12]], 0.8); for (const [x, y, yy] of [[55, 13, 18], [63, 26, 30], [67, 45, 48]]) for (const s of [1, -1]) sline(c, [[50, yy], [50 + s * (x - 50), y]], 0.5); });
+      stem(c, [[50, 76], [56, 84], [70, 86]], 1.2); for (const [x, y] of [[72, 92], [80, 86]]) { blob(c, x, y, 3.4, 5, 0.3, x, 0.02); c.beginPath(); c.ellipse(x - 1, y - 4, 4, 2.2, 0.3, 0, Math.PI * 2); c.fill(); stem(c, [[70, 86], [x - 1, y - 5]], 0.8); }
+    },
+    silverBirch(c) {   // Betula pendula: drooping twigs, triangular double-toothed leaves, and long hanging catkins
+      stem(c, [[20, 4], [40, 30], [56, 64], [64, 96]], 1.4); stem(c, [[40, 30], [70, 40], [84, 60]], 1);
+      for (const [x, y, a] of [[30, 20, 2.4], [48, 44, 0.6], [58, 72, 2.6], [70, 42, 1.4], [82, 58, 0.9]]) { c.save(); c.translate(x, y); c.rotate(a); shell(c, [[0, 0], [12, -9], [16, 0], [12, 9]]); cut(c, () => { sline(c, [[1, 0], [14, 0]], 0.5); for (let k = 1; k < 4; k++) for (const s of [-1, 1]) sline(c, [[k * 3.4, 0], [k * 3.4 + 2.6, s * 3.6]], 0.4); }); c.restore(); }
+      for (const [x, y] of [[44, 34], [62, 46]]) { c.beginPath(); c.roundRect(x - 2.4, y, 4.8, 30, 2.4); c.fill(); cut(c, () => { for (let k = 1; k < 10; k++) sline(c, [[x - 2.4, y + k * 3], [x + 2.4, y + k * 3 + 1]], 0.5); }); }
+    },
+    heather(c) {   // Calluna vulgaris: wiry stems with tiny scale-like leaves, and spikes of small bell flowers
+      for (const [x0, x1] of [[50, 30], [50, 50], [50, 70]]) { stem(c, [[50, 96], [(x0 + x1) / 2, 70], [x1, 12]], 1.4); for (let k = 0; k < 12; k++) { const y = 16 + k * 4.6, x = x1 + (50 - x1) * (y - 12) / 84; for (const s of [-1, 1]) blob(c, x + s * 2.6, y, 2, 1.6, 0, k + s, 0.15); } }
+    },
+    bluebell(c) {   // Hyacinthoides non-scripta: a nodding stem with all its narrow bells hanging to one side, petal tips curled back
+      stem(c, [[40, 97], [42, 50], [50, 20], [64, 10]], 1.8);
+      for (let k = 0; k < 7; k++) { const t = 0.2 + k * 0.11, x = 42 + t * 22 + Math.sin(t * 3) * 4, y = 16 + k * 9; stem(c, [[x - 6, y - 6], [x, y - 2]], 0.8); c.beginPath(); c.moveTo(x - 3, y - 2); c.lineTo(x - 4, y + 9); c.quadraticCurveTo(x, y + 13, x + 4, y + 9); c.lineTo(x + 3, y - 2); c.fill(); for (const d of [-1, 1]) stem(c, [[x + d * 3.8, y + 9], [x + d * 6, y + 8]], 0.9); }
+      for (const a of [-1.9, -1.3]) leaf(c, 40, 97, 44, 3.2, a, 0.1);
+    },
+    scotsPine(c) {   // Pinus sylvestris: needles in pairs, twisted, blue-green; a small pointed cone with knobbed scales; orange upper bark
+      stem(c, [[14, 60], [50, 44], [88, 36]], 2.4);
+      for (let k = 0; k < 9; k++) { const t = 0.08 + k * 0.1, x = 14 + t * 74, y = 60 - t * 24; for (const s of [-1, 1]) stem(c, [[x, y], [x + s * 3 + 2, y - 8], [x + s * 6 + 4, y - 16]], 0.9); }
+      blob(c, 58, 66, 7, 11, 0.15, 2, 0.03); cut(c, () => { for (let r = 0; r < 4; r++) for (let k = -1; k <= 1; k++) blob(c, 58 + k * 4 + (r % 2) * 2, 59 + r * 4.6, 1, 0.8, 0, r + k, 0); });
+      stem(c, [[58, 55], [56, 47]], 1.4);
+    },
+    flyAgaric(c) {   // Amanita muscaria: a red cap scattered with white warts, white gills, a skirt-like ring and a bulbous base with rings of volva
+      c.beginPath(); c.moveTo(12, 46); c.bezierCurveTo(14, 18, 86, 18, 88, 46); c.quadraticCurveTo(50, 40, 12, 46); c.fill();
+      cut(c, () => { for (const [x, y, r] of [[30, 34, 2.4], [42, 26, 2], [56, 26, 2.6], [70, 34, 2.2], [50, 36, 1.8], [36, 42, 1.6], [64, 42, 1.6], [80, 42, 1.4], [22, 42, 1.4]]) blob(c, x, y, r, r * 0.8, 0, x, 0.2); });
+      c.beginPath(); c.moveTo(44, 46); c.lineTo(42, 86); c.quadraticCurveTo(50, 98, 58, 86); c.lineTo(56, 46); c.fill();
+      c.beginPath(); c.moveTo(40, 58); c.quadraticCurveTo(50, 54, 60, 58); c.lineTo(58, 64); c.quadraticCurveTo(50, 62, 42, 64); c.fill();
+      cut(c, () => { for (let k = 0; k < 3; k++) sline(c, [[43, 84 + k * 3], [57, 84 + k * 3]], 0.6); for (let k = -5; k <= 5; k++) sline(c, [[50 + k * 6, 45], [50 + k * 1.2, 47]], 0.4); });
+    },
+    rowan(c) {   // Sorbus aucuparia: pinnate leaves of toothed leaflets, and flat-topped clusters of orange-red berries
+      pinnate(c, [14, 94], [40, 58], 5, 10, 3, 1.2); pinnate(c, [86, 94], [62, 60], 5, 10, 3, 1.2);
+      for (let k = 0; k < 15; k++) { const a = k * 2.4, r = 3 + Math.sqrt(k) * 5; blob(c, 50 + Math.cos(a) * r, 28 + Math.sin(a) * r * 0.6, 3.4, 3.2, 0, k, 0.03); cut(c, () => blob(c, 50 + Math.cos(a) * r, 28 + Math.sin(a) * r * 0.6 - 1.6, 0.6, 0.6, 0, 1, 0)); }
+      stem(c, [[50, 40], [50, 60]], 1.4);
+    },
+    atlanticHerring(c) {   // Clupea harengus: a slim silver fish, a single dorsal fin mid-back, deeply forked tail, a keeled belly and no lateral line
+      fish(c, { L: 70, H: 12, seed: 6, dorsal: 0.9, anal: 0.45, tl: 0.32, dx: 0 });
+      cut(c, () => { for (let k = 0; k < 6; k++) sline(c, [[34 + k * 6, 46], [37 + k * 6, 54]], 0.4); });
+    },
+    honeyBee(c) {   // Apis mellifera: a hairy thorax, banded abdomen, two pairs of veined wings, elbowed antennae, pollen baskets on the hind legs
+      blob(c, 50, 64, 9, 16, 0, 2, 0.02); blob(c, 50, 40, 9, 9, 0, 3, 0.04); blob(c, 50, 26, 7, 6, 0, 4, 0.02);
+      cut(c, () => { for (let k = 0; k < 4; k++) sline(c, [[42, 58 + k * 6], [58, 58 + k * 6]], 1.6); });
+      for (const s of [-1, 1]) { c.save(); c.translate(50 + s * 6, 38); c.scale(s, 1); c.beginPath(); c.ellipse(16, -10, 18, 7, -0.5, 0, Math.PI * 2); c.fill(); c.beginPath(); c.ellipse(14, 2, 12, 5, -0.15, 0, Math.PI * 2); c.fill(); cut(c, () => { sline(c, [[2, -2], [16, -12], [30, -18]], 0.5); sline(c, [[8, -6], [20, -4], [28, -12]], 0.4); sline(c, [[2, 1], [22, 1]], 0.4); }); c.restore(); stem(c, [[50 + s * 3, 22], [50 + s * 8, 14], [50 + s * 14, 12]], 0.9); for (const [y, L] of [[44, 10], [48, 12], [52, 16]]) stem(c, [[50 + s * 7, y], [50 + s * (7 + L), y + L * 0.8]], 1); blob(c, 50 + s * 18, 63, 2.6, 3.4, 0, s, 0); }
+    },
+    hedgehog(c) {   // Erinaceus europaeus: a dome of spines, a pointed snout with a dark nose, small round ears, short legs
+      for (let k = 0; k < 60; k++) { const a = Math.PI + (k / 59) * Math.PI, r = 30 + (k % 3) * 2.4; stem(c, [[52 + Math.cos(a) * 18, 64 + Math.sin(a) * 16], [52 + Math.cos(a) * r, 64 + Math.sin(a) * (r - 4)]], 1.2); }
+      blob(c, 52, 62, 28, 16, 0, 2, 0.04);
+      c.beginPath(); c.moveTo(74, 56); c.quadraticCurveTo(88, 60, 94, 66); c.quadraticCurveTo(84, 72, 72, 72); c.fill(); blob(c, 94, 66, 1.8, 1.8, 0, 1, 0);
+      cut(c, () => { blob(c, 82, 62, 1.2, 1.2, 0, 1, 0); }); blob(c, 76, 54, 2.6, 2.6, 0, 3, 0);
+      for (const x of [36, 48, 64, 72]) stem(c, [[x, 74], [x, 80]], 2.4);
+    },
+    // The Alps
+    edelweiss(c) {   // Leontopodium nivale: a star of thick white-woolly bracts round a tight cluster of small yellow flower heads
+      for (let k = 0; k < 9; k++) { const a = -Math.PI / 2 + k * 2 * Math.PI / 9 + (k % 2) * 0.1, L = 26 + (k % 3) * 5; leaf(c, 50, 46, L, 7, a, 0.04); }
+      cut(c, () => { for (let k = 0; k < 9; k++) { const a = -Math.PI / 2 + k * 2 * Math.PI / 9; for (let j = 0; j < 4; j++) blob(c, 50 + Math.cos(a) * (12 + j * 4), 46 + Math.sin(a) * (12 + j * 4), 0.7, 0.7, 0, j, 0); } blob(c, 50, 46, 10, 10, 0, 1, 0.05); });
+      for (const [x, y] of [[50, 46], [45, 42], [55, 42], [45, 50], [55, 50]]) { blob(c, x, y, 3.2, 3.2, 0, x + y, 0.1); cut(c, () => blob(c, x, y, 0.8, 0.8, 0, 1, 0)); }
+      stem(c, [[50, 60], [50, 97]], 1.8);
+    },
+    trumpetGentian(c) {   // Gentiana acaulis: one huge deep-blue trumpet held almost on the ground, five pointed lobes, speckled green inside
+      c.beginPath(); c.moveTo(42, 88); c.bezierCurveTo(40, 64, 28, 40, 24, 16); c.lineTo(76, 16); c.bezierCurveTo(72, 40, 60, 64, 58, 88); c.fill();
+      for (let k = 0; k < 5; k++) { const x = 26 + k * 12; c.beginPath(); c.moveTo(x - 6, 18); c.lineTo(x, 6); c.lineTo(x + 6, 18); c.fill(); }
+      cut(c, () => { c.beginPath(); c.ellipse(50, 18, 22, 4, 0, 0, Math.PI * 2); c.fill(); for (let k = 0; k < 5; k++) sline(c, [[30 + k * 10, 24], [44 + k * 3, 80]], 0.6); });
+      for (let k = 0; k < 6; k++) blob(c, 38 + k * 5, 18 + (k % 2), 0.9, 0.9, 0, k, 0);
+      for (const s of [-1, 1]) leaf(c, 50, 94, 26, 8, -Math.PI / 2 + s * 1.25, s * 0.1);
+    },
+    alpenrose(c) {   // Rhododendron ferrugineum: leathery leaves rust-brown beneath, and clusters of funnel-shaped pink-red flowers
+      for (const a of [-2.6, -2.1, -1.0, -0.5, 2.4, 0.7]) leaf(c, 50, 64, 24, 6, a, 0.05);
+      stem(c, [[50, 64], [50, 97]], 2.2);
+      for (let k = 0; k < 7; k++) { const a = -Math.PI / 2 + (k - 3) * 0.42, x = 50 + Math.cos(a) * 18, y = 46 + Math.sin(a) * 18; c.beginPath(); c.moveTo(50 + Math.cos(a) * 4, 46 + Math.sin(a) * 4); c.lineTo(x - Math.sin(a) * 5, y + Math.cos(a) * 5); c.lineTo(x + Math.sin(a) * 5, y - Math.cos(a) * 5); c.fill(); petalRing(c, x, y, 5, 4, 2.4, a, 0, 0); }
+    },
+    swissStonePine(c) {   // Pinus cembra: needles in fives; a squat, egg-shaped purple cone that never opens, its seeds spread by nutcrackers
+      stem(c, [[10, 30], [50, 34], [90, 30]], 2);
+      for (let k = 0; k < 7; k++) { const x = 16 + k * 11; for (let j = 0; j < 5; j++) { const a = -Math.PI / 2 + (j - 2) * 0.22; stem(c, [[x, 33], [x + Math.cos(a) * 12, 33 + Math.sin(a) * 12], [x + Math.cos(a) * 22, 33 + Math.sin(a) * 22]], 0.7); } }
+      blob(c, 50, 64, 14, 18, 0, 2, 0.02); cut(c, () => { for (let r = 0; r < 6; r++) for (let k = -2; k <= 2; k++) { const y = 52 + r * 5, w = 12 - Math.abs(r - 2.5) * 2; sline(c, [[50 + k * w * 0.35 - 2, y], [50 + k * w * 0.35, y + 2], [50 + k * w * 0.35 + 2, y]], 0.6); } });
+    },
+    soldanella(c) {   // Soldanella alpina: violet bells pushing up through the snow, their mouths deeply fringed; round, leathery leaves
+      for (const [x, y, h] of [[38, 30, 44], [62, 22, 50]]) { stem(c, [[50, 96], [x, y + 20], [x, y]], 1.2); c.beginPath(); c.moveTo(x - 3, y); c.lineTo(x - 10, y + 16); c.lineTo(x + 10, y + 16); c.lineTo(x + 3, y); c.fill(); for (let k = 0; k < 9; k++) stem(c, [[x - 9 + k * 2.25, y + 15], [x - 10 + k * 2.5, y + 22]], 0.7); }
+      for (const [x, s] of [[34, -1], [66, 1]]) { blob(c, x, 86, 12, 8, 0, x, 0.03); cut(c, () => blob(c, x - s * 10, 86, 3, 2, 0, 1, 0)); }
+    },
+    europeanLarch(c) {   // Larix decidua: soft needles in tufts on short shoots (the only European conifer to drop them), small upright cones
+      stem(c, [[8, 54], [50, 48], [92, 56]], 2.2);
+      for (const x of [18, 36, 64, 82]) for (let k = 0; k < 13; k++) { const a = -Math.PI / 2 + (k - 6) * 0.2; stem(c, [[x, 50], [x + Math.cos(a) * 12, 50 + Math.sin(a) * 12]], 0.6); }
+      for (const x of [27, 50, 73]) { blob(c, x, 62, 5, 6.5, 0, x, 0.03); cut(c, () => { for (let r = 0; r < 3; r++) sline(c, [[x - 4, 58 + r * 3.5], [x, 60 + r * 3.5], [x + 4, 58 + r * 3.5]], 0.6); }); stem(c, [[x, 50], [x, 56]], 1); }
+    },
+    carlineThistle(c) {   // Carlina acaulis: a stemless silver thistle flat on the ground, a ring of shining papery bracts round the flower disc, spiny leaves
+      for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6 + 0.26; c.save(); c.translate(50, 52); c.rotate(a); shell(c, [[0, -4], [30, -9], [38, -14], [42, -6], [46, 0], [42, 6], [38, 14], [30, 9], [0, 4]]); c.restore(); }
+      for (let k = 0; k < 22; k++) { const a = k * 2 * Math.PI / 22; leaf(c, 50, 52, 26, 3, a, 0); }
+      cut(c, () => blob(c, 50, 52, 15, 15, 0, 1, 0)); blob(c, 50, 52, 12, 12, 0, 2, 0.02);
+      cut(c, () => { for (let k = 0; k < 30; k++) { const a = k * 2.4, r = Math.sqrt(k) * 2; blob(c, 50 + Math.cos(a) * r, 52 + Math.sin(a) * r, 0.8, 0.8, 0, k, 0); } });
+    },
+    brownTrout(c) {   // Salmo trutta: black and red spots, the red ones ringed in pale halos; an adipose fin, a near-square tail
+      fish(c, { L: 68, H: 13.5, seed: 2, tl: 0.26, second: 1, jaw: 1 });
+      cut(c, () => { for (const [x, y] of [[30, 46], [38, 44], [46, 46], [54, 44], [62, 47], [42, 52], [50, 51], [58, 52], [34, 50], [66, 50]]) blob(c, x, y, 2.2, 2.2, 0, x, 0); });
+      for (const [x, y] of [[30, 46], [38, 44], [46, 46], [54, 44], [62, 47], [42, 52], [50, 51], [58, 52], [34, 50], [66, 50]]) blob(c, x, y, 1.2, 1.2, 0, y, 0);
+    },
+    alpineIbex(c) {   // Capra ibex: a stocky wild goat, the male's huge backward-sweeping horns ridged with knots, a short beard
+      blob(c, 46, 56, 24, 12, 0, 2, 0.03); blob(c, 74, 44, 7, 8, 0.4, 3, 0.03); c.beginPath(); c.moveTo(76, 48); c.lineTo(84, 56); c.lineTo(78, 58); c.fill();
+      c.lineWidth = 4.6; c.strokeStyle = '#000'; c.lineCap = 'round'; c.beginPath(); c.moveTo(72, 38); c.bezierCurveTo(64, 20, 48, 12, 34, 20); c.stroke();
+      cut(c, () => { for (let k = 0; k < 9; k++) { const t = 0.1 + k * 0.1, x = 72 * (1 - t) ** 3 + 3 * 64 * t * (1 - t) ** 2 + 3 * 48 * t * t * (1 - t) + 34 * t ** 3, y = 38 * (1 - t) ** 3 + 3 * 20 * t * (1 - t) ** 2 + 3 * 12 * t * t * (1 - t) + 20 * t ** 3; blob(c, x, y, 2.6, 0.5, -Math.PI / 4 - t, k, 0); } });
+      stem(c, [[80, 56], [79, 62]], 1.2); for (const x of [30, 38, 56, 64]) stem(c, [[x, 64], [x, 90]], 2.6); stem(c, [[22, 52], [20, 48]], 2);
+    },
+    apollo(c) {   // Parnassius apollo: white, almost translucent wings with black spots on the fore, and red eyespots ringed in black on the hind
+      for (const s of [-1, 1]) { c.beginPath(); c.moveTo(50 + s * 2, 42); c.bezierCurveTo(50 + s * 16, 20, 50 + s * 38, 16, 50 + s * 44, 22); c.bezierCurveTo(50 + s * 42, 36, 50 + s * 32, 44, 50 + s * 4, 48); c.fill(); c.beginPath(); c.moveTo(50 + s * 3, 50); c.bezierCurveTo(50 + s * 24, 48, 50 + s * 38, 58, 50 + s * 32, 74); c.bezierCurveTo(50 + s * 24, 84, 50 + s * 10, 78, 50 + s * 3, 62); c.fill();
+        cut(c, () => { c.beginPath(); c.moveTo(50 + s * 5, 43); c.bezierCurveTo(50 + s * 18, 24, 50 + s * 34, 21, 50 + s * 40, 25); c.bezierCurveTo(50 + s * 38, 34, 50 + s * 30, 42, 50 + s * 6, 46); c.fill(); c.beginPath(); c.moveTo(50 + s * 6, 52); c.bezierCurveTo(50 + s * 22, 51, 50 + s * 34, 59, 50 + s * 29, 72); c.bezierCurveTo(50 + s * 22, 79, 50 + s * 12, 74, 50 + s * 6, 61); c.fill(); });
+        for (const [x, y, r] of [[22, 30, 2.6], [32, 28, 2.2], [16, 38, 2]]) blob(c, 50 + s * x, y, r, r, 0, x, 0); for (const [x, y] of [[18, 58], [24, 68]]) { blob(c, 50 + s * x, y, 4.6, 4.6, 0, x, 0); cut(c, () => blob(c, 50 + s * x, y, 3.2, 3.2, 0, 1, 0)); blob(c, 50 + s * x, y, 2, 2, 0, y, 0); } }
+      blob(c, 50, 52, 2.2, 15, 0, 1, 0.04); for (const s of [-1, 1]) { stem(c, [[50 + s, 38], [50 + s * 6, 26], [50 + s * 8, 18]], 0.9); blob(c, 50 + s * 8, 18, 1.3, 1.3, 0, 2, 0); }
+    },
+    // The Mediterranean
+    oliveBranch(c) {   // Olea europaea: narrow, leathery, grey-green leaves silvered beneath, in opposite pairs, and oval drupes
+      stem(c, [[10, 80], [50, 54], [90, 22]], 1.8);
+      for (let k = 0; k < 6; k++) { const t = 0.12 + k * 0.15, x = 10 + t * 80, y = 80 - t * 58; for (const s of [-1, 1]) leaf(c, x, y, 22 - k, 4, -0.62 + s * 0.95, s * 0.1); }
+      for (const [x, y] of [[40, 72], [48, 74], [64, 50]]) { stem(c, [[x - 2, y - 10], [x, y - 6]], 0.8); blob(c, x, y, 4.4, 6, 0.2, x, 0.02); cut(c, () => blob(c, x - 1.4, y - 2.4, 0.8, 1.2, 0.2, 1, 0)); }
+    },
+    frenchLavender(c) {   // Lavandula stoechas: a fat purple spike of tight flowers topped by tall petal-like bracts, the rabbit ears
+      for (const [x, a] of [[40, -0.15], [60, 0.15]]) { c.save(); c.translate(x, 54); c.rotate(a); stem(c, [[0, 44], [0, 6]], 1.4); c.beginPath(); c.roundRect(-6, -14, 12, 22, 6); c.fill(); cut(c, () => { for (let r = 0; r < 5; r++) for (const d of [-3, 0, 3]) blob(c, d + (r % 2) * 1.5, -11 + r * 4.4, 0.9, 0.9, 0, r, 0); }); for (const d of [-1, 0, 1]) leaf(c, d * 2, -13, 16, 4.4, -Math.PI / 2 + d * 0.3, 0); c.restore(); }
+      for (const s of [-1, 1]) leaf(c, 50, 96, 22, 2.6, -Math.PI / 2 + s * 1.1, 0);
+    },
+    figTrue(c) {   // Ficus carica: big rough leaves of three to five rounded lobes, and pear-shaped figs with an eye at the base
+      const R = [[50, 8], [57, 12], [59, 26], [66, 18], [76, 22], [76, 34], [68, 46], [78, 50], [76, 60], [62, 60], [56, 70], [50, 72]];
+      shell(c, mirror(R)); for (const s of [1, -1]) for (const [x, y, r] of [[56, 13, 4], [72, 24, 6], [74, 55, 5]]) blob(c, 50 + s * (x - 50), y, r, r, 0, x, 0.04);
+      cut(c, () => { for (const [x, y] of [[50, 12], [74, 24], [26, 24], [74, 56], [26, 56]]) sline(c, [[50, 70], [x, y]], 0.7); });
+      stem(c, [[50, 70], [50, 80]], 1.6); blob(c, 72, 86, 8, 9, 0, 3, 0.02); c.beginPath(); c.moveTo(68, 80); c.quadraticCurveTo(72, 70, 76, 80); c.fill(); cut(c, () => blob(c, 72, 93, 1.4, 1, 0, 1, 0));
+    },
+    italianCypress(c) {   // Cupressus sempervirens: a narrow dark flame of a tree, branches pressed upright, and round cones of shield-shaped scales
+      c.beginPath(); c.moveTo(50, 4); c.bezierCurveTo(60, 20, 64, 60, 58, 90); c.lineTo(42, 90); c.bezierCurveTo(36, 60, 40, 20, 50, 4); c.fill();
+      cut(c, () => { for (let k = 0; k < 16; k++) { const y = 12 + k * 5; sline(c, [[50 + (k % 2 ? 2 : -2), y], [50 + (k % 2 ? 7 : -7), y - 6]], 0.6); } });
+      stem(c, [[50, 90], [50, 97]], 2.4); blob(c, 76, 76, 6, 6, 0, 2, 0.02); cut(c, () => { sline(c, [[70, 76], [82, 76]], 0.6); sline(c, [[76, 70], [76, 82]], 0.6); });
+    },
+    stonePine(c) {   // Pinus pinea: an umbrella-crowned tree with long paired needles and heavy round cones holding pine nuts
+      c.beginPath(); c.moveTo(10, 40); c.bezierCurveTo(14, 20, 86, 20, 90, 40); c.quadraticCurveTo(50, 50, 10, 40); c.fill();
+      cut(c, () => { for (let k = 0; k < 9; k++) sline(c, [[16 + k * 8.5, 34 + Math.abs(k - 4) * 0.5], [20 + k * 8.5, 28]], 0.5); });
+      stem(c, [[50, 44], [46, 70], [50, 97]], 4); stem(c, [[48, 56], [32, 44]], 2.4); stem(c, [[48, 56], [66, 44]], 2.4);
+      blob(c, 74, 80, 9, 10, 0, 3, 0.02); cut(c, () => { for (let r = 0; r < 4; r++) for (let k = -1; k <= 1; k++) sline(c, [[74 + k * 5 - 2, 74 + r * 4], [74 + k * 5, 76 + r * 4], [74 + k * 5 + 2, 74 + r * 4]], 0.6); });
+    },
+    caperFlower(c) {   // Capparis spinosa: four white petals and a burst of long violet stamens; it grows from old walls and rock
+      petalRing(c, 50, 48, 4, 26, 12, -Math.PI / 4, 0.05, 2);
+      for (let k = 0; k < 34; k++) { const a = -Math.PI / 2 + (k - 16.5) * 0.09, L = 30 + (k % 3) * 6; stem(c, [[50, 48], [50 + Math.cos(a) * L * 0.6, 48 + Math.sin(a) * L * 0.6], [50 + Math.cos(a) * L, 48 + Math.sin(a) * L]], 0.6); blob(c, 50 + Math.cos(a) * L, 48 + Math.sin(a) * L, 1.2, 1.2, 0, k, 0); }
+      stem(c, [[50, 52], [50, 97]], 1.6); for (const s of [-1, 1]) blob(c, 50 + s * 12, 84, 6, 5, 0, s, 0.03);
+    },
+    acanthus(c) {   // Acanthus mollis: deeply lobed, glossy leaves (carved on every Corinthian capital) and a tall spike of hooded flowers
+      for (const s of [-1, 1]) { c.save(); c.translate(50, 94); c.scale(s, 1); c.rotate(-0.7); shell(c, [[0, 0], [8, -10], [6, -18], [14, -22], [12, -30], [20, -34], [16, -42], [8, -46], [4, -38], [-2, -30], [2, -22], [-4, -14], [-2, -6]]); c.restore(); }
+      stem(c, [[50, 94], [50, 8]], 2); for (let k = 0; k < 9; k++) { const y = 14 + k * 7; for (const d of [-1, 1]) { c.beginPath(); c.moveTo(50, y); c.quadraticCurveTo(50 + d * 9, y - 4, 50 + d * 10, y + 4); c.lineTo(50, y + 4); c.fill(); } }
+    },
+    giltheadBream(c) {   // Sparus aurata: a deep, compressed silver body, a gold bar between the eyes, a dark patch at the gill cover
+      fish(c, { L: 56, H: 19, seed: 11, tl: 0.3, dorsal: 1.3, anal: 0.9, sweep: 1.1 });
+      cut(c, () => { sline(c, [[76, 40], [80, 44]], 1.4); sline(c, [[66, 44], [68, 54]], 1.6); for (let k = 0; k < 6; k++) sline(c, [[32 + k * 5, 44], [62, 44 + k * 0.4]], 0.3); });
+    },
+    commonOctopus(c) {   // Octopus vulgaris: a soft mantle, eyes on raised turrets, eight arms curling with two rows of suckers
+      blob(c, 50, 26, 15, 18, 0, 2, 0.03);
+      for (let k = 0; k < 8; k++) { const a = Math.PI * 0.1 + k * Math.PI * 0.8 / 7, d = k % 2 ? 1 : -1; const x1 = 50 + Math.cos(a) * 26, y1 = 40 + Math.sin(a) * 26, x2 = 50 + Math.cos(a) * 42 + d * 8, y2 = 44 + Math.sin(a) * 40; stem(c, [[50 + Math.cos(a) * 8, 40], [x1, y1], [x2, y2]], 4.6 - k * 0.1); cut(c, () => { for (let j = 1; j < 6; j++) { const t = j / 6; blob(c, x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, 0.6, 0.6, 0, j, 0); } }); }
+      cut(c, () => { for (const s of [-1, 1]) { blob(c, 50 + s * 9, 34, 2.4, 1.6, 0, s, 0); } });
+    },
+    seahorse(c) {   // Hippocampus guttulatus: upright, a horse-like head on a long snout, a bony ringed body with spines and a curling tail
+      c.beginPath(); c.moveTo(44, 16); c.bezierCurveTo(56, 8, 64, 20, 58, 30); c.bezierCurveTo(66, 44, 62, 62, 52, 70); c.bezierCurveTo(46, 76, 52, 86, 58, 84); c.bezierCurveTo(62, 82, 60, 76, 56, 78); c.bezierCurveTo(50, 76, 54, 70, 58, 66); c.bezierCurveTo(52, 56, 48, 42, 50, 30); c.bezierCurveTo(46, 26, 40, 24, 44, 16); c.fill();
+      c.beginPath(); c.moveTo(44, 18); c.lineTo(28, 22); c.lineTo(28, 26); c.lineTo(44, 24); c.fill();
+      cut(c, () => { blob(c, 50, 18, 1.6, 1.6, 0, 1, 0); for (let k = 0; k < 9; k++) sline(c, [[52 + k * 0.4, 34 + k * 4], [60 - k * 0.4, 32 + k * 4]], 0.6); });
+      for (let k = 0; k < 6; k++) stem(c, [[52, 12 - k * 0.2], [50 + k * 1.6, 6 + (k % 2) * 2]], 0.9);
+      leaf(c, 60, 46, 10, 4, 0.2, 0);
+    },
+    // The Middle East and Central Asia
+    datePalm(c) {   // Phoenix dactylifera: a rough trunk patterned with old leaf bases, stiff feather fronds, hanging strands of dates
+      c.beginPath(); c.moveTo(46, 98); c.lineTo(47, 34); c.lineTo(53, 34); c.lineTo(54, 98); c.fill();
+      cut(c, () => { for (let k = 0; k < 11; k++) { sline(c, [[46, 94 - k * 5.6], [50, 92 - k * 5.6], [54, 94 - k * 5.6]], 0.6); } });
+      for (const a of [-2.8, -2.3, -1.9, -1.57, -1.2, -0.8, -0.35]) { const x1 = 50 + Math.cos(a) * 42, y1 = 30 + Math.sin(a) * 30 + (Math.abs(a + 1.57) > 0.9 ? 12 : 0); stem(c, [[50, 32], [50 + Math.cos(a) * 22, 30 + Math.sin(a) * 18], [x1, y1]], 1.2); for (let k = 1; k < 10; k++) { const t = k / 10, x = 50 + (x1 - 50) * t, y = 32 + (y1 - 32) * t - Math.sin(t * Math.PI) * 6; for (const s of [-1, 1]) stem(c, [[x, y], [x + s * 2, y - 4]], 0.6); } }
+      for (const x of [38, 62]) { stem(c, [[50, 36], [x, 44]], 1); for (let k = 0; k < 6; k++) blob(c, x + ((k % 2) * 2 - 1) * 1.6, 46 + k * 3, 1.6, 2, 0, k, 0); }
+    },
+    pomegranate(c) {   // Punica granatum: a leathery round fruit with a crown-like calyx; opened, its seeds packed in chambers
+      blob(c, 46, 58, 28, 27, 0, 2, 0.02);
+      for (let k = 0; k < 6; k++) { const x = 38 + k * 3.2; c.beginPath(); c.moveTo(x - 1.6, 34); c.lineTo(x, 26 - (k % 2) * 2); c.lineTo(x + 1.6, 34); c.fill(); }
+      cut(c, () => { c.beginPath(); c.moveTo(46, 58); c.arc(46, 58, 22, -0.3, 1.2); c.closePath(); c.fill(); });
+      for (let k = 0; k < 16; k++) { const a = -0.25 + (k % 4) * 0.35, r = 6 + Math.floor(k / 4) * 4.6; blob(c, 46 + Math.cos(a) * r, 58 + Math.sin(a) * r, 1.8, 2.2, a, k, 0.1); }
+    },
+    damaskRose(c) {   // Rosa × damascena: a loose many-petalled pink flower, the old rose of Persian gardens and rosewater
+      for (let ring = 0; ring < 3; ring++) { const n = 5 + ring, r = 26 - ring * 8; for (let k = 0; k < n; k++) { const a = k * 2 * Math.PI / n + ring * 0.6; blob(c, 50 + Math.cos(a) * r * 0.55, 44 + Math.sin(a) * r * 0.55, r * 0.55, r * 0.42, a, k + ring, 0.12); } cut(c, () => { for (let k = 0; k < 5 + ring; k++) { const a = k * 2 * Math.PI / (5 + ring) + ring * 0.6 + 0.6; sline(c, [[50 + Math.cos(a) * (26 - ring * 8) * 0.9, 44 + Math.sin(a) * (26 - ring * 8) * 0.9], [50 + Math.cos(a) * (14 - ring * 4), 44 + Math.sin(a) * (14 - ring * 4)]], 0.6); } }); }
+      stem(c, [[50, 66], [50, 97]], 1.8); for (const s of [-1, 1]) { pinnate(c, [50, 82], [50 + s * 24, 72], 1, 7, 3, 0.9); for (let k = 0; k < 2; k++) stem(c, [[50, 74 + k * 8], [50 + s * 2.4, 72 + k * 8]], 1); }
+    },
+    greigTulip(c) {   // Tulipa greigii, a wild tulip of Central Asia: a red cup of pointed tepals over broad leaves streaked with maroon
+      for (const [x, a] of [[38, -0.35], [62, 0.35], [50, 0]]) { c.save(); c.translate(50, 44); c.rotate(a); c.beginPath(); c.moveTo(-4, 8); c.bezierCurveTo(-14, -6, -10, -26, x - 50, -32); c.bezierCurveTo(10, -26, 14, -6, 4, 8); c.fill(); c.restore(); }
+      cut(c, () => { sline(c, [[44, 46], [40, 22]], 0.6); sline(c, [[56, 46], [60, 22]], 0.6); });
+      stem(c, [[50, 52], [50, 97]], 2); for (const s of [-1, 1]) { leaf(c, 50, 96, 36, 9, -Math.PI / 2 + s * 0.85, s * 0.2); cut(c, () => { for (let k = 0; k < 5; k++) { const t = 0.2 + k * 0.14; sline(c, [[50 + Math.cos(-Math.PI / 2 + s * 0.85) * 36 * t - 2, 96 + Math.sin(-Math.PI / 2 + s * 0.85) * 36 * t], [50 + Math.cos(-Math.PI / 2 + s * 0.85) * 36 * t + 2, 96 + Math.sin(-Math.PI / 2 + s * 0.85) * 36 * t + 1]], 0.9); } }); }
+    },
+    arabianJasmine(c) {   // Jasminum sambac: small, white, intensely sweet flowers in clusters, oval glossy leaves in opposite pairs
+      stem(c, [[50, 97], [50, 50]], 1.8); for (const s of [-1, 1]) for (let k = 0; k < 2; k++) leaf(c, 50, 88 - k * 16, 20, 7, -Math.PI / 2 + s * 1.2, s * 0.1);
+      for (const [x, y] of [[50, 30], [32, 40], [68, 40], [42, 18], [60, 16]]) { stem(c, [[50, 52], [x, y + 4]], 0.8); petalRing(c, x, y, 7, 8, 3.2, -Math.PI / 2, 0, 1); cut(c, () => blob(c, x, y, 1.6, 1.6, 0, 1, 0)); }
+    },
+    saffronCrocus(c) {   // Crocus sativus: a violet cup of six tepals, with three long deep-red stigmas lolling out (the saffron)
+      for (const [a, w] of [[-0.6, 8], [0.6, 8], [-0.25, 7], [0.25, 7], [0, 8]]) leaf(c, 50, 64, 40, w, -Math.PI / 2 + a, 0.05);
+      for (const [a, L] of [[-0.95, 42], [-0.75, 38], [-1.15, 36]]) { const x = 50 + Math.cos(a) * L, y = 56 + Math.sin(a) * L * 0.5; stem(c, [[50, 56], [(50 + x) / 2 - 6, (56 + y) / 2 - 8], [x, y]], 1.6); blob(c, x, y, 2.4, 1.6, a, L, 0); }
+      cut(c, () => { for (const a of [-0.3, 0.3]) sline(c, [[50, 60], [50 + Math.sin(a) * 30, 30]], 0.6); });
+      stem(c, [[50, 64], [50, 97]], 2); for (const s of [-1, 1]) leaf(c, 50, 97, 40, 1.6, -Math.PI / 2 + s * 0.25, 0);
+    },
+    frankincense(c) {   // Boswellia sacra: a gnarled tree of papery peeling bark and crinkled pinnate leaves; tears of resin bead from the trunk
+      stem(c, [[50, 97], [48, 70], [36, 50], [24, 34]], 5); stem(c, [[48, 70], [62, 52], [76, 36]], 4);
+      for (const [x, y] of [[22, 30], [78, 32]]) pinnate(c, [x, y], [x + (x < 50 ? -10 : 10), y - 22], 4, 7, 2.6, 0.9);
+      for (const [x, y] of [[50, 82], [44, 64], [56, 58]]) { blob(c, x + 3, y, 2.2, 3, 0, x, 0.1); }
+      cut(c, () => { for (let k = 0; k < 6; k++) sline(c, [[47, 92 - k * 4], [51, 90 - k * 4]], 0.5); });
+    },
+    orangeSpottedGrouper(c) {   // Epinephelus coioides (hamour): a heavy, big-mouthed grouper covered in small orange-brown spots, a rounded tail
+      fish(c, { L: 68, H: 16, seed: 13, tail: 'round', tl: 0.22, dorsal: 0.9, anal: 0.7, jaw: 1, second: 0 });
+      cut(c, () => { for (let k = 0; k < 30; k++) blob(c, 30 + (k % 10) * 5, 42 + Math.floor(k / 10) * 5 + (k % 2), 0.9, 0.9, 0, k, 0); });
+    },
+    arabianOryx(c) {   // Oryx leucoryx: a white antelope with dark legs and face, and long, straight, ringed horns sweeping back
+      blob(c, 46, 54, 24, 11, 0, 2, 0.03); blob(c, 74, 42, 6.4, 7, 0.5, 3, 0.03); c.beginPath(); c.moveTo(76, 46); c.lineTo(86, 54); c.lineTo(80, 56); c.fill();
+      for (const d of [0, 3]) { stem(c, [[74 + d * 0.4, 36], [60 + d, 18], [46 + d, 4]], 2); }
+      cut(c, () => { for (let k = 0; k < 6; k++) sline(c, [[70 - k * 2.4, 31 - k * 2.6], [72 - k * 2.4, 30 - k * 2.6]], 0.6); });
+      for (const x of [30, 36, 58, 64]) stem(c, [[x, 62], [x, 92]], 2.2); stem(c, [[22, 50], [18, 66]], 1.6);
+    },
+    hoopoe(c) {   // Upupa epops: a fan-shaped crest tipped black, a long thin down-curved bill, wings barred black and white
+      blob(c, 46, 56, 18, 10, -0.15, 2, 0.03); blob(c, 66, 42, 7, 6.5, 0, 3, 0.03);
+      stem(c, [[71, 44], [84, 48], [94, 56]], 1.4);
+      for (let k = 0; k < 7; k++) { const a = -2.6 + k * 0.28; leaf(c, 64, 38, 14 + Math.sin(k / 6 * Math.PI) * 4, 2.6, a, 0); }
+      cut(c, () => { blob(c, 68, 41, 1.1, 1.1, 0, 1, 0); for (let k = 0; k < 5; k++) sline(c, [[34 + k * 6, 50], [36 + k * 6, 62]], 1.4); });
+      leaf(c, 30, 58, 22, 5, 2.95, 0); for (const d of [-1, 1]) stem(c, [[48, 66], [48 + d * 3, 80], [50 + d * 6, 86]], 1.2);
+    },
+  });
+  Object.assign(PLANTS, {
+    // South Asia
+    sacredLotus(c) {   // Nelumbo nucifera: a pink flower held high above the water, broad boat-shaped petals round a flat-topped seed head
+      for (const [a, L, w] of [[-1.57, 34, 10], [-2.1, 32, 10], [-1.04, 32, 10], [-2.55, 26, 9], [-0.6, 26, 9]]) leaf(c, 50, 62, L, w, a, 0);
+      cut(c, () => { for (const a of [-1.57, -2.1, -1.04]) sline(c, [[50 + Math.cos(a) * 6, 62 + Math.sin(a) * 6], [50 + Math.cos(a) * 28, 62 + Math.sin(a) * 28]], 0.5); });
+      c.beginPath(); c.moveTo(42, 52); c.lineTo(58, 52); c.lineTo(55, 60); c.lineTo(45, 60); c.fill(); cut(c, () => { for (const x of [45, 50, 55]) blob(c, x, 54.5, 1.2, 1, 0, x, 0); });
+      stem(c, [[50, 62], [50, 97]], 2);
+    },
+    lotusPod(c) {   // Nelumbo nucifera's seed head: a flat-topped cone pitted with seeds, each in its own chamber, leaning on its stalk
+      c.beginPath(); c.moveTo(18, 30); c.quadraticCurveTo(50, 22, 82, 30); c.lineTo(64, 62); c.lineTo(36, 62); c.fill();
+      cut(c, () => { for (const [x, y] of [[30, 31], [42, 29], [54, 29], [66, 30], [36, 37], [48, 36], [60, 37], [72, 34], [44, 43], [56, 43]]) blob(c, x, y, 2.8, 2.2, 0, x, 0); });
+      for (const [x, y] of [[30, 31], [42, 29], [54, 29], [66, 30], [36, 37], [48, 36], [60, 37], [72, 34], [44, 43], [56, 43]]) blob(c, x, y, 1.2, 1, 0, y, 0);
+      stem(c, [[50, 62], [52, 80], [48, 97]], 2.4);
+    },
+    peepalLeaf(c) {   // Ficus religiosa: a heart-shaped leaf drawn out into a long, slender drip tip; under such a tree the Buddha sat
+      c.beginPath(); c.moveTo(50, 78); c.bezierCurveTo(20, 74, 10, 50, 22, 34); c.bezierCurveTo(32, 22, 44, 22, 50, 10); c.bezierCurveTo(56, 22, 68, 22, 78, 34); c.bezierCurveTo(90, 50, 80, 74, 50, 78); c.fill();
+      stem(c, [[50, 12], [52, 6], [56, 2]], 1.2);
+      cut(c, () => { sline(c, [[50, 76], [50, 14]], 0.8); for (let k = 0; k < 7; k++) for (const s of [-1, 1]) sline(c, [[50, 70 - k * 8], [50 + s * (24 - Math.abs(k - 3) * 2), 62 - k * 8]], 0.5); });
+      stem(c, [[50, 78], [50, 97]], 1.8);
+    },
+    mangoTrue(c) {   // Mangifera indica: a kidney-shaped fruit with a small beak, hanging on a long stalk under lance-shaped leaves
+      stem(c, [[30, 4], [40, 24], [46, 40]], 1.4);
+      for (const a of [-2.7, -2.3, -0.5, -0.9, 2.5]) leaf(c, 36, 18, 30, 6, a, 0.05);
+      c.beginPath(); c.moveTo(46, 40); c.bezierCurveTo(70, 38, 78, 64, 66, 84); c.bezierCurveTo(56, 98, 30, 92, 32, 74); c.bezierCurveTo(32, 64, 42, 58, 40, 48); c.quadraticCurveTo(42, 42, 46, 40); c.fill();
+      cut(c, () => blob(c, 60, 56, 4, 7, 0.4, 1, 0.1));
+    },
+    neem(c) {   // Azadirachta indica: compound leaves of curved, saw-toothed, lopsided leaflets; panicles of small white flowers
+      for (const [x1, y1] of [[20, 20], [80, 24], [50, 8]]) { stem(c, [[50, 96], [(50 + x1) / 2, (96 + y1) / 2 + 6], [x1, y1]], 1.2); for (let k = 1; k < 7; k++) { const t = 0.3 + k * 0.1, x = 50 + (x1 - 50) * t, y = 96 + (y1 - 96) * t; for (const s of [-1, 1]) { const a = Math.atan2(y1 - 96, x1 - 50) + s * 1.1; leaf(c, x, y, 11, 2.8, a, s * 0.35); } } }
+      for (let k = 0; k < 9; k++) blob(c, 44 + (k % 3) * 6, 50 + Math.floor(k / 3) * 5, 1.4, 1.4, 0, k, 0);
+    },
+    butea(c) {   // Butea monosperma, the flame of the forest: curved orange flowers like parrots' beaks, crowding bare black branches
+      stem(c, [[50, 97], [50, 60], [30, 30]], 3); stem(c, [[50, 60], [70, 26]], 2.6);
+      for (const [x0, y0, x1, y1] of [[50, 60, 30, 30], [50, 60, 70, 26]]) for (let k = 0; k < 6; k++) { const t = 0.3 + k * 0.13, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t, s = k % 2 ? 1 : -1; c.beginPath(); c.moveTo(x, y); c.bezierCurveTo(x + s * 4, y - 14, x + s * 16, y - 14, x + s * 14, y - 2); c.bezierCurveTo(x + s * 10, y - 8, x + s * 6, y - 6, x, y); c.fill(); }
+    },
+    tulsi(c) {   // Ocimum tenuiflorum, holy basil: square stems, opposite toothed leaves, and slender purple spikes of flowers in whorls
+      stem(c, [[50, 97], [50, 30], [50, 6]], 1.8);
+      for (let k = 0; k < 3; k++) for (const s of [-1, 1]) leaf(c, 50, 90 - k * 18, 22 - k * 3, 7, -Math.PI / 2 + s * 1.15, s * 0.1);
+      for (let k = 0; k < 6; k++) for (const s of [-1, 1]) leaf(c, 50, 10 + k * 5.5, 5, 2, -Math.PI / 2 + s * 1.2, 0);
+      for (const s of [-1, 1]) { stem(c, [[50, 46], [50 + s * 18, 30], [50 + s * 22, 14]], 1); for (let k = 0; k < 4; k++) blob(c, 50 + s * (20 + k * 0.6), 30 - k * 5, 1.6, 1.4, 0, k, 0); }
+    },
+    hilsa(c) {   // Tenualosa ilisha, national fish of Bangladesh: a deep, silvery herring, a scute-keeled belly, a dark spot behind the gill
+      fish(c, { L: 68, H: 15, seed: 5, dorsal: 0.9, anal: 0.5, tl: 0.32, dx: 0 });
+      cut(c, () => { blob(c, 66, 46, 2.2, 2.2, 0, 1, 0); for (let k = 0; k < 9; k++) sline(c, [[30 + k * 5, 58], [32 + k * 5, 56]], 0.6); });
+      blob(c, 66, 46, 1.4, 1.4, 0, 2, 0);
+    },
+    peafowl(c) {   // Pavo cristatus: a fan-tipped crest, and the long train of feathers each ending in an eye
+      for (let k = 0; k < 9; k++) { const a = Math.PI * 0.55 + k * 0.11, x = 46 + Math.cos(a) * 44, y = 50 + Math.sin(a) * 40; stem(c, [[46, 52], [x, y]], 1); blob(c, x, y, 4.6, 3.4, a, k, 0.05); cut(c, () => blob(c, x, y, 2.6, 1.8, a, 1, 0)); blob(c, x, y, 1.2, 1, a, 2, 0); }
+      blob(c, 54, 50, 10, 8, -0.4, 2, 0.03); c.beginPath(); c.moveTo(58, 44); c.bezierCurveTo(62, 30, 66, 24, 68, 16); c.lineTo(72, 18); c.bezierCurveTo(70, 26, 66, 36, 64, 46); c.fill(); blob(c, 71, 14, 4, 3.4, 0, 3, 0.02);
+      c.beginPath(); c.moveTo(74, 14); c.lineTo(80, 16); c.lineTo(74, 17); c.fill(); for (let k = 0; k < 4; k++) { stem(c, [[70, 11], [66 + k * 2.4, 4]], 0.5); blob(c, 66 + k * 2.4, 3.6, 1, 1, 0, k, 0); }
+      cut(c, () => blob(c, 72, 13, 0.8, 0.8, 0, 1, 0)); for (const d of [-1, 1]) stem(c, [[56, 56], [56 + d * 3, 76], [58 + d * 5, 82]], 1.2);
+    },
+    starTortoise(c) {   // Geochelone elegans: a high-domed shell, each plate raised and marked with a star of radiating lines
+      c.beginPath(); c.moveTo(12, 70); c.bezierCurveTo(16, 24, 84, 24, 88, 70); c.closePath(); c.fill();
+      cut(c, () => { for (const [x, y] of [[50, 40], [32, 52], [68, 52], [22, 64], [50, 60], [78, 64], [36, 66], [64, 66]]) for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; sline(c, [[x, y], [x + Math.cos(a) * 5, y + Math.sin(a) * 4.4]], 0.6); } });
+      blob(c, 92, 66, 5, 4, 0, 2, 0.03); for (const x of [22, 36, 64, 78]) stem(c, [[x, 70], [x, 78]], 3.6);
+    },
+    // East Asia
+    cherryTrue(c) {   // Prunus serrulata: five petals each with a notch at the tip, hanging in clusters on long stalks
+      for (const [x, y] of [[34, 40], [64, 34], [52, 66]]) { stem(c, [[50, 8], [x, y]], 0.9); for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k * 2 * Math.PI / 5; c.save(); c.translate(x, y); c.rotate(a); c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(-7, -4, -8, -14, -3, -15); c.lineTo(0, -12); c.lineTo(3, -15); c.bezierCurveTo(8, -14, 7, -4, 0, 0); c.fill(); c.restore(); } cut(c, () => { blob(c, x, y, 2.6, 2.6, 0, 1, 0); }); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; stem(c, [[x, y], [x + Math.cos(a) * 4, y + Math.sin(a) * 4]], 0.5); } }
+      stem(c, [[20, 6], [50, 8], [80, 4]], 2);
+    },
+    ginkgoTrue(c) {   // Ginkgo biloba: a fan-shaped leaf with a notch, its veins forking in twos all the way to the edge; a living fossil
+      c.beginPath(); c.moveTo(50, 74); c.lineTo(14, 26); c.quadraticCurveTo(30, 12, 48, 18); c.lineTo(50, 30); c.lineTo(52, 18); c.quadraticCurveTo(70, 12, 86, 26); c.closePath(); c.fill();
+      cut(c, () => { for (let k = 0; k < 15; k++) { const a = -Math.PI / 2 + (k - 7) * 0.09; sline(c, [[50, 72], [50 + Math.cos(a) * 30, 72 + Math.sin(a) * 30], [50 + Math.cos(a + (k % 2 ? 0.03 : -0.03)) * 52, 72 + Math.sin(a) * 52]], 0.45); } });
+      stem(c, [[50, 74], [50, 97]], 1.6);
+    },
+    japaneseMaple(c) {   // Acer palmatum: a small hand of five to seven slender, pointed, finely double-toothed lobes, and red winged keys
+      for (let k = 0; k < 7; k++) { const a = -Math.PI / 2 + (k - 3) * 0.48, L = 38 - Math.abs(k - 3) * 4; leaf(c, 50, 64, L, 5.6, a, 0); cut(c, () => sline(c, [[50 + Math.cos(a) * 4, 64 + Math.sin(a) * 4], [50 + Math.cos(a) * (L - 4), 64 + Math.sin(a) * (L - 4)]], 0.5)); }
+      stem(c, [[50, 64], [50, 97]], 1.4);
+    },
+    plumBlossom(c) {   // Prunus mume: five round petals and a burst of long stamens, flowering on bare, angular branches in late winter
+      stem(c, [[10, 90], [36, 70], [42, 52], [70, 30], [90, 22]], 3); stem(c, [[42, 52], [30, 30]], 2);
+      for (const [x, y] of [[30, 26], [62, 36], [82, 22], [44, 62]]) { for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k * 2 * Math.PI / 5; blob(c, x + Math.cos(a) * 5.6, y + Math.sin(a) * 5.6, 5, 5, 0, k, 0.03); } cut(c, () => blob(c, x, y, 3, 3, 0, 1, 0)); for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5; stem(c, [[x, y], [x + Math.cos(a) * 4.4, y + Math.sin(a) * 4.4]], 0.4); blob(c, x + Math.cos(a) * 4.6, y + Math.sin(a) * 4.6, 0.7, 0.7, 0, k, 0); } }
+    },
+    treePeony(c) {   // Paeonia suffruticosa: a huge, ruffled, many-petalled flower, China's flower of wealth and honour; deeply lobed leaves
+      for (let ring = 0; ring < 3; ring++) { const n = 7 + ring * 2, r = 30 - ring * 9; for (let k = 0; k < n; k++) { const a = k * 2 * Math.PI / n + ring * 0.3; c.save(); c.translate(50 + Math.cos(a) * r * 0.45, 44 + Math.sin(a) * r * 0.45); c.rotate(a + Math.PI / 2); c.beginPath(); c.moveTo(-r * 0.32, r * 0.25); for (let t = 0; t <= 1; t += 0.1) c.lineTo(-r * 0.32 + t * r * 0.64, -r * 0.28 + Math.sin(t * 18) * 1.2); c.lineTo(r * 0.32, r * 0.25); c.fill(); c.restore(); } cut(c, () => { for (let k = 0; k < 7 + ring * 2; k++) { const a = k * 2 * Math.PI / (7 + ring * 2) + ring * 0.3 + 0.2; sline(c, [[50 + Math.cos(a) * (30 - ring * 9) * 0.75, 44 + Math.sin(a) * (30 - ring * 9) * 0.75], [50 + Math.cos(a) * (30 - ring * 9) * 0.35, 44 + Math.sin(a) * (30 - ring * 9) * 0.35]], 0.6); } }); }
+      stem(c, [[50, 70], [50, 97]], 2); for (const s of [-1, 1]) for (let k = 0; k < 3; k++) leaf(c, 50, 86, 14, 4, -Math.PI / 2 + s * (0.7 + k * 0.45), 0);
+    },
+    chrysanthemum(c) {   // Chrysanthemum morifolium: rings of long, curved, spoon-tipped ray florets; the flower of the Japanese imperial seal
+      for (let ring = 0; ring < 3; ring++) { const n = 16 - ring * 3, L = 40 - ring * 11; for (let k = 0; k < n; k++) { const a = k * 2 * Math.PI / n + ring * 0.2; leaf(c, 50, 50, L, 3.2 - ring * 0.4, a, 0.12); } }
+      blob(c, 50, 50, 5, 5, 0, 1, 0.1);
+    },
+    koiTrue(c) {   // Cyprinus rubrofuscus, koi: a carp with two pairs of barbels, large scales, a long dorsal fin and big patches of colour
+      fish(c, { L: 66, H: 15, seed: 10, tail: 'trail', tl: 0.32, dorsal: 1.2, pec: 1.2, barbels: 1 });
+      cut(c, () => { blob(c, 54, 46, 7, 4, 0.2, 1, 0.2); blob(c, 34, 52, 6, 3.6, -0.2, 2, 0.2); for (let r = 0; r < 3; r++) for (let k = 0; k < 7; k++) sline(c, [[28 + k * 6 + r * 3, 44 + r * 5], [30 + k * 6 + r * 3, 46 + r * 5], [28 + k * 6 + r * 3, 48 + r * 5]], 0.4); });
+    },
+    redCrownedCrane(c) {   // Grus japonensis: tall, white, with black neck and secondary feathers, and a bare red patch on the crown
+      blob(c, 46, 50, 18, 10, -0.2, 2, 0.03); c.beginPath(); c.moveTo(56, 44); c.bezierCurveTo(64, 34, 62, 22, 66, 14); c.lineTo(70, 16); c.bezierCurveTo(66, 24, 68, 36, 62, 48); c.fill();
+      blob(c, 69, 13, 4, 3.4, 0, 3, 0.02); c.beginPath(); c.moveTo(72, 12); c.lineTo(86, 16); c.lineTo(72, 15); c.fill();
+      for (let k = 0; k < 6; k++) leaf(c, 32, 52, 18 - k, 3, 2.7 + k * 0.08, 0);
+      cut(c, () => { blob(c, 68, 10.5, 1.6, 1, 0, 1, 0); blob(c, 70, 13, 0.7, 0.7, 0, 2, 0); });
+      for (const d of [-1, 1]) stem(c, [[48, 58], [48 + d * 2, 78], [48 + d * 4, 96]], 1);
+    },
+    silkMoth(c) {   // Bombyx mori, the silkworm moth of China: a stout furry body, feathery combed antennae, small hooked forewings
+      for (const s of [-1, 1]) { c.beginPath(); c.moveTo(50 + s * 3, 40); c.bezierCurveTo(50 + s * 20, 30, 50 + s * 34, 32, 50 + s * 38, 38); c.quadraticCurveTo(50 + s * 34, 40, 50 + s * 36, 46); c.bezierCurveTo(50 + s * 26, 54, 50 + s * 12, 52, 50 + s * 3, 50); c.fill(); c.beginPath(); c.moveTo(50 + s * 3, 52); c.bezierCurveTo(50 + s * 20, 54, 50 + s * 28, 62, 50 + s * 22, 70); c.bezierCurveTo(50 + s * 14, 72, 50 + s * 6, 66, 50 + s * 3, 60); c.fill(); cut(c, () => { sline(c, [[50 + s * 8, 44], [50 + s * 30, 38]], 0.5); sline(c, [[50 + s * 10, 48], [50 + s * 30, 44]], 0.5); });
+        stem(c, [[50 + s * 2, 34], [50 + s * 10, 24], [50 + s * 14, 14]], 1); for (let k = 0; k < 8; k++) { const t = 0.2 + k * 0.1, x = 50 + s * (2 + 12 * t), y = 34 - 20 * t; stem(c, [[x, y], [x + s * 3.4, y - 1.6]], 0.5); stem(c, [[x, y], [x - s * 1, y - 3]], 0.5); } }
+      blob(c, 50, 52, 6, 16, 0, 2, 0.04); cut(c, () => { for (let k = 0; k < 4; k++) sline(c, [[45, 54 + k * 4], [55, 54 + k * 4]], 0.6); });
+    },
+    // Southeast Asia
+    rafflesia(c) {   // Rafflesia arnoldii: the largest single flower, five thick warty lobes round a deep well with a spiked disc inside
+      for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k * 2 * Math.PI / 5; blob(c, 50 + Math.cos(a) * 24, 52 + Math.sin(a) * 24, 17, 15, a, k, 0.04); cut(c, () => { for (let j = 0; j < 14; j++) { const r = 6 + (j % 4) * 3.4, b = a + (Math.floor(j / 4) - 1.5) * 0.4; blob(c, 50 + Math.cos(a) * 24 + Math.cos(b) * r, 52 + Math.sin(a) * 24 + Math.sin(b) * r, 1.4, 1.2, 0, j, 0.2); } }); }
+      blob(c, 50, 52, 16, 16, 0, 2, 0.02); cut(c, () => blob(c, 50, 52, 12, 12, 0, 1, 0)); blob(c, 50, 52, 9, 9, 0, 3, 0.02); cut(c, () => { for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6; blob(c, 50 + Math.cos(a) * 5, 52 + Math.sin(a) * 5, 0.9, 0.9, 0, k, 0); } });
+    },
+    nepenthes(c) {   // Nepenthes rajah: a jug-shaped pitcher hung from a tendril at the leaf tip, a ribbed rim (peristome) and a lid above
+      leaf(c, 20, 20, 36, 7, 0.1, 0.1); stem(c, [[56, 22], [70, 26], [72, 36]], 1.2);
+      c.beginPath(); c.moveTo(60, 44); c.bezierCurveTo(52, 60, 50, 84, 66, 94); c.bezierCurveTo(84, 96, 88, 72, 82, 52); c.quadraticCurveTo(80, 44, 74, 42); c.closePath(); c.fill();
+      c.beginPath(); c.ellipse(70, 42, 13, 5, -0.2, 0, Math.PI * 2); c.fill(); cut(c, () => { c.beginPath(); c.ellipse(70, 42, 9, 2.6, -0.2, 0, Math.PI * 2); c.fill(); for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5; sline(c, [[70 + Math.cos(a) * 9.5, 42 + Math.sin(a) * 3], [70 + Math.cos(a) * 12, 42 + Math.sin(a) * 4.2]], 0.5); } });
+      blob(c, 78, 32, 9, 5, -0.6, 3, 0.03); for (const s of [-1, 1]) stem(c, [[68 + s * 5, 52], [68 + s * 6, 88]], 0.5);
+    },
+    moonOrchid(c) {   // Phalaenopsis amabilis: broad round petals, narrower sepals, and a small three-lobed lip with two tendrils
+      for (const a of [-Math.PI / 2, -Math.PI / 2 + 2.3, -Math.PI / 2 - 2.3]) leaf(c, 50, 50, 30, 8, a, 0);
+      for (const s of [-1, 1]) blob(c, 50 + s * 20, 46, 18, 16, s * 0.3, s, 0.02);
+      c.beginPath(); c.moveTo(50, 52); c.lineTo(42, 60); c.quadraticCurveTo(50, 74, 58, 60); c.closePath(); c.fill(); for (const s of [-1, 1]) stem(c, [[50, 70], [50 + s * 4, 76], [50 + s * 7, 74]], 0.7);
+      cut(c, () => { blob(c, 50, 50, 3, 3, 0, 1, 0); for (const s of [-1, 1]) for (let k = 0; k < 3; k++) sline(c, [[50 + s * 6, 46], [50 + s * (28 - k * 3), 36 + k * 9]], 0.5); });
+    },
+    durian(c) {   // Durio zibethinus: a heavy fruit covered in stout pyramidal thorns, on a thick woody stalk; the king of fruits
+      blob(c, 50, 58, 30, 32, 0, 2, 0.02);
+      for (let k = 0; k < 40; k++) { const a = k * 2.4, r = 30 + (k % 2) * 1; c.beginPath(); c.moveTo(50 + Math.cos(a - 0.12) * r, 58 + Math.sin(a - 0.12) * (r + 2)); c.lineTo(50 + Math.cos(a) * (r + 6), 58 + Math.sin(a) * (r + 8)); c.lineTo(50 + Math.cos(a + 0.12) * r, 58 + Math.sin(a + 0.12) * (r + 2)); c.fill(); }
+      cut(c, () => { for (let k = 0; k < 28; k++) { const a = k * 2.4, r = 4 + Math.sqrt(k) * 4.6; const x = 50 + Math.cos(a) * r, y = 58 + Math.sin(a) * r; sline(c, [[x - 2, y + 2], [x, y - 2], [x + 2, y + 2]], 0.5); } });
+      c.beginPath(); c.roundRect(47, 16, 6, 12, 2); c.fill();
+    },
+    mangosteen(c) {   // Garcinia mangostana: a round purple fruit capped by four thick green sepals; the star-shaped stigma beneath tells the number of segments
+      blob(c, 50, 58, 28, 26, 0, 2, 0.02);
+      for (let k = 0; k < 4; k++) { const a = -Math.PI / 2 + (k - 1.5) * 0.7; blob(c, 50 + Math.cos(a) * 18, 30 + Math.sin(a) * 5 + 4, 10, 6, a + Math.PI / 2, k, 0.05); }
+      c.beginPath(); c.roundRect(47, 12, 6, 14, 2); c.fill();
+      cut(c, () => { for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; sline(c, [[50, 66], [50 + Math.cos(a) * 6, 66 + Math.sin(a) * 6]], 1.2); } });
+    },
+    rambutan(c) {   // Nephelium lappaceum: red fruits covered in soft, curling hair-like spines, hanging in clusters
+      stem(c, [[50, 4], [50, 20]], 2); for (const [x, y] of [[34, 40], [64, 42], [48, 70]]) { stem(c, [[50, 18], [x, y - 14]], 1); blob(c, x, y, 14, 15, 0, x, 0.02); for (let k = 0; k < 26; k++) { const a = k * 2 * Math.PI / 26; stem(c, [[x + Math.cos(a) * 13, y + Math.sin(a) * 14], [x + Math.cos(a + 0.2) * 18, y + Math.sin(a + 0.2) * 19], [x + Math.cos(a + 0.4) * 19, y + Math.sin(a + 0.4) * 19]], 0.8); } }
+    },
+    dipterocarpSeed(c) {   // Dipterocarpus: a nut with two long, veined, wing-like sepals that spin it down from the rainforest's tallest trees
+      for (const s of [-1, 1]) { c.beginPath(); c.moveTo(50 + s * 3, 74); c.bezierCurveTo(50 + s * 6, 50, 50 + s * 10, 26, 50 + s * 16, 6); c.bezierCurveTo(50 + s * 22, 8, 50 + s * 22, 20, 50 + s * 20, 30); c.bezierCurveTo(50 + s * 16, 50, 50 + s * 12, 64, 50 + s * 8, 76); c.fill(); cut(c, () => { for (const d of [0, 3, 6]) sline(c, [[50 + s * (6 + d * 0.3), 70], [50 + s * (12 + d), 40], [50 + s * (17 + d * 0.3), 14]], 0.5); }); }
+      blob(c, 50, 82, 9, 10, 0, 3, 0.02); cut(c, () => { for (const s of [-1, 1]) sline(c, [[50 + s * 3, 76], [50 + s * 4, 90]], 0.6); });
+    },
+    asianArowana(c) {   // Scleropages formosus: a long body of huge, glinting scales, an upturned mouth with two chin barbels, fins set far back
+      fish(c, { L: 76, H: 12.5, seed: 14, tail: 'round', tl: 0.22, dorsal: 0, anal: 0 });
+      leaf(c, 26, 40, 14, 4, -2.6, 0.1); leaf(c, 26, 60, 16, 4.4, 2.6, -0.1);
+      for (const d of [0, 3]) stem(c, [[84, 54], [90 + d, 60], [94 + d, 62]], 0.9);
+      cut(c, () => { for (let r = 0; r < 3; r++) for (let k = 0; k < 8; k++) { const x = 28 + k * 7 + (r % 2) * 3.5, y = 44 + r * 5; sline(c, [[x, y - 2.4], [x + 2.6, y], [x, y + 2.4]], 0.6); } });
+    },
+    birdwing(c) {   // Trogonoptera brookiana, Rajah Brooke's birdwing: long black forewings crossed by a row of green tooth-shaped bands, a red head
+      for (const s of [-1, 1]) { c.beginPath(); c.moveTo(50 + s * 2, 42); c.bezierCurveTo(50 + s * 20, 24, 50 + s * 42, 22, 50 + s * 48, 30); c.bezierCurveTo(50 + s * 40, 38, 50 + s * 26, 46, 50 + s * 4, 48); c.fill(); c.beginPath(); c.moveTo(50 + s * 3, 50); c.bezierCurveTo(50 + s * 20, 50, 50 + s * 30, 58, 50 + s * 26, 70); c.bezierCurveTo(50 + s * 18, 76, 50 + s * 8, 70, 50 + s * 3, 60); c.fill();
+        cut(c, () => { for (let k = 0; k < 7; k++) { const x = 50 + s * (10 + k * 4.8), y = 40 - k * 1.4; c.beginPath(); c.moveTo(x, y + 3); c.lineTo(x + s * 1.6, y - 4); c.lineTo(x + s * 3.4, y + 3); c.fill(); } }); }
+      blob(c, 50, 52, 2.4, 15, 0, 1, 0.04); blob(c, 50, 36, 3, 3, 0, 2, 0); for (const s of [-1, 1]) stem(c, [[50 + s, 34], [50 + s * 6, 22], [50 + s * 8, 14]], 0.9);
+    },
+    tokayGecko(c) {   // Gekko gecko: a big-headed, pale-spotted gecko with wide toe pads of fine lamellae, and lidless eyes with slit pupils
+      c.beginPath(); c.moveTo(16, 50); c.bezierCurveTo(16, 40, 30, 38, 40, 42); c.bezierCurveTo(56, 44, 70, 44, 80, 48); c.bezierCurveTo(90, 52, 92, 62, 96, 70); c.bezierCurveTo(86, 62, 78, 58, 68, 58); c.bezierCurveTo(52, 60, 38, 60, 28, 60); c.bezierCurveTo(18, 60, 14, 56, 16, 50); c.fill();
+      for (const [x, y, dx, dy] of [[34, 44, -6, -16], [34, 58, -6, 16], [64, 46, 6, -16], [64, 58, 6, 16]]) { stem(c, [[x, y], [x + dx, y + dy]], 2.6); for (let k = -2; k <= 2; k++) { const fx = x + dx + k * 2.4, fy = y + dy + Math.sign(dy) * (3 - Math.abs(k)); stem(c, [[x + dx, y + dy], [fx, fy]], 0.8); blob(c, fx, fy, 1.4, 1.2, 0, k, 0); } }
+      cut(c, () => { blob(c, 22, 46, 3, 2.6, 0, 1, 0); for (let k = 0; k < 14; k++) blob(c, 30 + (k % 7) * 7, 48 + Math.floor(k / 7) * 6, 1.4, 1.4, 0, k, 0); });
+      blob(c, 22, 46, 0.6, 2.2, 0, 1, 0);
+    },
+    // Africa
+    kingProtea(c) {   // Protea cynaroides, South Africa's national flower: a great bowl of pointed pink bracts round a dome of silky florets
+      for (let k = 0; k < 13; k++) { const a = -Math.PI + 0.15 + k * (Math.PI - 0.3) / 12, L = 30 + Math.sin(k / 12 * Math.PI) * 8; c.save(); c.translate(50, 64); c.rotate(a + Math.PI / 2); c.beginPath(); c.moveTo(-5, 0); c.quadraticCurveTo(-6, -L * 0.6, 0, -L); c.quadraticCurveTo(6, -L * 0.6, 5, 0); c.fill(); c.restore(); }
+      cut(c, () => blob(c, 50, 54, 15, 13, 0, 1, 0.03)); blob(c, 50, 56, 12, 10, 0, 2, 0.04); cut(c, () => { for (let k = 0; k < 20; k++) { const a = k * 2.4, r = Math.sqrt(k) * 2.4; blob(c, 50 + Math.cos(a) * r, 56 + Math.sin(a) * r * 0.8, 0.7, 0.7, 0, k, 0); } });
+      stem(c, [[50, 66], [50, 97]], 3);
+    },
+    baobab(c) {   // Adansonia digitata: a vast swollen trunk that stores water, and short root-like branches (the upside-down tree)
+      c.beginPath(); c.moveTo(28, 96); c.bezierCurveTo(22, 70, 30, 50, 36, 34); c.lineTo(64, 34); c.bezierCurveTo(70, 50, 78, 70, 72, 96); c.closePath(); c.fill();
+      for (const [x, y, x1, y1] of [[38, 36, 18, 18], [44, 34, 36, 10], [50, 34, 50, 6], [56, 34, 66, 10], [62, 36, 84, 20], [38, 36, 22, 30], [62, 36, 80, 30]]) stem(c, [[x, y], [(x + x1) / 2 + (x1 - x) * 0.1, (y + y1) / 2], [x1, y1]], 2.4);
+      cut(c, () => { for (let k = 0; k < 5; k++) sline(c, [[36 + k * 7, 92], [40 + k * 5, 42]], 0.5); });
+    },
+    aloeFerox(c) {   // Aloe ferox: a single stem topped by a rosette of thick, spiny, blue-grey leaves, and a candelabra of red-orange flower spikes
+      c.beginPath(); c.roundRect(46, 64, 8, 34, 2); c.fill();
+      for (let k = 0; k < 13; k++) { const a = -Math.PI + 0.2 + k * (Math.PI - 0.4) / 12, L = 26 - Math.abs(k - 6) * 0.8; leaf(c, 50, 64, L, 5.6, a, 0.12); }
+      for (const x of [34, 50, 66]) { stem(c, [[50, 56], [x, 30], [x, 26]], 1.2); for (let k = 0; k < 7; k++) { const y = 8 + k * 3; for (const s of [-1, 1]) leaf(c, x, y, 4, 1.6, Math.PI / 2 + s * 0.4, 0); } }
+    },
+    strelitzia(c) {   // Strelitzia reginae: a beak-like green spathe held sideways, from which rise orange sepals and a blue arrow of petals
+      c.beginPath(); c.moveTo(14, 58); c.bezierCurveTo(30, 50, 60, 48, 84, 56); c.bezierCurveTo(60, 60, 34, 62, 18, 62); c.closePath(); c.fill();
+      for (const [a, L] of [[-1.9, 36], [-1.6, 40], [-1.3, 34]]) leaf(c, 46, 54, L, 5, a, 0.12);
+      leaf(c, 46, 54, 30, 3, -0.6, 0.05);
+      stem(c, [[24, 60], [20, 78], [24, 97]], 2.6);
+    },
+    welwitschia(c) {   // Welwitschia mirabilis of the Namib: only two leaves ever, growing for centuries and splitting into ribbons along the ground
+      blob(c, 50, 54, 12, 7, 0, 2, 0.03);
+      for (const s of [-1, 1]) for (let k = 0; k < 4; k++) { c.beginPath(); c.moveTo(50 + s * 8, 52 + k * 2); c.bezierCurveTo(50 + s * 22, 46 + k * 6, 50 + s * 34, 58 + k * 5, 50 + s * (44 - k * 2), 70 + k * 6); c.bezierCurveTo(50 + s * 30, 66 + k * 5, 50 + s * 20, 58 + k * 4, 50 + s * 8, 56 + k * 2); c.fill(); }
+      for (const [x, y] of [[44, 46], [56, 46], [50, 43]]) { stem(c, [[50, 50], [x, y]], 0.8); blob(c, x, y, 1.6, 2.6, 0, x, 0); }
+    },
+    umbrellaThorn(c) {   // Vachellia tortilis: a flat-topped acacia of the savanna, its twigs armed with pairs of long straight and short hooked thorns
+      c.beginPath(); c.moveTo(6, 34); c.bezierCurveTo(20, 18, 80, 18, 94, 34); c.quadraticCurveTo(50, 40, 6, 34); c.fill();
+      cut(c, () => { for (let k = 0; k < 14; k++) blob(c, 12 + k * 5.8, 30, 1.2, 0.8, 0, k, 0); });
+      stem(c, [[50, 97], [50, 66], [34, 36]], 3.4); stem(c, [[50, 66], [70, 36]], 3); stem(c, [[50, 76], [50, 36]], 2);
+      for (const [x, y] of [[40, 50], [62, 50], [50, 56]]) for (const s of [-1, 1]) stem(c, [[x, y], [x + s * 7, y + 2]], 0.6);
+    },
+    gerbera(c) {   // Gerbera jamesonii, the Barberton daisy of South Africa: rings of narrow ray florets round a dark, tufted centre
+      petalRing(c, 50, 46, 22, 32, 3.2, 0, 0, 6); petalRing(c, 50, 46, 16, 20, 3, 0.1, 0, 6);
+      blob(c, 50, 46, 11, 11, 0, 2, 0.02); cut(c, () => { blob(c, 50, 46, 8, 8, 0, 1, 0); }); blob(c, 50, 46, 6, 6, 0, 3, 0.02);
+      stem(c, [[50, 58], [50, 97]], 1.8);
+    },
+    nileTilapia(c) {   // Oreochromis niloticus: a deep-bodied cichlid with vertical stripes on its tail fin, a long spiny dorsal and a broken lateral line
+      fish(c, { L: 58, H: 19, seed: 13, tail: 'round', tl: 0.26, dorsal: 1.3, anal: 1, sweep: 1.15 });
+      cut(c, () => { for (const x of [10, 14, 18]) sline(c, [[x, 42], [x, 58]], 0.6); sline(c, [[70, 44], [50, 44]], 0.5); sline(c, [[52, 48], [30, 48]], 0.5); });
+    },
+    dungBeetle(c) {   // Scarabaeus: a scarab rolling its dung ball, a shovel-edged head, and toothed front legs for digging
+      blob(c, 30, 60, 22, 22, 0, 2, 0.04);
+      c.save(); c.translate(68, 52); c.rotate(0.5); blob(c, 0, 0, 12, 16, 0, 3, 0.02); blob(c, 0, -18, 9, 6, 0, 4, 0.02); cut(c, () => { sline(c, [[0, -14], [0, 16]], 0.6); }); for (let k = 0; k < 4; k++) { const x = (k - 1.5) * 4; c.beginPath(); c.moveTo(x - 2, -23); c.lineTo(x, -26); c.lineTo(x + 2, -23); c.fill(); } for (const s of [-1, 1]) for (const [y, L] of [[-8, 14], [2, 14], [10, 16]]) stem(c, [[s * 10, y], [s * (10 + L * 0.6), y + 4], [s * (10 + L), y + 10]], 1.4); c.restore();
+    },
+    chameleon(c) {   // Chamaeleo: a body flattened side to side, a tall casque on the head, turret eyes, grasping feet and a coiled tail
+      c.beginPath(); c.moveTo(70, 34); c.bezierCurveTo(78, 28, 88, 32, 88, 42); c.bezierCurveTo(84, 48, 76, 50, 70, 52); c.bezierCurveTo(54, 60, 36, 60, 28, 50); c.bezierCurveTo(24, 40, 40, 30, 56, 32); c.closePath(); c.fill();
+      c.lineWidth = 3.4; c.strokeStyle = '#000'; c.beginPath(); c.moveTo(28, 50); c.bezierCurveTo(20, 60, 22, 76, 32, 76); c.bezierCurveTo(40, 76, 38, 66, 32, 66); c.stroke();
+      for (const [x, dx] of [[40, -4], [62, 4]]) { stem(c, [[x, 56], [x + dx, 70], [x + dx, 74]], 2.2); for (const d of [-1, 1]) stem(c, [[x + dx, 74], [x + dx + d * 3, 77]], 1.2); }
+      stem(c, [[10, 74], [90, 80]], 1.6);
+      cut(c, () => { blob(c, 80, 40, 3, 3, 0, 1, 0); for (let k = 0; k < 6; k++) sline(c, [[40 + k * 6, 36], [42 + k * 6, 52]], 0.5); });
+      blob(c, 80, 40, 1, 1, 0, 2, 0);
+    },
+  });
+  Object.assign(PLANTS, {
+    // Australia
+    gumLeaf(c) {   // Eucalyptus: sickle-shaped hanging leaves with an edge vein, and gumnuts capped by a lid (operculum) that pops off the flower
+      stem(c, [[50, 4], [50, 30], [44, 60]], 1.6);
+      for (const [x, y, a] of [[50, 20, 2.0], [50, 28, 1.2], [48, 44, 2.2], [46, 54, 1.0]]) { leaf(c, x, y, 40, 6, a, 0.35); }
+      for (const [x, y] of [[36, 74], [46, 80], [56, 74]]) { stem(c, [[46, 62], [x, y - 6]], 1); c.beginPath(); c.moveTo(x - 5, y - 6); c.lineTo(x + 5, y - 6); c.quadraticCurveTo(x + 5, y + 6, x, y + 7); c.quadraticCurveTo(x - 5, y + 6, x - 5, y - 6); c.fill(); cut(c, () => { sline(c, [[x - 3, y - 4], [x + 3, y - 4]], 0.7); for (let k = 0; k < 4; k++) sline(c, [[x, y - 2], [x + Math.cos(k * 1.57) * 2.4, y - 2 + Math.sin(k * 1.57) * 1.6]], 0.5); }); }
+    },
+    goldenWattle(c) {   // Acacia pycnantha, Australia's floral emblem: sickle-shaped phyllodes, and sprays of fluffy golden pompom flowers
+      stem(c, [[40, 97], [44, 60], [54, 20]], 1.6);
+      for (const [y, s] of [[70, -1], [50, 1], [34, -1]]) leaf(c, 44, y, 30, 5, -Math.PI / 2 + s * 1.05, s * 0.3);
+      for (let k = 0; k < 14; k++) { const x = 54 + (k % 4) * 8 - 6 + Math.floor(k / 4) * 3, y = 12 + Math.floor(k / 4) * 10 + (k % 2) * 4; stem(c, [[52, 24 + Math.floor(k / 4) * 8], [x, y]], 0.5); for (let j = 0; j < 10; j++) { const a = j * 0.628; stem(c, [[x, y], [x + Math.cos(a) * 3.4, y + Math.sin(a) * 3.4]], 0.6); } blob(c, x, y, 2.2, 2.2, 0, k, 0.1); }
+    },
+    banksiaTrue(c) {   // Banksia serrata: a cylinder spike of hundreds of flowers that ages into a woody cone of gaping follicles; saw-toothed leaves
+      c.beginPath(); c.roundRect(38, 18, 24, 56, 12); c.fill();
+      cut(c, () => { for (let r = 0; r < 12; r++) for (let k = 0; k < 5; k++) { const x = 41 + k * 4.6 + (r % 2) * 2.3, y = 22 + r * 4.4; sline(c, [[x, y], [x + 1.4, y + 2.4]], 0.6); } });
+      for (const s of [-1, 1]) { const a = -Math.PI / 2 + s * 1.3; for (const y of [78, 88]) { leaf(c, 50, y, 34, 5, a + (y - 78) * 0.03 * s, 0); cut(c, () => { for (let k = 1; k < 9; k++) { const t = k / 9, x = 50 + Math.cos(a) * 34 * t, yy = y + Math.sin(a) * 34 * t; sline(c, [[x, yy - 4], [x + s * 1.4, yy - 2]], 0.7); } }); } }
+      stem(c, [[50, 74], [50, 97]], 2.4);
+    },
+    kangarooPawTrue(c) {   // Anigozanthos manglesii: woolly tubular flowers split along one side into six claw-like lobes, on red velvet stems
+      stem(c, [[50, 97], [50, 50], [50, 30]], 2); stem(c, [[50, 50], [28, 26]], 1.4); stem(c, [[50, 50], [72, 28]], 1.4);
+      for (const [x, y, a] of [[28, 26, -2.2], [72, 28, -0.9], [50, 30, -1.57], [38, 36, -2.4], [62, 38, -0.7]]) { c.save(); c.translate(x, y); c.rotate(a); c.beginPath(); c.roundRect(0, -3, 16, 6, 3); c.fill(); for (let k = 0; k < 6; k++) { const b = (k - 2.5) * 0.35; stem(c, [[16, 0], [16 + Math.cos(b) * 7, Math.sin(b) * 7]], 1.2); } c.restore(); }
+      for (const s of [-1, 1]) leaf(c, 50, 97, 34, 2.6, -Math.PI / 2 + s * 0.4, 0);
+    },
+    waratah(c) {   // Telopea speciosissima, emblem of New South Wales: a dome of tightly packed red flowers ringed by large red bracts
+      for (let k = 0; k < 11; k++) { const a = Math.PI * 0.08 + k * Math.PI * 0.84 / 10, L = 22; leaf(c, 50, 54, L + 6, 6, Math.PI - a + Math.PI, 0); }
+      c.beginPath(); c.moveTo(28, 54); c.bezierCurveTo(28, 18, 72, 18, 72, 54); c.fill();
+      cut(c, () => { for (let r = 0; r < 7; r++) for (let k = 0; k <= r + 3; k++) { const y = 26 + r * 4, w = 8 + r * 3, x = 50 - w + k * (2 * w / (r + 3)); sline(c, [[x, y + 2], [x, y - 1], [x + 1.6, y - 2]], 0.6); } });
+      stem(c, [[50, 60], [50, 97]], 2.2); for (const s of [-1, 1]) leaf(c, 50, 84, 22, 5, -Math.PI / 2 + s * 1.2, 0);
+    },
+    sturtsPea(c) {   // Swainsona formosa: blood-red pea flowers, each with a glossy black swollen boss at its centre, hanging in a ring
+      stem(c, [[50, 97], [50, 30]], 1.8);
+      for (let k = 0; k < 5; k++) { const a = Math.PI * 0.1 + k * Math.PI * 0.8 / 4, x = 50 + Math.cos(a) * 24, y = 30 + Math.sin(a) * 16; stem(c, [[50, 30], [x, y - 6]], 0.8); c.beginPath(); c.moveTo(x, y - 6); c.bezierCurveTo(x - 10, y - 4, x - 8, y + 14, x, y + 16); c.bezierCurveTo(x + 8, y + 14, x + 10, y - 4, x, y - 6); c.fill(); cut(c, () => blob(c, x, y + 1, 4.2, 4.2, 0, k, 0)); blob(c, x, y + 1, 3, 3, 0, k + 1, 0.02); }
+      pinnate(c, [50, 82], [22, 70], 3, 5, 2.4, 1); pinnate(c, [50, 86], [78, 74], 3, 5, 2.4, 1);
+    },
+    bottlebrush(c) {   // Callistemon: a brush of long red stamens all round the stem, which grows on through the flowers and leafs beyond them
+      stem(c, [[50, 97], [50, 6]], 1.8);
+      for (let k = 0; k < 22; k++) { const y = 28 + k * 2.4; for (const s of [-1, 1]) { stem(c, [[50, y], [50 + s * 12, y - 1], [50 + s * 16, y - 3]], 0.6); blob(c, 50 + s * 16, y - 3, 1, 1, 0, k, 0); } }
+      for (const s of [-1, 1]) for (let k = 0; k < 3; k++) leaf(c, 50, 22 - k * 6, 14, 2.4, -Math.PI / 2 + s * 0.9, 0);
+      for (const s of [-1, 1]) leaf(c, 50, 90, 22, 3, -Math.PI / 2 + s * 1.1, 0);
+    },
+    barramundiTrue(c) {   // Lates calcarifer: a long silver perch with a concave forehead, a large jaw and a rounded tail
+      fish(c, { L: 70, H: 15, seed: 14, tail: 'round', tl: 0.24, hump: 1, second: 1, jaw: 1, lateral: 1 });
+      cut(c, () => { c.beginPath(); c.moveTo(80, 40); c.quadraticCurveTo(76, 46, 80, 50); c.lineTo(86, 46); c.fill(); });
+    },
+    platypus(c) {   // Ornithorhynchus anatinus: a soft duck-like bill, webbed feet, dense fur and a broad flat tail
+      blob(c, 46, 54, 26, 13, 0, 2, 0.03);
+      c.beginPath(); c.moveTo(70, 50); c.bezierCurveTo(80, 46, 92, 46, 96, 52); c.bezierCurveTo(92, 58, 80, 58, 70, 58); c.fill();
+      c.beginPath(); c.moveTo(22, 50); c.bezierCurveTo(12, 48, 4, 52, 4, 56); c.bezierCurveTo(4, 60, 12, 62, 22, 60); c.fill();
+      for (const [x, d] of [[34, -1], [60, 1]]) { stem(c, [[x, 62], [x + d * 4, 70]], 2.6); for (let k = -2; k <= 2; k++) stem(c, [[x + d * 4, 70], [x + d * 4 + k * 2, 75]], 0.8); c.beginPath(); c.moveTo(x + d * 4 - 4.6, 74); c.lineTo(x + d * 4 + 4.6, 74); c.lineTo(x + d * 4, 70); c.fill(); }
+      cut(c, () => { blob(c, 68, 50, 1.2, 1.2, 0, 1, 0); blob(c, 92, 50, 0.8, 0.6, 0, 2, 0); });
+    },
+    kookaburra(c) {   // Dacelo novaeguineae: a stocky kingfisher with a huge bill, a dark eye stripe and a barred tail; its call is a laugh
+      blob(c, 48, 52, 14, 18, 0.1, 2, 0.03); blob(c, 54, 30, 11, 10, 0, 3, 0.03);
+      c.beginPath(); c.moveTo(62, 28); c.lineTo(84, 32); c.lineTo(62, 36); c.fill();
+      leaf(c, 42, 66, 28, 6, 1.9, 0); cut(c, () => { for (let k = 0; k < 4; k++) sline(c, [[34 + k * 0.6, 74 + k * 5], [44 + k * 0.6, 74 + k * 5]], 0.6); sline(c, [[50, 30], [62, 30]], 1.4); blob(c, 57, 29, 1.4, 1.4, 0, 1, 0); for (let k = 0; k < 4; k++) blob(c, 44 + k * 2, 46 + k * 4, 1, 1, 0, k, 0); });
+      stem(c, [[10, 80], [90, 74]], 2); for (const d of [-1, 1]) stem(c, [[48 + d * 3, 68], [48 + d * 4, 77]], 1.2);
+    },
+    // New Zealand
+    silverFern(c) {   // Cyathea dealbata, ponga: a tree fern frond twice-divided into many fine pinnules, silver-white beneath
+      stem(c, [[50, 97], [50, 50], [54, 4]], 2);
+      for (let k = 0; k < 13; k++) { const t = 0.08 + k * 0.07, y = 97 - t * 92, L = 30 * Math.sin(Math.PI * Math.pow(t, 0.75)) + 2; for (const s of [-1, 1]) { const a = -Math.PI / 2 + s * (1.2 - t * 0.5), x1 = 50 + Math.cos(a) * L, y1 = y + Math.sin(a) * L; stem(c, [[50, y], [x1, y1]], 0.7); for (let j = 1; j < 7; j++) { const u = j / 7, x = 50 + (x1 - 50) * u, yy = y + (y1 - y) * u; for (const d of [-1, 1]) leaf(c, x, yy, 4.4 * (1 - u * 0.5), 1.3, a + d * 1.1, 0); } } }
+    },
+    koruTrue(c) {   // The unfurling koru of a young fern frond, its tight spiral studded with the folded pinnae to come
+      c.lineWidth = 6; c.strokeStyle = '#000'; c.lineCap = 'round'; c.beginPath(); c.moveTo(50, 97); c.bezierCurveTo(48, 70, 30, 50, 34, 34); c.stroke();
+      c.lineWidth = 5; c.beginPath(); for (let t = 0; t <= 4.2 * Math.PI; t += 0.1) { const r = 22 - t * 1.55; c.lineTo(52 + Math.cos(t + Math.PI) * r, 30 + Math.sin(t + Math.PI) * r * 0.9); } c.stroke();
+      for (let t = 0.6; t < 3.6 * Math.PI; t += 0.55) { const r = 22 - t * 1.55, x = 52 + Math.cos(t + Math.PI) * r, y = 30 + Math.sin(t + Math.PI) * r * 0.9; blob(c, x + Math.cos(t + Math.PI) * 3, y + Math.sin(t + Math.PI) * 3, 2.4, 1.6, t, t, 0.1); }
+    },
+    kowhaiTrue(c) {   // Sophora microphylla: hanging golden tube-like pea flowers on zigzag twigs, and fine leaves of many tiny leaflets
+      stem(c, [[10, 14], [36, 22], [56, 12], [86, 22]], 1.6);
+      for (const [x, y] of [[24, 18], [36, 22], [48, 16], [64, 15], [78, 20]]) for (const d of [-3, 3]) { const fx = x + d, L = 30 + (x % 7); stem(c, [[x, y], [fx, y + 6]], 0.8); c.beginPath(); c.moveTo(fx - 2.6, y + 6); c.bezierCurveTo(fx - 4, y + L * 0.6, fx - 1, y + L, fx + 2, y + L); c.bezierCurveTo(fx + 3.4, y + L * 0.6, fx + 2.6, y + 10, fx + 2.6, y + 6); c.fill(); }
+      pinnate(c, [86, 22], [92, 50], 7, 2.4, 1.4, 1.1);
+    },
+    pohutukawaTrue(c) {   // Metrosideros excelsa, the New Zealand Christmas tree: crimson pompoms of long stamens over leathery, felted leaves
+      for (const [x, y, r] of [[34, 34, 16], [64, 30, 14], [50, 54, 14]]) for (let k = 0; k < 40; k++) { const a = k * 2 * Math.PI / 40; stem(c, [[x, y], [x + Math.cos(a) * r * 0.7, y + Math.sin(a) * r * 0.7], [x + Math.cos(a) * r, y + Math.sin(a) * r]], 0.6); blob(c, x + Math.cos(a) * r, y + Math.sin(a) * r, 1, 1, 0, k, 0); }
+      for (const a of [2.0, 1.2]) leaf(c, 50, 72, 24, 8, a, 0); stem(c, [[50, 66], [50, 97]], 2);
+    },
+    manuka(c) {   // Leptospermum scoparium: small white five-petalled flowers with a dark centre, among tiny prickly leaves; source of mānuka honey
+      stem(c, [[20, 97], [44, 60], [62, 24], [74, 6]], 1.6); stem(c, [[44, 60], [80, 50]], 1.2);
+      for (let k = 0; k < 24; k++) { const t = k / 24, x = 20 + (74 - 20) * t, y = 97 - 91 * t; leaf(c, x, y, 5, 1.4, -Math.PI / 2 + (k % 2 ? 0.9 : -0.9), 0); }
+      for (const [x, y] of [[40, 50], [60, 34], [76, 46], [70, 18]]) { for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k * 1.2566; blob(c, x + Math.cos(a) * 4.4, y + Math.sin(a) * 4.4, 3.6, 3.6, 0, k, 0.02); } cut(c, () => blob(c, x, y, 2.6, 2.6, 0, 1, 0)); blob(c, x, y, 1.6, 1.6, 0, 2, 0); }
+    },
+    nikau(c) {   // Rhopalostylis sapida, the world's southernmost palm: a ringed grey trunk, a bulging green crownshaft, upright feather fronds
+      c.beginPath(); c.moveTo(47, 98); c.lineTo(47, 46); c.lineTo(53, 46); c.lineTo(53, 98); c.fill(); cut(c, () => { for (let k = 0; k < 9; k++) sline(c, [[47, 92 - k * 5], [53, 92 - k * 5]], 0.6); });
+      blob(c, 50, 40, 6, 9, 0, 2, 0.02);
+      for (const a of [-2.3, -1.9, -1.57, -1.25, -0.85]) { const x1 = 50 + Math.cos(a) * 34, y1 = 32 + Math.sin(a) * 30; stem(c, [[50, 32], [x1, y1]], 1.2); for (let k = 1; k < 8; k++) { const t = k / 8, x = 50 + (x1 - 50) * t, y = 32 + (y1 - 32) * t; for (const s of [-1, 1]) leaf(c, x, y, 7, 1.4, a + s * 0.9, 0); } }
+      for (const s of [-1, 1]) { stem(c, [[50 + s * 4, 50], [50 + s * 10, 56]], 0.8); for (let k = 0; k < 4; k++) blob(c, 50 + s * (10 + k), 58 + k * 2, 1.2, 1.2, 0, k, 0); }
+    },
+    harakekeTrue(c) {   // Phormium tenax: a fan of long, stiff, sword-like leaves folded at the base, and tall dark stalks of red tubular flowers
+      for (let i = 0; i < 9; i++) { const a = -Math.PI / 2 + (i - 4) * 0.2; leaf(c, 50, 94, 50 + (4 - Math.abs(i - 4)) * 6, 4.4, a, (i - 4) * 0.04); }
+      stem(c, [[58, 90], [64, 50], [68, 6]], 1.6); for (let k = 0; k < 5; k++) { const y = 12 + k * 8; stem(c, [[67 - k * 0.4, y], [74, y - 3]], 0.8); for (let j = 0; j < 3; j++) leaf(c, 74, y - 3, 7, 1.6, -0.6 + j * 0.3, 0); }
+    },
+    snapperTrue(c) {   // Pagrus auratus, tāmure: a deep pink-gold sea bream with a steep forehead and bright blue spots on its upper sides
+      fish(c, { L: 62, H: 18, seed: 15, tl: 0.3, dorsal: 1.2, hump: 1 });
+      cut(c, () => { for (let k = 0; k < 16; k++) blob(c, 30 + (k % 8) * 5.5, 40 + Math.floor(k / 8) * 5 + (k % 2), 1, 1, 0, k, 0); });
+    },
+    kiwiTrue(c) {   // Apteryx: a round, flightless bird of hair-like feathers, no visible wings, and a long bill with nostrils at its very tip
+      for (let k = 0; k < 30; k++) { const a = Math.PI + k * Math.PI / 29, r = 26; stem(c, [[44 + Math.cos(a) * 20, 52 + Math.sin(a) * 18], [44 + Math.cos(a) * r, 52 + Math.sin(a) * (r - 6)]], 0.8); }
+      blob(c, 44, 54, 26, 20, 0, 2, 0.04); blob(c, 68, 44, 7, 6.5, 0, 3, 0.03);
+      stem(c, [[74, 44], [88, 56], [96, 70]], 1.8); cut(c, () => { blob(c, 70, 42, 1, 1, 0, 1, 0); blob(c, 95, 69, 0.5, 0.5, 0, 2, 0); });
+      for (const x of [38, 50]) { stem(c, [[x, 72], [x + 1, 86]], 2.2); for (const d of [-1, 0, 1]) stem(c, [[x + 1, 86], [x + 1 + d * 4, 90]], 1); }
+    },
+    tui(c) {   // Prosthemadera novaeseelandiae: a dark iridescent honeyeater with two white throat tufts (poi) and lacy white neck feathers
+      blob(c, 46, 52, 16, 13, -0.3, 2, 0.03); blob(c, 64, 34, 8, 7.4, 0, 3, 0.03); c.beginPath(); c.moveTo(70, 32); c.lineTo(84, 34); c.lineTo(70, 37); c.fill();
+      leaf(c, 34, 62, 26, 5, 2.5, 0); for (const d of [-1, 1]) stem(c, [[48, 64], [48 + d * 3, 76]], 1.2);
+      cut(c, () => { blob(c, 66, 33, 1, 1, 0, 1, 0); for (let k = 0; k < 6; k++) sline(c, [[56 + k * 1.4, 40 + k * 1.2], [58 + k * 1.4, 44 + k * 1.2]], 0.5); });
+      for (const d of [0, 4]) blob(c, 64 + d, 46 + d * 0.4, 3, 3, 0, d, 0.2); cut(c, () => { for (const d of [0, 4]) blob(c, 64 + d, 46 + d * 0.4, 1.8, 1.8, 0, d, 0.2); });
+    },
+    // The Pacific Islands
+    tiareTrue(c) {   // Gardenia taitensis, tiare Tahiti: six to eight narrow white petals arranged like a pinwheel, intensely fragrant
+      for (let k = 0; k < 7; k++) { const a = k * 2 * Math.PI / 7; c.save(); c.translate(50, 50); c.rotate(a); c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(4, -8, 12, -32, 4, -38); c.bezierCurveTo(-2, -36, -4, -12, 0, 0); c.fill(); c.restore(); }
+      cut(c, () => blob(c, 50, 50, 3.6, 3.6, 0, 1, 0)); blob(c, 50, 50, 1.8, 1.8, 0, 2, 0);
+    },
+    hibiscusTrue(c) {   // Hibiscus brackenridgei, ma'o hau hele, Hawai'i's state flower: five yellow petals and a long column of stamens
+      petalRing(c, 50, 56, 5, 30, 12, -Math.PI / 2, 0.1, 4);
+      cut(c, () => { for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k * 1.2566; for (const d of [-0.18, 0, 0.18]) sline(c, [[50, 56], [50 + Math.cos(a + d) * 26, 56 + Math.sin(a + d) * 26]], 0.5); } blob(c, 50, 56, 5, 5, 0, 1, 0); });
+      c.lineWidth = 2.2; c.strokeStyle = '#000'; c.beginPath(); c.moveTo(50, 56); c.quadraticCurveTo(58, 40, 70, 30); c.stroke();
+      for (let k = 0; k < 8; k++) { const t = 0.5 + k * 0.06; blob(c, 50 + 20 * t + (k % 2 ? 2 : -2), 56 - 26 * t, 1.2, 1.2, 0, k, 0); }
+      for (let k = 0; k < 5; k++) blob(c, 70 + Math.cos(k * 1.2566) * 2.4, 30 + Math.sin(k * 1.2566) * 2.4, 1.2, 1.2, 0, k, 0);
+    },
+    coconutPalm(c) {   // Cocos nucifera: a leaning ringed trunk, a crown of feather fronds, and a cluster of coconuts beneath them
+      c.lineWidth = 6; c.strokeStyle = '#000'; c.lineCap = 'round'; c.beginPath(); c.moveTo(30, 98); c.bezierCurveTo(34, 70, 46, 46, 58, 32); c.stroke();
+      cut(c, () => { for (let k = 0; k < 10; k++) { const t = k / 10, x = 30 + 28 * t + Math.sin(t * 2) * 4, y = 96 - 64 * t; sline(c, [[x - 3, y], [x + 3, y + 1]], 0.6); } });
+      for (const a of [-2.8, -2.3, -1.8, -1.3, -0.8, -0.3, 0.3]) { const x1 = 58 + Math.cos(a) * 38, y1 = 30 + Math.sin(a) * 26 + 12; stem(c, [[58, 30], [58 + Math.cos(a) * 22, 26 + Math.sin(a) * 14], [x1, y1]], 1); for (let k = 1; k < 9; k++) { const t = k / 9, x = 58 + (x1 - 58) * t, y = 30 + (y1 - 30) * t - Math.sin(t * Math.PI) * 6; stem(c, [[x, y], [x + 1, y + 6]], 0.7); } }
+      for (const [x, y] of [[54, 36], [60, 38], [57, 42]]) blob(c, x, y, 4, 4.4, 0, x, 0.03);
+    },
+    breadfruit(c) {   // Artocarpus altilis: huge, glossy, deeply cut leaves, and a round fruit whose skin is a mosaic of small hexagons
+      const R = [[50, 6], [56, 10], [56, 20], [64, 14], [70, 18], [64, 30], [74, 28], [80, 34], [70, 44], [62, 46], [56, 54], [52, 62], [50, 64]];
+      shell(c, mirror(R)); cut(c, () => { sline(c, [[50, 62], [50, 10]], 0.8); for (const [x, y] of [[66, 18], [76, 32], [34, 18], [24, 32]]) sline(c, [[50, (y + 40) / 2 + 10], [x, y]], 0.5); });
+      stem(c, [[50, 62], [50, 70]], 1.6); blob(c, 66, 82, 13, 12, 0, 2, 0.02); cut(c, () => { for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) { const x = 58 + k * 5 + (r % 2) * 2.5, y = 74 + r * 5; c.beginPath(); for (let j = 0; j < 6; j++) c.lineTo(x + Math.cos(j * 1.047) * 2, y + Math.sin(j * 1.047) * 2); c.closePath(); c.lineWidth = 0.5; c.stroke(); } });
+    },
+    pandanus(c) {   // Pandanus tectorius: a tree propped on stilt roots, spiralled tufts of long spiny leaves, and a big segmented fruit like a pineapple
+      stem(c, [[50, 40], [50, 70]], 3.6); for (const d of [-14, -7, 0, 7, 14]) stem(c, [[50 + d * 0.2, 66], [50 + d * 0.8, 82], [50 + d * 1.4, 97]], 1.6);
+      for (let k = 0; k < 11; k++) { const a = -Math.PI / 2 + (k - 5) * 0.27; leaf(c, 50, 40, 36 - Math.abs(k - 5) * 1.6, 2.4, a, (k - 5) * 0.04); }
+      blob(c, 62, 52, 9, 10, 0, 3, 0.02); cut(c, () => { for (let r = 0; r < 4; r++) for (let k = 0; k < 3; k++) { const x = 57 + k * 5 + (r % 2) * 2.5, y = 45 + r * 4.6; c.beginPath(); for (let j = 0; j < 6; j++) c.lineTo(x + Math.cos(j * 1.047) * 2.4, y + Math.sin(j * 1.047) * 2.4); c.closePath(); c.lineWidth = 0.6; c.stroke(); } });
+    },
+    taro(c) {   // Colocasia esculenta, kalo: a broad heart-shaped leaf joined to its stalk from beneath (peltate), the corm the staple of the islands
+      c.beginPath(); c.moveTo(50, 46); c.bezierCurveTo(28, 48, 6, 36, 10, 20); c.bezierCurveTo(18, 6, 40, 6, 50, 14); c.bezierCurveTo(60, 6, 82, 6, 90, 20); c.bezierCurveTo(94, 36, 72, 48, 50, 46); c.fill();
+      cut(c, () => { sline(c, [[50, 30], [50, 14]], 0.8); for (const [x, y] of [[20, 18], [30, 10], [70, 10], [80, 18], [16, 34], [84, 34], [36, 44], [64, 44]]) sline(c, [[50, 30], [x, y]], 0.5); });
+      stem(c, [[50, 30], [52, 60], [50, 82]], 2.6); blob(c, 50, 88, 10, 7, 0, 2, 0.04); cut(c, () => { for (let k = 0; k < 3; k++) sline(c, [[42, 86 + k * 2.4], [58, 86 + k * 2.4]], 0.5); });
+    },
+    ohiaLehua(c) {   // Metrosideros polymorpha: a pompom of red stamens on the first plants to colonise new lava; sacred to Pele
+      for (let k = 0; k < 44; k++) { const a = Math.PI + k * Math.PI / 43; stem(c, [[50, 52], [50 + Math.cos(a) * 20, 52 + Math.sin(a) * 18], [50 + Math.cos(a) * 30, 52 + Math.sin(a) * 28]], 0.6); blob(c, 50 + Math.cos(a) * 30, 52 + Math.sin(a) * 28, 1, 1, 0, k, 0); }
+      blob(c, 50, 54, 7, 4, 0, 2, 0.04); stem(c, [[50, 56], [50, 97]], 2);
+      for (const s of [-1, 1]) for (let k = 0; k < 2; k++) blob(c, 50 + s * 13, 66 + k * 12, 10, 5, s * 0.5, k, 0.04);
+    },
+    reefTriggerfish(c) {   // Rhinecanthus rectangulus, humuhumunukunukuāpua'a: a deep, angular body with a wedge-shaped dark band and a trigger spine
+      fish(c, { L: 56, H: 19, x: 54, seed: 16, tail: 'fan', tl: 0.24, dorsal: 1, anal: 1, sweep: 1.25 });
+      cut(c, () => { c.beginPath(); c.moveTo(68, 44); c.lineTo(36, 50); c.lineTo(68, 56); c.closePath(); c.fill(); sline(c, [[20, 42], [26, 50], [20, 58]], 1.2); });
+      c.beginPath(); c.moveTo(58, 34); c.lineTo(56, 22); c.lineTo(62, 33); c.fill();
+    },
+    greenTurtle(c) {   // Chelonia mydas: a smooth heart-shaped shell of non-overlapping plates, a short rounded head, long front flippers
+      blob(c, 50, 54, 24, 30, 0, 2, 0.02);
+      cut(c, () => { for (let k = 0; k < 4; k++) { const y = 34 + k * 12; sline(c, [[42, y], [58, y]], 0.8); } sline(c, [[42, 30], [42, 80]], 0.8); sline(c, [[58, 30], [58, 80]], 0.8); for (let k = 0; k < 4; k++) for (const s of [-1, 1]) sline(c, [[50 + s * 8, 38 + k * 12], [50 + s * 22, 36 + k * 12]], 0.8); });
+      blob(c, 50, 20, 7, 8, 0, 3, 0.02); cut(c, () => { for (const s of [-1, 1]) blob(c, 50 + s * 4, 18, 1.1, 1.1, 0, s, 0); });
+      for (const s of [-1, 1]) { leaf(c, 50 + s * 18, 38, 34, 8, -Math.PI / 2 + s * 1.95, s * 0.25); leaf(c, 50 + s * 16, 78, 14, 5, Math.PI / 2 - s * 1.0, 0); }
+    },
+    mantaRay(c) {   // Mobula birostris: vast triangular wings, the two cephalic lobes curled forward beside the mouth, a short whip tail
+      c.beginPath(); c.moveTo(50, 30); c.bezierCurveTo(64, 30, 80, 42, 96, 44); c.bezierCurveTo(80, 52, 64, 62, 54, 72); c.lineTo(46, 72); c.bezierCurveTo(36, 62, 20, 52, 4, 44); c.bezierCurveTo(20, 42, 36, 30, 50, 30); c.fill();
+      for (const s of [-1, 1]) { c.beginPath(); c.moveTo(50 + s * 4, 32); c.quadraticCurveTo(50 + s * 10, 22, 50 + s * 6, 18); c.quadraticCurveTo(50 + s * 4, 24, 50 + s * 1, 30); c.fill(); }
+      stem(c, [[50, 70], [50, 84], [52, 96]], 1.2);
+      cut(c, () => { for (const s of [-1, 1]) { sline(c, [[50 + s * 6, 40], [50 + s * 22, 46]], 0.6); for (let k = 0; k < 5; k++) sline(c, [[50 + s * 4, 46 + k * 3], [50 + s * 12, 46 + k * 3]], 0.5); } });
+    },
+    // The far north and south
+    arcticPoppyTrue(c) {   // Papaver radicatum: a single cup of four crinkled yellow petals on a hairy stalk, turning to follow the sun
+      shell(c, [[50, 62], [32, 58], [20, 38], [28, 22], [42, 30], [50, 18], [58, 30], [72, 22], [80, 38], [68, 58]]);
+      cut(c, () => { for (const [x, y] of [[32, 30], [44, 24], [56, 24], [68, 30]]) sline(c, [[50, 56], [x, y]], 0.6); blob(c, 50, 46, 5, 4, 0, 1, 0); });
+      blob(c, 50, 46, 3.4, 3, 0, 2, 0); stem(c, [[50, 62], [52, 80], [50, 97]], 1.6); for (let k = 0; k < 10; k++) stem(c, [[51, 66 + k * 3], [53, 65 + k * 3]], 0.4);
+      for (const s of [-1, 1]) for (let k = 0; k < 4; k++) stem(c, [[50, 94], [50 + s * (6 + k * 3), 88 - k * 3]], 0.9);
+    },
+    cloudberryTrue(c) {   // Rubus chamaemorus: a single amber berry of few large drupelets on a low stem, above a round five-lobed leaf
+      shell(c, mirror([[50, 64], [58, 62], [66, 66], [74, 62], [80, 70], [76, 80], [66, 84], [58, 92], [50, 94]]));
+      cut(c, () => { for (const [x, y] of [[74, 66], [66, 90], [26, 66], [34, 90], [50, 92]]) sline(c, [[50, 70], [x, y]], 0.5); });
+      stem(c, [[50, 64], [50, 46]], 1.4);
+      for (let r = 0; r < 4; r++) for (let k = 0; k < 4 - Math.abs(r - 1.5); k++) { const n = 4 - Math.abs(r - 1.5), x = 50 + (k - (n - 1) / 2) * 7.4, y = 22 + r * 6.4; blob(c, x, y, 4, 3.8, 0, r * 5 + k, 0.03); cut(c, () => blob(c, x - 1.2, y - 1.4, 0.8, 0.8, 0, 1, 0)); }
+      for (let k = 0; k < 5; k++) leaf(c, 50, 42, 7, 2.4, Math.PI / 2 + (k - 2) * 0.4, 0);
+    },
+    purpleSaxifrage(c) {   // Saxifraga oppositifolia: a mat of tiny opposite leaves studded with five-petalled purple flowers, among the first to bloom in the Arctic
+      blob(c, 50, 78, 40, 14, 0, 2, 0.08); cut(c, () => { for (let k = 0; k < 40; k++) blob(c, 14 + (k % 14) * 5.4, 70 + Math.floor(k / 14) * 6, 1, 1.4, 0, k, 0); });
+      for (const [x, y] of [[26, 54], [44, 46], [62, 50], [78, 58], [36, 66], [56, 64]]) { petalRing(c, x, y, 5, 8, 3.8, -Math.PI / 2, 0, 1); cut(c, () => blob(c, x, y, 1.6, 1.6, 0, 1, 0)); }
+    },
+    mountainAvens(c) {   // Dryas octopetala: eight white petals round a golden boss; the seeds then twist into a feathery plume
+      petalRing(c, 40, 40, 8, 22, 7, -Math.PI / 2, 0, 2); cut(c, () => blob(c, 40, 40, 6, 6, 0, 1, 0)); for (let k = 0; k < 14; k++) { const a = k * 2.4, r = Math.sqrt(k) * 1.4; blob(c, 40 + Math.cos(a) * r, 40 + Math.sin(a) * r, 0.8, 0.8, 0, k, 0); }
+      stem(c, [[40, 62], [40, 97]], 1.2); stem(c, [[74, 97], [74, 52]], 1.2); for (let k = 0; k < 12; k++) { const a = -Math.PI / 2 + (k - 5.5) * 0.15; c.lineWidth = 0.6; c.beginPath(); c.moveTo(74, 52); c.quadraticCurveTo(74 + Math.cos(a) * 12 + 4, 52 + Math.sin(a) * 12, 74 + Math.cos(a) * 22, 52 + Math.sin(a) * 22); c.stroke(); }
+      for (const s of [-1, 1]) { leaf(c, 56, 92, 18, 5, -Math.PI / 2 + s * 1.3, 0); }
+    },
+    arcticWillow(c) {   // Salix arctica: a dwarf willow pressed flat to the tundra, small round leaves, and upright fluffy catkins
+      stem(c, [[6, 86], [30, 80], [56, 84], [94, 78]], 3);
+      for (const x of [16, 40, 66, 84]) { leaf(c, x, 82, 14, 6, -2.4, 0.1); leaf(c, x, 82, 12, 5, -0.6, 0.1); }
+      for (const [x, h] of [[28, 30], [52, 40], [74, 28]]) { stem(c, [[x, 82], [x, 82 - h * 0.4]], 1); blob(c, x, 82 - h * 0.7, 4.6, h * 0.36, 0, x, 0.15); cut(c, () => { for (let k = 0; k < 6; k++) blob(c, x + (k % 2 ? 1.6 : -1.6), 82 - h * 0.95 + k * h * 0.11, 0.8, 0.8, 0, k, 0); }); }
+    },
+    reindeerLichen(c) {   // Cladonia rangiferina: a pale, much-branched lichen like tiny antlers, the reindeer's winter food
+      const branch = (x, y, a, L, d) => { if (d > 5 || L < 3) return; const x1 = x + Math.cos(a) * L, y1 = y + Math.sin(a) * L; stem(c, [[x, y], [x1, y1]], Math.max(0.6, 3 - d * 0.5)); branch(x1, y1, a - 0.45, L * 0.74, d + 1); branch(x1, y1, a + 0.4, L * 0.7, d + 1); };
+      for (const [x, a] of [[34, -1.75], [50, -1.57], [66, -1.4]]) branch(x, 96, a, 22, 0);
+    },
+    mossCampion(c) {   // Silene acaulis: a tight dome-shaped cushion of moss-like leaves, dotted with stemless pink five-petalled flowers
+      c.beginPath(); c.moveTo(8, 84); c.bezierCurveTo(10, 40, 90, 40, 92, 84); c.closePath(); c.fill();
+      cut(c, () => { for (let k = 0; k < 70; k++) { const a = Math.PI + (k % 14) / 13 * Math.PI, r = 10 + Math.floor(k / 14) * 7; blob(c, 50 + Math.cos(a) * r * 1.0, 84 + Math.sin(a) * r * 0.9, 0.9, 0.9, 0, k, 0); } });
+      for (const [x, y] of [[30, 64], [48, 54], [66, 60], [40, 74], [60, 74], [78, 74], [22, 76]]) { cut(c, () => blob(c, x, y, 6, 6, 0, x, 0)); for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k * 1.2566; c.save(); c.translate(x, y); c.rotate(a); c.beginPath(); c.moveTo(0, 0); c.lineTo(-2.4, -4); c.lineTo(0, -3.2); c.lineTo(2.4, -4); c.closePath(); c.fill(); c.restore(); } }
+    },
+    arcticCharTrue(c) {   // Salvelinus alpinus, spawning: a scarlet belly, pale spots on the sides, and white leading edges to the lower fins
+      fish(c, { L: 68, H: 14, seed: 17, tl: 0.3, second: 1, jaw: 1 });
+      cut(c, () => { for (const [x, y] of [[30, 46], [40, 44], [50, 45], [60, 44], [35, 50], [45, 50], [55, 50], [65, 48]]) blob(c, x, y, 1.4, 1.4, 0, x, 0); sline(c, [[30, 56], [70, 56]], 0.8); });
+    },
+    arcticTern(c) {   // Sterna paradisaea: a black cap, a sharp red bill, long slender wings and a deeply forked tail; it flies pole to pole each year
+      c.beginPath(); c.moveTo(50, 46); c.bezierCurveTo(36, 30, 18, 22, 4, 22); c.bezierCurveTo(18, 30, 34, 40, 46, 52); c.fill();
+      c.beginPath(); c.moveTo(52, 46); c.bezierCurveTo(66, 30, 84, 24, 96, 26); c.bezierCurveTo(84, 32, 68, 40, 56, 52); c.fill();
+      blob(c, 52, 52, 14, 6, 0.3, 2, 0.03); blob(c, 66, 46, 5, 4.4, 0, 3, 0.03); c.beginPath(); c.moveTo(70, 45); c.lineTo(82, 46); c.lineTo(70, 48); c.fill();
+      for (const d of [-1, 1]) leaf(c, 40, 58, 22, 2.4, 2.7 + d * 0.22, 0);
+      cut(c, () => { sline(c, [[62, 49], [70, 48]], 0.8); });
+    },
+    emperorPenguin(c) {   // Aptenodytes forsteri: upright and stout, black back and head, golden ear patches, white front, flipper wings
+      blob(c, 50, 58, 18, 34, 0, 2, 0.02); blob(c, 50, 22, 10, 10, 0, 3, 0.02);
+      c.beginPath(); c.moveTo(56, 22); c.lineTo(70, 28); c.lineTo(56, 27); c.fill();
+      cut(c, () => { blob(c, 52, 62, 12, 28, 0.05, 1, 0.03); blob(c, 50, 28, 3.4, 4.4, 0.3, 2, 0); });
+      blob(c, 52, 62, 6, 20, 0.05, 4, 0.04);
+      for (const s of [-1, 1]) leaf(c, 50 + s * 16, 46, 28, 5, Math.PI / 2 - s * 0.25, 0);
+      for (const s of [-1, 1]) blob(c, 50 + s * 6, 92, 5, 2.4, 0, s, 0.05);
+    },
+  });
   // Writing glyphs: the plants, creatures and earth each place has made
   // its inks, pens and pages from, drawn as they grow, never as the made
   // thing. The Writing page shows these, in the visitor's region
@@ -1341,17 +2215,21 @@
       stem(c, [[50, 37], [52, 26], [56, 16]], 2.4);
       leaf(c, 54, 22, 26, 7, -2.6, 0.2); leaf(c, 54, 22, 28, 7, -0.35, -0.2);
     },
-    cedarBough(c) {   // a flat spray of red cedar, the wood painted and carved
-      stem(c, [[24, 90], [42, 60], [62, 34], [80, 12]], 3.2);
-      for (let i = 0; i < 6; i++) { const t = 0.15 + i * 0.13, x = 24 + t * 56, y = 90 - t * 78; for (const s of [-1, 1]) { const a = -0.95 + s * 1.05; stem(c, [[x, y], [x + Math.cos(a) * 9, y + Math.sin(a) * 9], [x + Math.cos(a) * (19 - i * 1.6), y + Math.sin(a) * (19 - i * 1.6)]], 4.2 - i * 0.3); } }
+    cedarBough(c) {   // Thuja plicata, western red cedar: flat, fern-like sprays of tiny overlapping scale leaves, and small upright cones; its bark and wood were painted and carved
+      const spray = (x0, y0, a, L, d) => { const x1 = x0 + Math.cos(a) * L, y1 = y0 + Math.sin(a) * L; stem(c, [[x0, y0], [x1, y1]], Math.max(1, 3 - d)); for (let k = 0; k < L / 2.6; k++) { const t = k / (L / 2.6), x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t; blob(c, x, y, 1.6, 2.2, a, k, 0); } if (d < 2) for (let k = 1; k < 5; k++) { const t = k / 5, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t; spray(x, y, a + (k % 2 ? 0.75 : -0.75), L * (0.42 - t * 0.16), d + 1); } };
+      spray(20, 88, -1.0, 74, 0);
+      for (const [x, y] of [[74, 30], [80, 40]]) { blob(c, x, y, 2.6, 4, 0.3, x, 0.05); cut(c, () => wline(c, [[x - 2, y], [x + 2, y]], 0.5)); }
     },
-    alderCone(c) {   // red alder: small woody cones (its bark gave a red dye)
-      stem(c, [[16, 30], [46, 26], [86, 34]], 2.4);
-      for (const [x, s] of [[34, 1], [52, 2], [70, 3]]) { stem(c, [[x, 28], [x + 1, 40]], 1.6); blob(c, x + 1, 54, 7.5, 13, 0, s, 0.05); cut(c, () => { for (let r = 0; r < 4; r++) wline(c, [[x - 5, 47 + r * 5], [x + 1, 49 + r * 5], [x + 7, 47 + r * 5]], 1.1); }); }
+    alderCone(c) {   // Alnus rubra, red alder: small woody cones that stay on the twig, hanging male catkins, and doubly toothed leaves; its bark gave a red dye
+      stem(c, [[8, 22], [50, 18], [92, 28]], 2);
+      for (const [x, s] of [[30, 1], [44, 2], [58, 3]]) { stem(c, [[x, 20], [x, 30]], 1); blob(c, x, 38, 5.6, 8.4, 0, s, 0.03); cut(c, () => { for (let r = 0; r < 4; r++) wline(c, [[x - 4, 33 + r * 3.4], [x, 35 + r * 3.4], [x + 4, 33 + r * 3.4]], 0.6); }); }
+      for (const x of [72, 80]) { c.beginPath(); c.roundRect(x - 2, 26, 4, 32, 2); c.fill(); cut(c, () => { for (let k = 1; k < 10; k++) wline(c, [[x - 2, 26 + k * 3.2], [x + 2, 27 + k * 3.2]], 0.5); }); }
+      c.save(); c.translate(30, 70); c.rotate(-0.3); c.beginPath(); c.ellipse(0, 0, 16, 22, 0, 0, Math.PI * 2); c.fill(); cut(c, () => { wline(c, [[0, 20], [0, -20]], 0.7); for (let k = -3; k <= 3; k++) for (const d of [-1, 1]) wline(c, [[0, k * 5], [d * 14, k * 5 - 5]], 0.5); }); for (let k = 0; k < 20; k++) { const t = k / 20 * Math.PI * 2; c.beginPath(); c.moveTo(Math.cos(t) * 16, Math.sin(t) * 22); c.lineTo(Math.cos(t + 0.1) * 18, Math.sin(t + 0.1) * 24); c.lineTo(Math.cos(t + 0.2) * 16, Math.sin(t + 0.2) * 22); c.fill(); } c.restore();
     },
-    yucca(c) {   // its leaves, beaten to fibre, made brushes for rock paintings
-      for (let i = 0; i < 9; i++) { const a = -Math.PI / 2 + (i - 4) * 0.27; leaf(c, 50, 90, 46 + (4 - Math.abs(i - 4)) * 5, 4.4, a, (i - 4) * 0.02); }
-      stem(c, [[50, 88], [50, 96]], 6);
+    yucca(c) {   // Hesperoyucca whipplei, chaparral yucca: a dense rosette of stiff, sharp grey leaves; its fibres were beaten into brushes for Chumash rock paintings
+      for (let k = 0; k < 17; k++) { const a = -Math.PI / 2 + (k - 8) * 0.17, L = 34 + Math.cos((k - 8) * 0.18) * 10; leaf(c, 50, 92, L, 2.6, a, (k - 8) * 0.01); }
+      cut(c, () => { for (let k = 4; k < 13; k++) { const a = -Math.PI / 2 + (k - 8) * 0.17; wline(c, [[50 + Math.cos(a) * 10, 92 + Math.sin(a) * 10], [50 + Math.cos(a) * 30, 92 + Math.sin(a) * 30]], 0.4); } });
+      for (let k = 0; k < 9; k++) { const a = -Math.PI / 2 + (k - 4) * 0.36; stem(c, [[50, 92], [50 + Math.cos(a) * 46, 92 + Math.sin(a) * 46]], 0.5); }
     },
     soapPlant(c) {   // a bulb in its coat of fibres, bound into a paint brush
       blob(c, 50, 64, 18, 22, 0, 2, 0.05);
@@ -1395,10 +2273,10 @@
       for (const s of [-1, 1]) leaf(c, 50, 66, 18, 6, Math.PI / 2 + s * 0.9, s * 0.2);
       stem(c, [[50, 64], [50, 94]], 3);
     },
-    oakGall(c) {   // oak galls, crushed with iron for the ink of old manuscripts
-      stem(c, [[16, 84], [44, 56], [80, 22]], 2.6);
-      for (const [x, y, r] of [[36, 58, 12], [62, 38, 9]]) { blob(c, x, y + r, r, r, 0, x, 0.03); cut(c, () => blob(c, x + r * 0.3, y + r * 0.8, 1.4, 1.4, 0, 1, 0)); }
-      leaf(c, 76, 26, 22, 8, -0.4, 0.2); leaf(c, 74, 26, 20, 7, -1.7, -0.2);
+    oakGall(c) {   // Quercus infectoria's Aleppo galls: hard knobbly spheres crowned with bumps, raised by a gall wasp; crushed with iron they made the ink of old manuscripts
+      stem(c, [[10, 90], [40, 60], [86, 18]], 2.4);
+      for (const [x, y, a] of [[70, 30, -2.5], [56, 44, 0.6], [30, 66, -2.4]]) { leaf(c, x, y, 22, 7, a, 0.05); cut(c, () => { for (let k = 1; k < 6; k++) { const t = k / 6; wline(c, [[x + Math.cos(a) * 22 * t - Math.sin(a) * 3, y + Math.sin(a) * 22 * t + Math.cos(a) * 3], [x + Math.cos(a) * 22 * t - Math.sin(a) * 1.6 + Math.cos(a) * 2, y + Math.sin(a) * 22 * t + Math.cos(a) * 1.6 + Math.sin(a) * 2]], 0.6); } }); }
+      for (const [x, y, r] of [[44, 74, 11], [66, 58, 8]]) { stem(c, [[x - r * 0.4, y - r - 6], [x, y - r]], 1.2); blob(c, x, y, r, r, 0, x, 0.03); for (let k = 0; k < 9; k++) { const t = k * 0.7; blob(c, x + Math.cos(t) * r * 0.95, y + Math.sin(t) * r * 0.95, r * 0.16, r * 0.16, 0, k, 0); } cut(c, () => { blob(c, x + r * 0.35, y + r * 0.2, 1.2, 1.2, 0, 1, 0); for (let k = 0; k < 6; k++) blob(c, x + Math.cos(k) * r * 0.5, y + Math.sin(k * 1.3) * r * 0.5, 0.6, 0.6, 0, k, 0); }); }
     },
     flax(c) {   // flax: its fibres made linen, and linen rags made paper
       for (const [x, s] of [[40, -1], [58, 1]]) stem(c, [[50, 94], [x, 56], [x + s * 4, 22]], 2);
@@ -1454,10 +2332,11 @@
       for (const [x, y, s] of [[30, 30, 1], [52, 20, 2], [72, 34, 3]]) { stem(c, [[50, 96], [(x + 50) / 2, 70], [x, y + 8]], 1.8); for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; blob(c, x + Math.cos(a) * 6, y + Math.sin(a) * 6, 6, 5, a, s + i, 0.2); } }
       leaf(c, 50, 96, 30, 3, -2.0, 0.1); leaf(c, 50, 96, 26, 3, -1.15, -0.1);
     },
-    sumac(c) {   // a cone of red berries on a leafy stem
-      for (let r = 0; r < 7; r++) for (let k = 0; k <= r; k++) blob(c, 50 - r * 3.4 + k * 6.8, 14 + r * 7, 3.2, 3, 0, r * 3 + k, 0.1);
-      stem(c, [[50, 62], [50, 76], [48, 92]], 3);
-      for (const s of [-1, 1]) { leaf(c, 49, 74, 24, 5, Math.PI / 2 + s * 1.15, s * 0.2); leaf(c, 49, 84, 18, 4.4, Math.PI / 2 + s * 1.3, s * 0.2); }
+    sumac(c) {   // Rhus typhina, staghorn sumac: an upright cone of crimson velvety berries, boiled for ink and dye; pinnate leaves of toothed leaflets
+      c.beginPath(); c.moveTo(50, 8); c.bezierCurveTo(60, 16, 64, 36, 60, 54); c.lineTo(40, 54); c.bezierCurveTo(36, 36, 40, 16, 50, 8); c.fill();
+      cut(c, () => { for (let r = 0; r < 9; r++) for (let k = -3; k <= 3; k++) { const y = 14 + r * 4.6, w = 4 + Math.sin(Math.min(1, (r + 1) / 9) * Math.PI * 0.6) * 9; if (Math.abs(k) * 3 < w) wline(c, [[50 + k * 3 + (r % 2) * 1.5, y], [50 + k * 3 + (r % 2) * 1.5 + 1, y + 1]], 0.5); } });
+      stem(c, [[50, 54], [50, 97]], 2.4);
+      for (const s of [-1, 1]) { stem(c, [[50, 70], [50 + s * 40, 62]], 1); for (let k = 1; k < 7; k++) { const x = 50 + s * k * 6, y = 70 - k * 1.3; for (const d of [-1, 1]) leaf(c, x, y, 8, 2.4, (s > 0 ? 0 : Math.PI) + d * 1.25 * s, 0); } }
     },
     gooseFeather(c) { wquill(c, { split: 1 }); },
     albatrossFeather(c) { wquill(c, { x0: 14, y0: 80, x1: 88, y1: 24, w: 8, split: 1 }); blob(c, 80, 28, 7, 4, -0.6, 3, 0.1); },
@@ -1528,7 +2407,7 @@
       cut(c, () => { for (const [x, y] of [[34, 46], [50, 40], [66, 48]]) blob(c, x, y, 1.8, 1.8, 0, x, 0); });
     },
   });
-  const FISH = new Set(['lakeTrout', 'lakeTroutTrue', 'sockeye', 'salmon', 'sardine', 'herring', 'catfish', 'angelfish', 'piranha', 'koi', 'carp', 'clownfish', 'tilapia', 'barramundi', 'snapper', 'pufferfish', 'arcticChar']);
+  const FISH = new Set(['lakeTrout', 'barramundiTrue', 'snapperTrue', 'reefTriggerfish', 'arcticCharTrue', 'hilsa', 'koiTrue', 'asianArowana', 'nileTilapia', 'atlanticHerring', 'brownTrout', 'giltheadBream', 'orangeSpottedGrouper', 'garibaldi', 'desertPupfish', 'queenAngelfish', 'redBelliedPiranha', 'lakeTroutTrue', 'sockeye', 'salmon', 'sardine', 'herring', 'catfish', 'angelfish', 'piranha', 'koi', 'carp', 'clownfish', 'tilapia', 'barramundi', 'snapper', 'pufferfish', 'arcticChar']);
   // Each region's writing glyphs, and one set for a visitor whose place isn't known.
   const WRITING_GLYPHS = {
     '': 'gooseFeather giantReed paperMulberry papyrus',
@@ -1554,10 +2433,169 @@
   const AT = Object.fromEntries(['tree', 'olive', 'fern', 'mushrooms', 'mapleSeeds', 'pinecone', 'dandelion', 'stones', 'poppyHead', 'rosette', 'spiralStar', 'slitDisc', 'daisy', 'tulip', 'clover', 'berries', 'quatrefoil', 'sun', 'seedRing'].map((n, i) => [n, i]));
   for (const [n, f] of Object.entries(PLANTS)) { AT[n] = EMBLEMS.length; EMBLEMS.push(f); }
   // Each plant's name as a visitor reads it.
-  const NAMES = { pacificDogwood: 'Pacific dogwood', swordFern: 'Western sword fern', douglasFir: 'Douglas fir', chanterelle: 'Pacific golden chanterelle', bigleafMaple: 'Bigleaf maple', salmonberry: 'Salmonberry', garryOak: 'Garry oak', sockeye: 'Sockeye salmon', bananaSlug: 'Pacific banana slug', eightSpottedSkimmer: 'Eight-spotted skimmer', sugarMaple: 'Sugar maple', sugarMapleKeys: 'Sugar maple keys', whiteTrillium: 'White trillium', whitePine: 'Eastern white pine', redOak: 'Northern red oak', ostrichFern: 'Ostrich fern', lowbushBlueberry: 'Lowbush blueberry', lakeTroutTrue: 'Lake trout', monarch: 'Monarch', greenDarner: 'Common green darner', mapleSeeds: 'Maple seeds', poppyHead: 'Poppy head', mapleLeaf: 'Maple leaf', pricklyPear: 'Prickly pear', calPoppy: 'California poppy', cherryBlossom: 'Cherry blossom', stones: 'River stones', pinecone: 'Pine cone', seedRing: 'Ring of seeds', oak: 'Oak and acorn', mushrooms: 'Mushrooms', berries: 'Berries', peepal: 'Peepal leaf', banana: 'Banana leaf', pitcher: 'Pitcher plant', birdOfParadise: 'Bird of paradise', kangarooPaw: 'Kangaroo paw', pohutukawa: 'Pōhutukawa', lakeTrout: 'Lake trout', arcticChar: 'Arctic char', monarchButterfly: 'Monarch butterfly', honeyBee: 'Honey bee', seaTurtle: 'Sea turtle', kowhai: 'Kōwhai', arcticPoppy: 'Arctic poppy' };
+  const NAMES = { gumLeaf: 'Eucalyptus', goldenWattle: 'Golden wattle', banksiaTrue: 'Saw banksia', kangarooPawTrue: 'Kangaroo paw', waratah: 'Waratah', sturtsPea: 'Sturt’s desert pea', bottlebrush: 'Bottlebrush', barramundiTrue: 'Barramundi', platypus: 'Platypus', kookaburra: 'Laughing kookaburra', silverFern: 'Silver fern', koruTrue: 'Koru', kowhaiTrue: 'Kōwhai', pohutukawaTrue: 'Pōhutukawa', manuka: 'Mānuka', nikau: 'Nīkau', harakekeTrue: 'Harakeke', snapperTrue: 'Snapper', kiwiTrue: 'Kiwi', tui: 'Tūī', tiareTrue: 'Tiare', hibiscusTrue: 'Yellow hibiscus', coconutPalm: 'Coconut palm', breadfruit: 'Breadfruit', pandanus: 'Pandanus', taro: 'Taro', ohiaLehua: 'ʻŌhiʻa lehua', reefTriggerfish: 'Reef triggerfish', greenTurtle: 'Green sea turtle', mantaRay: 'Manta ray', arcticPoppyTrue: 'Arctic poppy', cloudberryTrue: 'Cloudberry', purpleSaxifrage: 'Purple saxifrage', mountainAvens: 'Mountain avens', arcticWillow: 'Arctic willow', reindeerLichen: 'Reindeer lichen', mossCampion: 'Moss campion', arcticCharTrue: 'Arctic char', arcticTern: 'Arctic tern', emperorPenguin: 'Emperor penguin', sacredLotus: 'Sacred lotus', lotusPod: 'Lotus seed head', peepalLeaf: 'Peepal', mangoTrue: 'Mango', neem: 'Neem', butea: 'Flame of the forest', tulsi: 'Holy basil', hilsa: 'Hilsa', peafowl: 'Indian peafowl', starTortoise: 'Indian star tortoise', cherryTrue: 'Cherry blossom', ginkgoTrue: 'Ginkgo', japaneseMaple: 'Japanese maple', plumBlossom: 'Plum blossom', treePeony: 'Tree peony', chrysanthemum: 'Chrysanthemum', koiTrue: 'Koi', redCrownedCrane: 'Red-crowned crane', silkMoth: 'Silk moth', rafflesia: 'Rafflesia', nepenthes: 'Pitcher plant', moonOrchid: 'Moon orchid', durian: 'Durian', mangosteen: 'Mangosteen', rambutan: 'Rambutan', dipterocarpSeed: 'Dipterocarp seed', asianArowana: 'Asian arowana', birdwing: 'Rajah Brooke’s birdwing', tokayGecko: 'Tokay gecko', kingProtea: 'King protea', baobab: 'Baobab', aloeFerox: 'Bitter aloe', strelitzia: 'Bird of paradise', welwitschia: 'Welwitschia', umbrellaThorn: 'Umbrella thorn', gerbera: 'Barberton daisy', nileTilapia: 'Nile tilapia', dungBeetle: 'Dung beetle', chameleon: 'Chameleon', englishOak: 'English oak', silverBirch: 'Silver birch', heather: 'Heather', bluebell: 'Bluebell', scotsPine: 'Scots pine', flyAgaric: 'Fly agaric', rowan: 'Rowan', atlanticHerring: 'Atlantic herring', honeyBee: 'Western honey bee', hedgehog: 'European hedgehog', edelweiss: 'Edelweiss', trumpetGentian: 'Trumpet gentian', alpenrose: 'Alpenrose', swissStonePine: 'Swiss stone pine', soldanella: 'Alpine snowbell', europeanLarch: 'European larch', carlineThistle: 'Silver thistle', brownTrout: 'Brown trout', alpineIbex: 'Alpine ibex', apollo: 'Apollo butterfly', oliveBranch: 'Olive', frenchLavender: 'French lavender', figTrue: 'Fig', italianCypress: 'Italian cypress', stonePine: 'Stone pine', caperFlower: 'Caper', acanthus: 'Bear’s breeches', giltheadBream: 'Gilthead seabream', commonOctopus: 'Common octopus', seahorse: 'Long-snouted seahorse', datePalm: 'Date palm', pomegranate: 'Pomegranate', damaskRose: 'Damask rose', greigTulip: 'Greig’s tulip', arabianJasmine: 'Arabian jasmine', saffronCrocus: 'Saffron crocus', frankincense: 'Frankincense tree', orangeSpottedGrouper: 'Orange-spotted grouper', arabianOryx: 'Arabian oryx', hoopoe: 'Hoopoe', californiaPoppy: 'California poppy', coastLiveOak: 'Coast live oak', coastRedwood: 'Coast redwood', manzanita: 'Manzanita', californiaBuckeye: 'California buckeye', whiteSage: 'White sage', toyon: 'Toyon', garibaldi: 'Garibaldi', annasHummingbird: 'Anna’s hummingbird', ochreStar: 'Ochre sea star', saguaro: 'Saguaro', parrysAgave: 'Parry’s agave', pricklyPear: 'Prickly pear', ocotillo: 'Ocotillo', dahlia: 'Dahlia', cempasuchil: 'Cempasúchil', joshuaTree: 'Joshua tree', desertPupfish: 'Desert pupfish', gilaMonster: 'Gila monster', roadrunner: 'Greater roadrunner', lobsterClaw: 'Lobster claw heliconia', frangipani: 'Frangipani', monsteraTrue: 'Monstera', royalPalm: 'Royal palm', passionflowerTrue: 'Passionflower', pineappleTrue: 'Pineapple', lignumVitae: 'Lignum vitae', queenAngelfish: 'Queen angelfish', hawksbill: 'Hawksbill sea turtle', greenIguana: 'Green iguana', victoriaLily: 'Giant water lily', monkeyPuzzle: 'Monkey puzzle', cacaoPod: 'Cacao', ceibo: 'Ceibo', cantuta: 'Cantuta', quinoa: 'Quinoa', lapacho: 'Pink lapacho', redBelliedPiranha: 'Red-bellied piranha', blueMorpho: 'Blue morpho', poisonDartFrog: 'Dyeing poison frog', pacificDogwood: 'Pacific dogwood', swordFern: 'Western sword fern', douglasFir: 'Douglas fir', chanterelle: 'Pacific golden chanterelle', bigleafMaple: 'Bigleaf maple', salmonberry: 'Salmonberry', garryOak: 'Garry oak', sockeye: 'Sockeye salmon', bananaSlug: 'Pacific banana slug', eightSpottedSkimmer: 'Eight-spotted skimmer', sugarMaple: 'Sugar maple', sugarMapleKeys: 'Sugar maple keys', whiteTrillium: 'White trillium', whitePine: 'Eastern white pine', redOak: 'Northern red oak', ostrichFern: 'Ostrich fern', lowbushBlueberry: 'Lowbush blueberry', lakeTroutTrue: 'Lake trout', monarch: 'Monarch', greenDarner: 'Common green darner', mapleSeeds: 'Maple seeds', poppyHead: 'Poppy head', mapleLeaf: 'Maple leaf', pricklyPear: 'Prickly pear', calPoppy: 'California poppy', cherryBlossom: 'Cherry blossom', stones: 'River stones', pinecone: 'Pine cone', seedRing: 'Ring of seeds', oak: 'Oak and acorn', mushrooms: 'Mushrooms', berries: 'Berries', peepal: 'Peepal leaf', banana: 'Banana leaf', pitcher: 'Pitcher plant', birdOfParadise: 'Bird of paradise', kangarooPaw: 'Kangaroo paw', pohutukawa: 'Pōhutukawa', lakeTrout: 'Lake trout', arcticChar: 'Arctic char', monarchButterfly: 'Monarch butterfly', honeyBee: 'Honey bee', seaTurtle: 'Sea turtle', kowhai: 'Kōwhai', arcticPoppy: 'Arctic poppy' };
   // A line on each plant and creature, shown when its glyph in the footer
   // is clicked.
   const NOTES = {
+    gumLeaf: 'Eucalyptus: sickle-shaped hanging leaves and gumnuts whose lid pops off as the flower opens; the koala’s only food.',
+    goldenWattle: 'Acacia pycnantha: sickle-shaped leaf-stalks and sprays of fluffy golden pompoms; Australia’s floral emblem.',
+    banksiaTrue: 'Banksia serrata: a spike of hundreds of flowers that ages into a woody cone, opening its seed pods after fire.',
+    kangarooPawTrue: 'Anigozanthos manglesii: woolly tubular flowers split into six claw-like lobes; Western Australia’s floral emblem.',
+    waratah: 'Telopea speciosissima: a dome of packed red flowers ringed by red bracts; the emblem of New South Wales.',
+    sturtsPea: 'Swainsona formosa: blood-red pea flowers, each with a glossy black boss; South Australia’s floral emblem.',
+    bottlebrush: 'Callistemon: a brush of long red stamens round the stem, which grows on through the flowers and leafs beyond.',
+    barramundiTrue: 'Lates calcarifer: a silver perch with a concave forehead; most start life male and later become female.',
+    platypus: 'Ornithorhynchus anatinus: an egg-laying mammal with a soft bill that senses the electric fields of its prey.',
+    kookaburra: 'Dacelo novaeguineae: a stocky kingfisher with a huge bill and a dark eye stripe; its call is a laugh at dawn and dusk.',
+    silverFern: 'Cyathea dealbata (ponga): a tree fern whose fronds are silver-white beneath; the emblem of New Zealand.',
+    koruTrue: 'The unfurling frond of a young fern, its spiral a symbol of new life and growth in Māori art.',
+    kowhaiTrue: 'Sophora microphylla: hanging golden tubular flowers; tūī and bellbirds feed on its nectar in spring.',
+    pohutukawaTrue: 'Metrosideros excelsa: the New Zealand Christmas tree, crimson pompoms of stamens over the summer coast.',
+    manuka: 'Leptospermum scoparium: small white five-petalled flowers among prickly leaves; bees make mānuka honey from it.',
+    nikau: 'Rhopalostylis sapida: the world’s southernmost palm, a ringed trunk under a bulging crownshaft.',
+    harakekeTrue: 'Phormium tenax (New Zealand flax): stiff sword-like leaves, woven by Māori into kete, mats and cloth.',
+    snapperTrue: 'Pagrus auratus (tāmure): a pink-gold sea bream with a steep forehead and bright blue spots on its upper sides.',
+    kiwiTrue: 'Apteryx: a flightless bird of hair-like feathers with nostrils at the very tip of its long bill; it hunts by smell.',
+    tui: 'Prosthemadera novaeseelandiae: a dark iridescent honeyeater with two white throat tufts and a song of bells, clicks and wheezes.',
+    tiareTrue: 'Gardenia taitensis: narrow white petals in a pinwheel, intensely fragrant; worn behind the ear across Polynesia.',
+    hibiscusTrue: 'Hibiscus brackenridgei (maʻo hau hele): five yellow petals and a long column of stamens; Hawaiʻi’s state flower.',
+    coconutPalm: 'Cocos nucifera: a leaning ringed trunk and feather fronds; its nuts float across oceans to new islands.',
+    breadfruit: 'Artocarpus altilis (ʻulu): huge, deeply cut leaves and round fruit whose skin is a mosaic of hexagons.',
+    pandanus: 'Pandanus tectorius (hala): a tree on stilt roots with spiralled spiny leaves, woven into mats, and a fruit like a pineapple.',
+    taro: 'Colocasia esculenta (kalo): a broad heart-shaped leaf joined to its stalk from beneath; its corm, the staple of the islands.',
+    ohiaLehua: 'Metrosideros polymorpha: red pompoms of stamens on one of the first plants to grow on new lava; sacred to Pele.',
+    reefTriggerfish: 'Rhinecanthus rectangulus (humuhumunukunukuāpuaʻa): an angular fish with a dark wedge band and a locking trigger spine.',
+    greenTurtle: 'Chelonia mydas (honu): a smooth heart-shaped shell of plates that do not overlap, and long front flippers.',
+    mantaRay: 'Mobula birostris: wings up to seven metres across, with two lobes curled forward beside the mouth to funnel in plankton.',
+    arcticPoppyTrue: 'Papaver radicatum: a single cup of crinkled yellow petals that turns to follow the sun, warming the flower inside.',
+    cloudberryTrue: 'Rubus chamaemorus: a single amber berry of few large drupelets above a round five-lobed leaf, in northern bogs.',
+    purpleSaxifrage: 'Saxifraga oppositifolia: a mat of tiny leaves with purple flowers, among the first to bloom in the Arctic spring.',
+    mountainAvens: 'Dryas octopetala: eight white petals round a golden boss; the seeds then twist into a feathery plume.',
+    arcticWillow: 'Salix arctica: a dwarf willow pressed flat to the tundra, a tree only a few centimetres tall.',
+    reindeerLichen: 'Cladonia rangiferina: a pale, much-branched lichen like tiny antlers, the reindeer’s winter food.',
+    mossCampion: 'Silene acaulis: a tight dome of moss-like leaves dotted with pink flowers, blooming first on its sunny south side.',
+    arcticCharTrue: 'Salvelinus alpinus: the most northerly freshwater fish; spawning, its belly turns scarlet.',
+    arcticTern: 'Sterna paradisaea: a black cap and red bill; it flies from the Arctic to the Antarctic and back each year.',
+    emperorPenguin: 'Aptenodytes forsteri: the largest penguin, golden ear patches on a black head; the males keep the egg on their feet through the polar winter.',
+    sacredLotus: 'Nelumbo nucifera: a pink flower held high above muddy water, unstained; the national flower of India.',
+    lotusPod: 'The flat-topped seed head of Nelumbo nucifera, each seed in its own chamber; lotus seeds can sprout after centuries.',
+    peepalLeaf: 'Ficus religiosa: a heart-shaped leaf drawn out into a long drip tip; the Buddha found enlightenment under such a tree.',
+    mangoTrue: 'Mangifera indica: kidney-shaped fruit under lance-shaped leaves, first grown in South Asia some four thousand years ago.',
+    neem: 'Azadirachta indica: leaves of curved, saw-toothed leaflets, long used in South Asian medicine and as a natural insect repellent.',
+    butea: 'Butea monosperma: orange flowers curved like parrots’ beaks, crowding bare branches before the leaves come.',
+    tulsi: 'Ocimum tenuiflorum (tulsi): a fragrant basil grown in courtyards across India, its slender spikes of small flowers in whorls.',
+    hilsa: 'Tenualosa ilisha: a deep, silvery fish that swims up the great rivers to spawn; Bangladesh’s national fish.',
+    peafowl: 'Pavo cristatus: a fan-tipped crest and a long train of eyed feathers; India’s national bird.',
+    starTortoise: 'Geochelone elegans: each raised plate of its domed shell marked with a star of radiating lines.',
+    cherryTrue: 'Prunus serrulata (sakura): five petals, each notched at the tip, hanging in clusters for a week or two each spring.',
+    ginkgoTrue: 'Ginkgo biloba: fan-shaped leaves with veins that fork in twos to the edge; the species has barely changed in two hundred million years.',
+    japaneseMaple: 'Acer palmatum: a small hand of five to seven slender, finely toothed lobes, turning crimson in autumn.',
+    plumBlossom: 'Prunus mume: five round petals and a burst of stamens on bare winter branches; a symbol of resilience across East Asia.',
+    treePeony: 'Paeonia suffruticosa: huge, ruffled flowers, China’s flower of wealth and honour.',
+    chrysanthemum: 'Chrysanthemum morifolium: rings of curved ray florets, the flower on the Japanese imperial seal.',
+    koiTrue: 'Cyprinus rubrofuscus: a carp bred for colour, with large scales and two pairs of barbels at its mouth.',
+    redCrownedCrane: 'Grus japonensis: tall and white with a black neck and a bare red crown; a symbol of long life.',
+    silkMoth: 'Bombyx mori: a stout, furry moth with feathery antennae, domesticated in China some five thousand years ago for silk.',
+    rafflesia: 'Rafflesia arnoldii: the largest single flower on Earth, five warty lobes round a deep well; it smells of rotting meat to draw flies.',
+    nepenthes: 'Nepenthes rajah: a jug-shaped pitcher hung from a tendril, with a ribbed rim and a lid, that drowns and digests insects.',
+    moonOrchid: 'Phalaenopsis amabilis: broad round white petals and a small three-lobed lip; Indonesia’s national flower of charm.',
+    durian: 'Durio zibethinus: a heavy fruit armoured in pyramidal thorns, famous for its smell; the king of fruits.',
+    mangosteen: 'Garcinia mangostana: a round purple fruit capped by four green sepals; the star beneath tells how many segments are inside.',
+    rambutan: 'Nephelium lappaceum: red fruits covered in soft, curling, hair-like spines; its name means hairy in Malay.',
+    dipterocarpSeed: 'Dipterocarpus: a nut with two long wings that spin it down from the tallest trees of the Southeast Asian rainforest.',
+    asianArowana: 'Scleropages formosus: a long fish of huge, glinting scales and an upturned, barbelled mouth; the male broods the eggs in his mouth.',
+    birdwing: 'Trogonoptera brookiana: long black wings crossed by a row of green tooth-shaped bands; Malaysia’s national butterfly.',
+    tokayGecko: 'Gekko gecko: a large, pale-spotted gecko with wide adhesive toe pads, named for its loud to-kay call.',
+    kingProtea: 'Protea cynaroides: a great bowl of pointed pink bracts round a dome of silky florets; South Africa’s national flower.',
+    baobab: 'Adansonia digitata: a vast trunk that stores water and short, root-like branches; some have stood for over two thousand years.',
+    aloeFerox: 'Aloe ferox: a rosette of thick, spiny leaves on a single stem, crowned with a candelabra of red-orange flower spikes.',
+    strelitzia: 'Strelitzia reginae: a beak-like spathe from which rise orange sepals and a blue arrow of petals; sunbirds landing open it.',
+    welwitschia: 'Welwitschia mirabilis: a plant of the Namib with only two leaves, growing for over a thousand years and splitting into ribbons.',
+    umbrellaThorn: 'Vachellia tortilis: the flat-topped acacia of the savanna, armed with pairs of long straight and short hooked thorns.',
+    gerbera: 'Gerbera jamesonii: rings of narrow ray florets round a dark centre, from the hills of Mpumalanga.',
+    nileTilapia: 'Oreochromis niloticus: a deep-bodied cichlid with a striped tail fin; the mother carries her eggs and young in her mouth.',
+    dungBeetle: 'Scarabaeus: a beetle that rolls dung into a ball and steers it home by the light of the Milky Way.',
+    chameleon: 'Chamaeleo: a flattened body, a tall casque, eyes that swivel on their own and a coiling tail; most of the world’s species live in Africa and Madagascar.',
+    englishOak: 'Quercus robur: round-lobed leaves on very short stalks with small ear-like lobes at the base, and acorns on long stalks.',
+    silverBirch: 'Betula pendula: white bark, drooping twigs, small triangular double-toothed leaves and long hanging catkins.',
+    heather: 'Calluna vulgaris: wiry stems clad in tiny scale-like leaves and spikes of small bells, purpling the moors in late summer.',
+    bluebell: 'Hyacinthoides non-scripta: a nodding stem with its narrow bells all hung to one side, carpeting old woods in spring.',
+    scotsPine: 'Pinus sylvestris: twisted blue-green needles in pairs, small knobbly cones and orange bark high on the trunk.',
+    flyAgaric: 'Amanita muscaria: the red, white-flecked toadstool of folk tales, with a skirt-like ring and a bulbous base.',
+    rowan: 'Sorbus aucuparia: leaves of toothed leaflets and flat clusters of orange-red berries; planted by doors against harm.',
+    atlanticHerring: 'Clupea harengus: a slim silver fish in vast schools, one dorsal fin, a deeply forked tail and a keeled belly.',
+    honeyBee: 'Apis mellifera: a banded, furry bee with two pairs of veined wings, carrying pollen in baskets on its hind legs.',
+    hedgehog: 'Erinaceus europaeus: some five thousand spines on its back, a pointed snout and a dark nose; it rolls into a ball when afraid.',
+    edelweiss: 'Leontopodium nivale: a star of white-woolly bracts round small yellow flower heads, growing on high limestone.',
+    trumpetGentian: 'Gentiana acaulis: a single huge deep-blue trumpet held almost on the ground, speckled green inside.',
+    alpenrose: 'Rhododendron ferrugineum: a low shrub of leathery leaves, rust-coloured beneath, flowering pink-red above the tree line.',
+    swissStonePine: 'Pinus cembra: needles in fives and squat purple cones that never open; nutcrackers carry off and plant its seeds.',
+    soldanella: 'Soldanella alpina: violet bells with deeply fringed mouths that push up through the melting snow.',
+    europeanLarch: 'Larix decidua: soft needles in tufts that turn gold and fall each autumn, the only European conifer to do so.',
+    carlineThistle: 'Carlina acaulis: a stemless thistle flat on the ground, its shining papery bracts closing in damp air like a weather vane.',
+    brownTrout: 'Salmo trutta: black and red spots, the red ones ringed in pale halos, in clear cold mountain streams.',
+    alpineIbex: 'Capra ibex: a wild goat of the high crags, the male’s great backward-sweeping horns ridged with knots, one for each year.',
+    apollo: 'Parnassius apollo: white, almost translucent wings with black spots and red, black-ringed eyespots, flying in alpine meadows.',
+    oliveBranch: 'Olea europaea: narrow leathery leaves, silver beneath, in opposite pairs, and oval drupes; cultivated round the Mediterranean for six thousand years.',
+    frenchLavender: 'Lavandula stoechas: a fat purple spike of flowers topped with tall petal-like bracts, the rabbit ears.',
+    figTrue: 'Ficus carica: rough, deeply lobed leaves and pear-shaped figs that are really flowers turned inward, pollinated by tiny wasps.',
+    italianCypress: 'Cupressus sempervirens: a narrow dark flame of a tree, branches pressed upright, with round cones of shield-shaped scales.',
+    stonePine: 'Pinus pinea: an umbrella-shaped crown and heavy round cones that hold the pine nuts of Mediterranean cooking.',
+    caperFlower: 'Capparis spinosa: four white petals and a burst of long violet stamens, growing from old walls; its buds are the capers.',
+    acanthus: 'Acanthus mollis: deeply lobed glossy leaves, carved on every Corinthian capital, and a tall spike of hooded flowers.',
+    giltheadBream: 'Sparus aurata: a deep silver fish with a gold bar between the eyes and a dark patch at the gill cover.',
+    commonOctopus: 'Octopus vulgaris: a soft mantle, eyes on raised turrets and eight arms lined with two rows of suckers; it changes colour in an instant.',
+    seahorse: 'Hippocampus guttulatus: upright, horse-headed and ringed with bony plates; the male carries the eggs in a pouch.',
+    datePalm: 'Phoenix dactylifera: a trunk patterned with old leaf bases, stiff feather fronds and hanging strands of dates; grown for some seven thousand years.',
+    pomegranate: 'Punica granatum: a leathery fruit with a crown-like calyx, its seeds packed in chambers; native from Iran to northern India.',
+    damaskRose: 'Rosa × damascena: a loose, many-petalled pink rose of Persian gardens, distilled for rosewater and attar.',
+    greigTulip: 'Tulipa greigii: a wild tulip of the Tian Shan mountains, a red cup of pointed tepals over leaves streaked with maroon.',
+    arabianJasmine: 'Jasminum sambac: small white flowers of intense scent, strung into garlands; a national flower of the Philippines and Indonesia.',
+    saffronCrocus: 'Crocus sativus: a violet cup of six tepals with three long red stigmas, picked by hand as saffron.',
+    frankincense: 'Boswellia sacra: a gnarled tree of papery bark from Oman and Yemen; cut, it weeps the resin that is frankincense.',
+    orangeSpottedGrouper: 'Epinephelus coioides (hamour): a heavy, big-mouthed grouper of the Gulf, covered in small orange-brown spots.',
+    arabianOryx: 'Oryx leucoryx: a white desert antelope with dark legs and long straight horns; brought back from extinction in the wild.',
+    hoopoe: 'Upupa epops: a fan-shaped crest tipped black, a long down-curved bill and wings barred black and white.',
+    californiaPoppy: 'Eschscholzia californica: four silky orange petals on a flat rim, closing at night and in cloud; California’s state flower.',
+    coastLiveOak: 'Quercus agrifolia: an evergreen oak with small cupped, spine-toothed leaves like holly, and slender pointed acorns.',
+    coastRedwood: 'Sequoia sempervirens: the tallest trees on Earth, their flat needles in two neat rows and their cones no bigger than an olive.',
+    manzanita: 'Arctostaphylos: shrubs of smooth, twisting, red bark, hung in late winter with small urn-shaped flowers.',
+    californiaBuckeye: 'Aesculus californica: leaves of five leaflets and tall candles of flowers; it drops its leaves in summer to wait out the drought.',
+    whiteSage: 'Salvia apiana: silvery, felted leaves and tall wands of white flowers, sacred to many Native Californian peoples.',
+    toyon: 'Heteromeles arbutifolia: a shrub of toothed leathery leaves and winter clusters of red berries, the holly that Hollywood is named for.',
+    garibaldi: 'Hypsypops rubicundus: a bright orange damselfish of the kelp forests with a heart-shaped tail; California’s state marine fish.',
+    annasHummingbird: 'Calypte anna: the male’s whole head flashes rose-pink; it stays on the Pacific coast all winter.',
+    ochreStar: 'Pisaster ochraceus: five thick arms netted with small white spines, a keystone of the rocky shore that keeps mussels in check.',
+    saguaro: 'Carnegiea gigantea: a ribbed giant of the Sonoran Desert, growing its first arm after some seventy years; white flowers crown its tips.',
+    parrysAgave: 'Agave parryi: a tight grey rosette, each leaf tipped with a dark spine and printed with the outline of the leaf above.',
+    pricklyPear: 'Opuntia engelmannii: flat jointed pads set with spines, the red fruits (tunas) and young pads (nopales) eaten across Mexico.',
+    ocotillo: 'Fouquieria splendens: spiny whips that leaf out after rain and flare with red flowers at their tips.',
+    dahlia: 'Dahlia coccinea: the wild dahlia of Mexico’s highlands, eight broad petals round a yellow centre; Mexico’s national flower.',
+    cempasuchil: 'Tagetes erecta: the Mexican marigold, a dense orange pompom whose petals mark the path for the dead on Día de Muertos.',
+    joshuaTree: 'Yucca brevifolia: a tree-like yucca of the Mojave, its shaggy arms ending in balls of stiff, spiky leaves.',
+    desertPupfish: 'Cyprinodon macularius: a small, round fish of desert springs; the breeding male turns bright blue with a yellow tail.',
+    gilaMonster: 'Heloderma suspectum: a heavy, venomous lizard of bead-like scales in black and pink, storing fat in its short thick tail.',
+    roadrunner: 'Geococcyx californianus: a ground cuckoo that runs down lizards and snakes, crest raised and long tail flicking.',
+    lobsterClaw: 'Heliconia rostrata: a hanging zigzag of red, yellow-tipped bracts; a national flower of Bolivia.',
+    frangipani: 'Plumeria rubra: five waxy petals in a pinwheel, fragrant at night to draw the moths that pollinate it.',
+    monsteraTrue: 'Monstera deliciosa: leaves split and holed (fenestrated), letting light and storm winds through the rainforest canopy.',
+    royalPalm: 'Roystonea regia: a smooth grey trunk swelling at the middle, a green crownshaft and arching feather leaves; Cuba’s national tree.',
+    passionflowerTrue: 'Passiflora edulis: ten petals and sepals under a crown of wavy banded filaments, five stamens and three styles.',
+    pineappleTrue: 'Ananas comosus: a fruit of many fused berries set in interlocking spirals, crowned with stiff leaves; first grown in South America.',
+    lignumVitae: 'Guaiacum officinale: the tree of life, the heaviest of woods, with small blue flowers; Jamaica’s national flower.',
+    queenAngelfish: 'Holacanthus ciliaris: a reef angelfish with a blue-ringed crown on its forehead and long trailing fins.',
+    hawksbill: 'Eretmochelys imbricata: a narrow hawk-like beak and overlapping shell plates with a serrated edge; it feeds on sponges.',
+    greenIguana: 'Iguana iguana: a crest of spines down its back, a hanging dewlap and a large round scale on each cheek.',
+    victoriaLily: 'Victoria amazonica: floating leaves up to three metres across with upturned rims; its flowers open white and close pink.',
+    monkeyPuzzle: 'Araucaria araucana: a tree of the Chilean and Argentine Andes, its branches clad in sharp, overlapping triangular leaves.',
+    cacaoPod: 'Theobroma cacao: ridged pods growing straight from the trunk; its seeds, first drunk as chocolate in the Americas.',
+    ceibo: 'Erythrina crista-galli: fleshy crimson flowers like a cockscomb; national flower of Argentina and Uruguay.',
+    cantuta: 'Cantua buxifolia: long, narrow, hanging tubular flowers, sacred to the Inca; national flower of Peru and Bolivia.',
+    quinoa: 'Chenopodium quinoa: dense heads of tiny grains on a goosefoot plant, grown in the Andes for some seven thousand years.',
+    lapacho: 'Handroanthus impetiginosus: a tree that flowers pink on bare branches, each trumpet with a yellow throat.',
+    redBelliedPiranha: 'Pygocentrus nattereri: a deep, red-bellied fish of the Amazon with a jutting jaw of interlocking triangular teeth.',
+    blueMorpho: 'Morpho menelaus: wings of brilliant blue made by light on microscopic scales, not by any pigment.',
+    poisonDartFrog: 'Dendrobates tinctorius: a small frog in bold warning colours, with round adhesive discs on its toes.',
     pacificDogwood: 'Cornus nuttallii: what look like six white petals are bracts round a button of tiny flowers; British Columbia’s floral emblem.',
     swordFern: 'Polystichum munitum: evergreen fronds of stiff leaflets, each with a small upward lobe at its base like the hilt of a sword.',
     douglasFir: 'Pseudotsuga menziesii: its cones carry three-pointed bracts between the scales, said to be the tails of mice hiding inside.',
@@ -1669,22 +2707,22 @@
   const REGIONS = {
     greatLakes: ['the Great Lakes', 'whiteTrillium sugarMaple sugarMapleKeys whitePine redOak ostrichFern lowbushBlueberry lakeTroutTrue monarch greenDarner'],
     pacificNW: ['the Pacific Northwest', 'pacificDogwood swordFern douglasFir chanterelle bigleafMaple salmonberry garryOak sockeye bananaSlug eightSpottedSkimmer'],
-    california: ['California', 'calPoppy oak pinecone agave pricklyPear berries fern sardine hummingbird starfish'],
-    desert: ['the desert and Mexico', 'saguaro agave pricklyPear daisy calPoppy monstera passionflower catfish gecko monarchButterfly'],
-    caribbean: ['the Caribbean and the tropical Americas', 'heliconia frangipani monstera palm passionflower pineapple fern angelfish seaTurtle starfish'],
-    southAmerica: ['South America', 'passionflower pineapple heliconia palm pinecone fern berries piranha hummingbird gecko'],
-    northernEurope: ['Northern Europe', 'oak thistle clover dandelion mushrooms fern berries herring honeyBee snail'],
-    alps: ['the Alps', 'edelweiss gentian pinecone dandelion mushrooms clover fern lakeTrout honeyBee dragonfly'],
-    mediterranean: ['the Mediterranean', 'olive lavender poppyHead fig berries daisy pinecone sardine scallop starfish'],
-    middleEast: ['the Middle East and Central Asia', 'palm pomegranate rose tulip jasmine olive fig tilapia honeyBee gecko'],
-    southAsia: ['South Asia', 'lotus peepal jasmine mango bamboo palm banana carp seaTurtle dragonfly'],
-    eastAsia: ['East Asia', 'cherryBlossom ginkgo bamboo lotus pinecone mapleLeaf mushrooms koi dragonfly seaTurtle'],
-    southeastAsia: ['Southeast Asia', 'pitcher banana lotus palm bamboo mango fern clownfish gecko dragonfly'],
-    africa: ['Africa', 'protea baobab aloe birdOfParadise daisy palm fern tilapia gecko seaTurtle'],
-    australia: ['Australia', 'eucalyptus wattle banksia kangarooPaw daisy fern koru barramundi starfish gecko'],
-    newZealand: ['New Zealand', 'koru fern pohutukawa kowhai berries mushrooms pinecone snapper kiwi starfish'],
-    pacific: ['the Pacific Islands', 'tiare hibiscus palm banana heliconia fern berries pufferfish seaTurtle starfish'],
-    polar: ['the far north and south', 'arcticPoppy cloudberry berries dandelion mushrooms stones sun arcticChar jellyfish starfish'],
+    california: ['California', 'californiaPoppy coastLiveOak coastRedwood manzanita californiaBuckeye whiteSage toyon garibaldi annasHummingbird ochreStar'],
+    desert: ['the desert and Mexico', 'saguaro parrysAgave pricklyPear ocotillo dahlia cempasuchil joshuaTree desertPupfish gilaMonster roadrunner'],
+    caribbean: ['the Caribbean and the tropical Americas', 'lobsterClaw frangipani monsteraTrue royalPalm passionflowerTrue pineappleTrue lignumVitae queenAngelfish hawksbill greenIguana'],
+    southAmerica: ['South America', 'victoriaLily monkeyPuzzle cacaoPod ceibo cantuta quinoa lapacho redBelliedPiranha blueMorpho poisonDartFrog'],
+    northernEurope: ['Northern Europe', 'englishOak silverBirch heather bluebell scotsPine flyAgaric rowan atlanticHerring honeyBee hedgehog'],
+    alps: ['the Alps', 'edelweiss trumpetGentian alpenrose swissStonePine soldanella europeanLarch carlineThistle brownTrout alpineIbex apollo'],
+    mediterranean: ['the Mediterranean', 'oliveBranch frenchLavender figTrue italianCypress stonePine caperFlower acanthus giltheadBream commonOctopus seahorse'],
+    middleEast: ['the Middle East and Central Asia', 'datePalm pomegranate damaskRose greigTulip arabianJasmine saffronCrocus frankincense orangeSpottedGrouper arabianOryx hoopoe'],
+    southAsia: ['South Asia', 'sacredLotus lotusPod peepalLeaf mangoTrue neem butea tulsi hilsa peafowl starTortoise'],
+    eastAsia: ['East Asia', 'cherryTrue ginkgoTrue japaneseMaple plumBlossom treePeony chrysanthemum bamboo koiTrue redCrownedCrane silkMoth'],
+    southeastAsia: ['Southeast Asia', 'rafflesia nepenthes moonOrchid durian mangosteen rambutan dipterocarpSeed asianArowana birdwing tokayGecko'],
+    africa: ['Africa', 'kingProtea baobab aloeFerox strelitzia welwitschia umbrellaThorn gerbera nileTilapia dungBeetle chameleon'],
+    australia: ['Australia', 'gumLeaf goldenWattle banksiaTrue kangarooPawTrue waratah sturtsPea bottlebrush barramundiTrue platypus kookaburra'],
+    newZealand: ['New Zealand', 'silverFern koruTrue kowhaiTrue pohutukawaTrue manuka nikau harakekeTrue snapperTrue kiwiTrue tui'],
+    pacific: ['the Pacific Islands', 'tiareTrue hibiscusTrue coconutPalm breadfruit pandanus taro ohiaLehua reefTriggerfish greenTurtle mantaRay'],
+    polar: ['the far north and south', 'arcticPoppyTrue cloudberryTrue purpleSaxifrage mountainAvens arcticWillow reindeerLichen mossCampion arcticCharTrue arcticTern emperorPenguin'],
   };
   // Which shape each sentence gets: the new rosette, spiral star and slit disc
   // take their turns among the old ones.
@@ -1980,6 +3018,7 @@
     const mid = Math.sin(Math.PI * e), carry = mid * ER * 0.05, swell = mid * ER * 0.012;
     const isTree = (k) => k === 0 || k === EMBLEMS.length - 1, treeW = (isTree(i) ? 1 - e : 0) + (isTree(j) ? e : 0);
     const V = VAGUE * (1 - Math.min(1, treeW)), warp = 0;
+    const plain = cv.dataset.plain === '1';
     const cu = COPPER && colour === GLYPH_GREEN;
     if (cu && (!cv.dB || cv.dB.length !== W * W)) { cv.dB = new Float32Array(W * W); cv.tB = new Float32Array(W * W); }
     for (let Y = 0, q = 3; Y < W; Y++) {
@@ -1995,7 +3034,7 @@
         const fleck = (k) => { let h = Math.imul(Xs + k * 101, 73856093) ^ Math.imul(Ys + k * 57, 19349663); h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; return ((h & 1023) / 1023 < 0.16 + V * 0.05 + 0.3 * cl ? 1 - (0.45 + 0.5 * ((h >>> 10) & 255) / 255) : 1) * (0.84 + 0.16 * ((h >>> 18) & 255) / 255); };
         const ta = fleck(i), tex = e ? ta + (fleck(j) - ta) * e : ta;
         if (cu) { const m = Y * W + X; cv.dB[m] = d * S; cv.tB[m] = tex; px[q] = v <= 0 ? 0 : v >= 1 ? 255 : v * 255; }
-        else px[q] = (v <= 0 ? 0 : v >= 1 ? 255 : v * 255) * tex;
+        else px[q] = (v <= 0 ? 0 : v >= 1 ? 255 : v * 255) * (plain ? 1 : tex);
       }
     }
     c.globalCompositeOperation = 'copy';
