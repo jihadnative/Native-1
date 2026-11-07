@@ -1238,6 +1238,81 @@
       blob(c, 50, 95, 1.6, 2, 0, 1, 0);
     },
   });
+  // The Pacific Northwest, as true species.
+  Object.assign(PLANTS, {
+    swordFern(c) {   // Polystichum munitum: stiff leathery pinnae, each with a small upward lobe (the hilt) at its base, edges finely toothed
+      const rach = (t) => [50 + Math.sin(t * 1.6) * 4, 96 - t * 90];
+      stem(c, [rach(0), rach(0.5), rach(1)], 2.2);
+      for (let i = 0; i < 14; i++) {
+        const t = 0.1 + i * 0.064, [x, y] = rach(t), L = 26 * Math.sin(Math.PI * Math.pow(t, 0.7)) + 3;
+        for (const s of [-1, 1]) {
+          const a = -Math.PI / 2 + s * (1.25 - t * 0.55);
+          leaf(c, x, y, L, 3.6, a, s * 0.08);
+          leaf(c, x + s * 1.5, y - 1, L * 0.22, 2, -Math.PI / 2 + s * 0.35, 0);
+          cut(c, () => { const ux = Math.cos(a), uy = Math.sin(a); for (let k = 2; k < 8; k++) { const f = k / 8.5, px = x + ux * L * f, py = y + uy * L * f; sline(c, [[px - uy * s * 3.6, py + ux * s * 3.6], [px - uy * s * 2.4 + ux * 1.2, py + ux * s * 2.4 + uy * 1.2]], 0.45); } });
+        }
+      }
+    },
+    pacificDogwood(c) {   // Cornus nuttallii: four to seven (most often six) broad white bracts round a button of tiny green flowers
+      for (let k = 0; k < 6; k++) { const a = -Math.PI / 2 + k * Math.PI / 3, ux = Math.cos(a), uy = Math.sin(a); c.beginPath(); c.moveTo(50 + ux * 6, 50 + uy * 6); c.bezierCurveTo(50 + ux * 20 - uy * 15, 50 + uy * 20 + ux * 15, 50 + ux * 42 - uy * 12, 50 + uy * 42 + ux * 12, 50 + ux * 44, 50 + uy * 44); c.bezierCurveTo(50 + ux * 42 + uy * 12, 50 + uy * 42 - ux * 12, 50 + ux * 20 + uy * 15, 50 + uy * 20 - ux * 15, 50 + ux * 6, 50 + uy * 6); c.fill(); cut(c, () => { sline(c, [[50 + ux * 12, 50 + uy * 12], [50 + ux * 38, 50 + uy * 38]], 0.6); for (const w of [-1, 1]) sline(c, [[50 + ux * 14, 50 + uy * 14], [50 + ux * 26 + uy * w * 7, 50 + uy * 26 - ux * w * 7], [50 + ux * 36 + uy * w * 6, 50 + uy * 36 - ux * w * 6]], 0.5); }); }
+      cut(c, () => blob(c, 50, 50, 9, 9, 0, 1, 0.02));
+      for (let k = 0; k < 19; k++) { const r = k ? 2.6 + (k > 6 ? 3.6 : 0) : 0, a = k * 2.4; blob(c, 50 + Math.cos(a) * r, 50 + Math.sin(a) * r, 1.6, 1.6, 0, k, 0.1); }
+    },
+    douglasFir(c) {   // Pseudotsuga menziesii: a hanging cone, rounded scales, and the three-pointed bracts (the mouse's tails) poking out between them
+      stem(c, [[50, 4], [50, 14]], 2);
+      for (let r = 0; r < 10; r++) for (let k = 0; k < 3; k++) {
+        const y = 18 + r * 7.4, half = 13 * Math.sin(Math.PI * Math.min(1, (r + 1.2) / 10.5)) + 3, x = 50 + (k - 1) * half * 0.62 + (r % 2 ? half * 0.3 : 0) * (k === 1 ? 0 : 1) * (k ? 1 : -1);
+        blob(c, x, y, half * 0.38 + 1.5, 4.4, 0, r * 3 + k, 0.05);
+        if (r > 0 && r < 10) { stem(c, [[x, y + 2], [x, y + 7]], 1.1); stem(c, [[x, y + 3], [x - 2.4, y + 6.5]], 0.8); stem(c, [[x, y + 3], [x + 2.4, y + 6.5]], 0.8); }
+      }
+    },
+    chanterelle(c) {   // Cantharellus formosus: a wavy funnel cap; blunt false gills, forked, running down the stem
+      c.beginPath(); c.moveTo(12, 30); c.bezierCurveTo(24, 22, 40, 26, 50, 24); c.bezierCurveTo(62, 22, 78, 26, 88, 30); c.bezierCurveTo(80, 40, 64, 46, 58, 58); c.lineTo(58, 90); c.quadraticCurveTo(50, 95, 42, 90); c.lineTo(42, 58); c.bezierCurveTo(36, 46, 20, 40, 12, 30); c.fill();
+      cut(c, () => { for (let k = -6; k <= 6; k++) { const x0 = 50 + k * 6, x1 = 50 + k * 1.1; sline(c, [[x0, 33 - Math.abs(k) * 0.3], [(x0 + x1) / 2, 46], [x1, 66]], 0.55); if (k % 2 === 0) sline(c, [[(x0 + x1) / 2, 46], [(x0 + x1) / 2 + (k > 0 ? 2 : -2), 38]], 0.45); } sline(c, [[14, 30.5], [30, 26.5], [50, 26], [70, 26.5], [86, 30.5]], 0.6); });
+    },
+    bigleafMaple(c) {   // Acer macrophyllum: the largest maple leaf, five deep lobes with deep rounded sinuses, a few blunt teeth
+      const R = [[50, 5], [54, 14], [57, 12], [56, 24], [56, 34], [60, 38], [66, 34], [70, 22], [75, 24], [82, 16], [83, 26], [92, 28], [84, 38], [88, 44], [78, 46], [66, 50], [68, 54], [82, 60], [80, 68], [70, 66], [60, 64], [55, 71], [50, 72]];
+      const P = mirror(R); c.beginPath(); P.forEach(([x, y], k) => (k ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.fill();
+      for (const s of [1, -1]) for (const [x, y, r] of [[59, 39, 3.6], [67, 52, 3.4]]) blob(c, 50 + s * (x - 50), y, r, r * 0.8, 0, x, 0);
+      cut(c, () => { for (const [x, y] of [[50, 8], [89, 29], [11, 29], [80, 65], [20, 65]]) sline(c, [[50, 69], [50 + (x - 50) * 0.5, 69 + (y - 69) * 0.5], [x - (x - 50) * 0.1, y + (69 - y) * 0.1]], 1); });
+      stem(c, [[50, 70], [51, 86], [49, 97]], 2.6);
+    },
+    salmonberry(c) {   // Rubus spectabilis: an aggregate fruit of shiny drupelets, salmon to red, under a pink five-petalled flower's calyx
+      for (let r = 0; r < 5; r++) for (let k = 0; k < 6 - Math.abs(r - 2); k++) { const n = 6 - Math.abs(r - 2), x = 50 + (k - (n - 1) / 2) * 7.2, y = 50 + r * 7; blob(c, x, y, 3.8, 3.6, 0, r * 7 + k, 0.04); cut(c, () => blob(c, x - 1.2, y - 1.2, 0.8, 0.7, 0, 1, 0)); }
+      for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + (k - 2) * 0.55; leaf(c, 50, 46, 14, 3.6, a, 0); }
+      stem(c, [[50, 40], [52, 24], [58, 8]], 2); leaf(c, 54, 22, 22, 7, -0.4, 0.15);
+    },
+    garryOak(c) {   // Quercus garryana: thick leaves with five to seven deep, rounded lobes; the only oak native to Washington and British Columbia
+      const R = [[50, 7], [56, 8], [60, 16], [55, 22], [57, 26], [68, 20], [76, 26], [70, 36], [60, 38], [62, 42], [76, 42], [80, 52], [70, 58], [60, 56], [56, 64], [52, 70], [50, 72]];
+      const P = mirror(R); c.beginPath(); P.forEach(([x, y], k) => (k ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.fill();
+      for (const s of [1, -1]) for (const [x, y, r] of [[58, 14, 4], [70, 28, 5], [72, 48, 6]]) blob(c, 50 + s * (x - 50), y, r, r * 0.9, 0, x, 0.04);
+      cut(c, () => { sline(c, [[50, 70], [50, 10]], 0.9); for (const [x, y, yy] of [[58, 14, 20], [70, 28, 32], [72, 48, 50]]) for (const s of [1, -1]) sline(c, [[50, yy], [50 + s * (x - 50), y]], 0.6); });
+      stem(c, [[50, 70], [50, 80]], 2); blob(c, 76, 84, 6, 9, 0.1, 3, 0.03); c.beginPath(); c.ellipse(76, 77, 7, 3.4, 0.1, 0, Math.PI * 2); c.fill();
+    },
+    sockeye(c) {   // Oncorhynchus nerka, spawning male: humped back, hooked jaw (the kype), the body gone red, head green
+      fish(c, { L: 70, H: 15, seed: 4, jaw: 1, hump: 1, tl: 0.28, dorsal: 1, second: 1, lateral: 1 });
+      c.beginPath(); c.moveTo(86, 46); c.quadraticCurveTo(92, 50, 88, 56); c.quadraticCurveTo(87, 52, 84, 50); c.fill();
+      cut(c, () => { sline(c, [[74, 42], [74, 58]], 0.8); });
+    },
+    bananaSlug(c) {   // Ariolimax columbianus: a long slug, the mantle on its front with the breathing pore on the right, two pairs of tentacles
+      c.beginPath(); c.moveTo(10, 64); c.bezierCurveTo(16, 52, 40, 48, 64, 48); c.bezierCurveTo(78, 46, 86, 50, 90, 58); c.bezierCurveTo(88, 66, 70, 68, 50, 68); c.bezierCurveTo(30, 68, 16, 70, 10, 64); c.fill();
+      cut(c, () => { sline(c, [[58, 51], [60, 56], [68, 58], [80, 56], [84, 53]], 0.8); blob(c, 74, 55.5, 1.5, 1.3, 0, 1, 0); for (let k = 0; k < 9; k++) sline(c, [[16 + k * 5, 63], [19 + k * 5, 58]], 0.5); });
+      for (const [dx, h] of [[0, 12], [3, 13]]) stem(c, [[86 + dx * 0.2, 52], [88 + dx, 52 - h * 0.6], [90 + dx, 52 - h]], 1.6);
+      for (const dx of [0, 3]) stem(c, [[89, 60], [93 + dx, 62]], 1.2);
+    },
+    eightSpottedSkimmer(c) {   // Libellula forensis: broad wings each with two dark spots and white patches between, a stout abdomen
+      for (const [y, a, L] of [[36, -0.1, 40], [42, 0.2, 38]]) for (const s of [-1, 1]) {
+        c.save(); c.translate(50, y); c.scale(s, 1); c.rotate(a);
+        c.beginPath(); c.moveTo(2, -3); c.bezierCurveTo(L * 0.4, -7, L * 0.85, -6.5, L, -2); c.bezierCurveTo(L * 0.9, 3, L * 0.4, 4.5, 2, 3); c.fill();
+        cut(c, () => { for (let k = 1; k < 9; k++) sline(c, [[k * L / 9, -5.5], [k * L / 9 + 1, 3.5]], 0.35); sline(c, [[3, -0.5], [L - 2, -1.5]], 0.4); });
+        for (const f of [0.18, 0.55]) blob(c, L * f, -1, 3.6, 3.2, 0, f * 9, 0.08);
+        c.beginPath(); c.ellipse(L * 0.88, -2.8, 2, 0.8, 0, 0, Math.PI * 2); c.fill();
+        c.restore();
+      }
+      blob(c, 50, 38, 4.4, 7, 0, 2, 0.03); for (const s of [-1, 1]) blob(c, 50 + s * 2.6, 29, 3.2, 3, 0, 3 + s, 0.02);
+      for (let k = 0; k < 8; k++) blob(c, 50, 47 + k * 5.4, 3 - k * 0.15, 3.1, 0, k, 0.02);
+    },
+  });
   // Writing glyphs: the plants, creatures and earth each place has made
   // its inks, pens and pages from, drawn as they grow, never as the made
   // thing. The Writing page shows these, in the visitor's region
@@ -1453,7 +1528,7 @@
       cut(c, () => { for (const [x, y] of [[34, 46], [50, 40], [66, 48]]) blob(c, x, y, 1.8, 1.8, 0, x, 0); });
     },
   });
-  const FISH = new Set(['lakeTrout', 'lakeTroutTrue', 'salmon', 'sardine', 'herring', 'catfish', 'angelfish', 'piranha', 'koi', 'carp', 'clownfish', 'tilapia', 'barramundi', 'snapper', 'pufferfish', 'arcticChar']);
+  const FISH = new Set(['lakeTrout', 'lakeTroutTrue', 'sockeye', 'salmon', 'sardine', 'herring', 'catfish', 'angelfish', 'piranha', 'koi', 'carp', 'clownfish', 'tilapia', 'barramundi', 'snapper', 'pufferfish', 'arcticChar']);
   // Each region's writing glyphs, and one set for a visitor whose place isn't known.
   const WRITING_GLYPHS = {
     '': 'gooseFeather giantReed paperMulberry papyrus',
@@ -1479,10 +1554,20 @@
   const AT = Object.fromEntries(['tree', 'olive', 'fern', 'mushrooms', 'mapleSeeds', 'pinecone', 'dandelion', 'stones', 'poppyHead', 'rosette', 'spiralStar', 'slitDisc', 'daisy', 'tulip', 'clover', 'berries', 'quatrefoil', 'sun', 'seedRing'].map((n, i) => [n, i]));
   for (const [n, f] of Object.entries(PLANTS)) { AT[n] = EMBLEMS.length; EMBLEMS.push(f); }
   // Each plant's name as a visitor reads it.
-  const NAMES = { sugarMaple: 'Sugar maple', sugarMapleKeys: 'Sugar maple keys', whiteTrillium: 'White trillium', whitePine: 'Eastern white pine', redOak: 'Northern red oak', ostrichFern: 'Ostrich fern', lowbushBlueberry: 'Lowbush blueberry', lakeTroutTrue: 'Lake trout', monarch: 'Monarch', greenDarner: 'Common green darner', mapleSeeds: 'Maple seeds', poppyHead: 'Poppy head', mapleLeaf: 'Maple leaf', pricklyPear: 'Prickly pear', calPoppy: 'California poppy', cherryBlossom: 'Cherry blossom', stones: 'River stones', pinecone: 'Pine cone', seedRing: 'Ring of seeds', oak: 'Oak and acorn', mushrooms: 'Mushrooms', berries: 'Berries', peepal: 'Peepal leaf', banana: 'Banana leaf', pitcher: 'Pitcher plant', birdOfParadise: 'Bird of paradise', kangarooPaw: 'Kangaroo paw', pohutukawa: 'Pōhutukawa', lakeTrout: 'Lake trout', arcticChar: 'Arctic char', monarchButterfly: 'Monarch butterfly', honeyBee: 'Honey bee', seaTurtle: 'Sea turtle', kowhai: 'Kōwhai', arcticPoppy: 'Arctic poppy' };
+  const NAMES = { pacificDogwood: 'Pacific dogwood', swordFern: 'Western sword fern', douglasFir: 'Douglas fir', chanterelle: 'Pacific golden chanterelle', bigleafMaple: 'Bigleaf maple', salmonberry: 'Salmonberry', garryOak: 'Garry oak', sockeye: 'Sockeye salmon', bananaSlug: 'Pacific banana slug', eightSpottedSkimmer: 'Eight-spotted skimmer', sugarMaple: 'Sugar maple', sugarMapleKeys: 'Sugar maple keys', whiteTrillium: 'White trillium', whitePine: 'Eastern white pine', redOak: 'Northern red oak', ostrichFern: 'Ostrich fern', lowbushBlueberry: 'Lowbush blueberry', lakeTroutTrue: 'Lake trout', monarch: 'Monarch', greenDarner: 'Common green darner', mapleSeeds: 'Maple seeds', poppyHead: 'Poppy head', mapleLeaf: 'Maple leaf', pricklyPear: 'Prickly pear', calPoppy: 'California poppy', cherryBlossom: 'Cherry blossom', stones: 'River stones', pinecone: 'Pine cone', seedRing: 'Ring of seeds', oak: 'Oak and acorn', mushrooms: 'Mushrooms', berries: 'Berries', peepal: 'Peepal leaf', banana: 'Banana leaf', pitcher: 'Pitcher plant', birdOfParadise: 'Bird of paradise', kangarooPaw: 'Kangaroo paw', pohutukawa: 'Pōhutukawa', lakeTrout: 'Lake trout', arcticChar: 'Arctic char', monarchButterfly: 'Monarch butterfly', honeyBee: 'Honey bee', seaTurtle: 'Sea turtle', kowhai: 'Kōwhai', arcticPoppy: 'Arctic poppy' };
   // A line on each plant and creature, shown when its glyph in the footer
   // is clicked.
   const NOTES = {
+    pacificDogwood: 'Cornus nuttallii: what look like six white petals are bracts round a button of tiny flowers; British Columbia’s floral emblem.',
+    swordFern: 'Polystichum munitum: evergreen fronds of stiff leaflets, each with a small upward lobe at its base like the hilt of a sword.',
+    douglasFir: 'Pseudotsuga menziesii: its cones carry three-pointed bracts between the scales, said to be the tails of mice hiding inside.',
+    chanterelle: 'Cantharellus formosus: a golden funnel with blunt, forked ridges instead of true gills, running down its stem; Oregon’s state mushroom.',
+    bigleafMaple: 'Acer macrophyllum: the largest leaves of any maple, often over a foot across, hung with mosses and ferns in the rainforest.',
+    salmonberry: 'Rubus spectabilis: among the first berries of spring along the coast, salmon-orange to deep red, eaten with salmon in spring.',
+    garryOak: 'Quercus garryana: the only oak native to British Columbia and Washington, its thick leaves deeply cut into rounded lobes.',
+    sockeye: 'Oncorhynchus nerka: returning to spawn, it turns red with a green head, and the males grow a hump and a hooked jaw.',
+    bananaSlug: 'Ariolimax columbianus: one of the largest slugs on Earth, breathing through a pore in the saddle-like mantle on its front.',
+    eightSpottedSkimmer: 'Libellula forensis: a dragonfly of western ponds, each wing marked with two dark spots and white patches between them.',
     sugarMaple: 'Acer saccharum: five lobes with rounded U-shaped notches between them; its spring sap is boiled down for maple syrup.',
     sugarMapleKeys: 'The paired, winged seeds of the sugar maple, joined in a U, that spin down from the tree in autumn.',
     whiteTrillium: 'Trillium grandiflorum: three white petals over three green sepals, carpeting maple woods in spring; Ontario’s emblem.',
@@ -1583,7 +1668,7 @@
   // part each time zone, and so each country, is in).
   const REGIONS = {
     greatLakes: ['the Great Lakes', 'whiteTrillium sugarMaple sugarMapleKeys whitePine redOak ostrichFern lowbushBlueberry lakeTroutTrue monarch greenDarner'],
-    pacificNW: ['the Pacific Northwest', 'fern dogwood pinecone mushrooms mapleLeaf berries oak salmon snail dragonfly'],
+    pacificNW: ['the Pacific Northwest', 'pacificDogwood swordFern douglasFir chanterelle bigleafMaple salmonberry garryOak sockeye bananaSlug eightSpottedSkimmer'],
     california: ['California', 'calPoppy oak pinecone agave pricklyPear berries fern sardine hummingbird starfish'],
     desert: ['the desert and Mexico', 'saguaro agave pricklyPear daisy calPoppy monstera passionflower catfish gecko monarchButterfly'],
     caribbean: ['the Caribbean and the tropical Americas', 'heliconia frangipani monstera palm passionflower pineapple fern angelfish seaTurtle starfish'],

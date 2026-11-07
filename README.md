@@ -88,7 +88,7 @@ The morphing shapes are drawn in code on a 100×100 square. They are in `EMBLEMS
 1. Two seconds after a first visit (and any time the place and time at the top are clicked), a card asks "See glyphs native to where you are".
 2. If the visitor allows it, the site reads only the device's **time zone**. It does not use the browser's location permission, and nothing is sent anywhere.
 3. `assets/places.json` maps every time zone name to a country and a region.
-4. `REGIONS` gives each region ten glyphs: seven plants, a fish and two other creatures (the Great Lakes drawn as true species with their field marks: sugar maple and its keys, white trillium, eastern white pine, northern red oak, ostrich fern, lowbush blueberry, lake trout, monarch, common green darner; the other regions are being redrawn the same way) (the fish are drawn with `fish()`, the creatures beside them in `PLANTS`). The answer is kept in the visitor's browser (`native-place-3`).
+4. `REGIONS` gives each region ten glyphs: seven plants, a fish and two other creatures (drawn as true species with their field marks: the Great Lakes and the Pacific Northwest so far; the other regions are being redrawn the same way) (the fish are drawn with `fish()`, the creatures beside them in `PLANTS`). The answer is kept in the visitor's browser (`native-place-3`).
 
 To rebuild `places.json` (it checks that every ISO country has a region):
 
