@@ -35,7 +35,7 @@ await sleep(3500);
 out.essay2 = await ev(`const e=document.querySelector('.lp-essay'); const sh=document.querySelector('.lp-shown'); sh.scrollTop=1500; await new Promise(r=>setTimeout(r,1500)); return {open:!!e, ins:document.querySelectorAll('.lp-essay .in').length}`);
 out.writing = await ev(`location.hash='#page=writing'; await new Promise(r=>setTimeout(r,300)); location.reload(); return 1`);
 await sleep(3000);
-out.writing2 = await ev(`const a=document.querySelector('.wr-item'); a.click(); await new Promise(r=>setTimeout(r,2500)); return {h:document.body.scrollHeight, title:document.querySelector('.wr-article h1')?.textContent?.slice(0,30)}`);
+out.writing2 = await ev(`const a=document.querySelector('.wr-entry, .wr-item'); a.click(); await new Promise(r=>setTimeout(r,2500)); return {h:document.body.scrollHeight, title:document.querySelector('.wr-article h1')?.textContent?.slice(0,30)}`);
 out.about = await ev(`location.hash='#page=about'; location.reload(); return 1`);
 await sleep(3500);
 out.about2 = await ev(`return {paras:document.querySelectorAll('.wr-head p').length, places:document.querySelector('.ab-places')?.innerText.replace(/\\n/g,' '), svc:document.querySelectorAll('.ab-service li').length}`);
