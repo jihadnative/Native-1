@@ -1821,3 +1821,57 @@ html.snap.work-stagger { scroll-snap-type: none; }
 .ab-page .ab.ab-in { max-width: 33.6rem; margin-left: auto; margin-right: auto; }
 @media (max-width: 700px) { .ab-page .ab.ab-in { max-width: 19rem; } }
 .st-mark { width: clamp(6.5rem, 9vw, 8.5rem); height: auto; aspect-ratio: 520 / 220; margin: 0 0 -0.2rem; }
+
+/* Type kept consistent by role, across pages (from a full audit):
+   page titles one size; reading text one size (articles and written cases);
+   intro lines one size; labels one size; client names one size; section
+   headings in a piece one size; small meta text one size. */
+.wr-mast h1 { font-size: 1.8rem; }
+.st-line { font-size: 1.12rem; }
+.wr-mast p, .wr-head p:not(.ab-page .wr-head p), .wr-list .wr-dek { font-size: 1rem; }
+.ab-service-h { font-family: var(--font-title); font-size: 0.85rem; color: var(--soft); }
+.lp-ask-h { font-size: 0.85rem !important; }
+.ab-row .lp-slot-name { font-size: clamp(0.82rem, 0.7rem + 0.25vw, 1rem); }
+.lp-essay p, .lp-essay li { font-size: 1.08rem; }
+.wr-article .wr-body h2, .lp-essay h3 { font-size: 1.6rem; }
+.lp-essay h2 { font-size: 1.875rem; }
+.wr-stage .wr-stage-by, .pl-read { font-size: 0.85rem; }
+@media (max-width: 700px) {
+  body .lp-row-quote { font-size: 0.95rem !important; }
+  body .lp-essay p, body .lp-essay li { font-size: 0.9rem !important; }
+}
+@media (max-width: 700px) {
+  body .lp-ask-h { font-size: 0.95rem !important; }
+  body .wr-article .wr-body p a, body .wr-article .wr-body p strong, body .wr-article .wr-body p em, body .wr-article .wr-body p span, body .wr-article .wr-body li a, body .lp-essay p a, body .lp-essay p span { font-size: inherit !important; }
+}
+.wr-article .wr-body p a, .wr-article .wr-body p strong, .lp-essay p a { font-size: inherit; }
+
+/* Footer inquiry form (in place of the single email line): the four areas to
+   choose from at the left, the details as single lines at the right, Send
+   (the region's fish) under them. */
+.lp-inq .inq-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); column-gap: clamp(2rem, 6vw, 6rem); row-gap: 1.6rem; align-items: start; }
+.inq-areas { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+.inq-areas legend { margin-bottom: 1rem; padding: 0; color: var(--soft); font-family: var(--font-title); font-size: 0.85rem; }
+.inq-area { display: flex; align-items: center; gap: 0.75rem; cursor: pointer; font-family: var(--font-title); font-size: clamp(1.05rem, 0.9rem + 0.4vw, 1.3rem); color: var(--text); }
+.inq-area input { appearance: none; -webkit-appearance: none; flex: none; width: 0.8rem; height: 0.8rem; margin: 0; border: 1px solid currentColor; border-radius: 50%; background: transparent; cursor: pointer; transition: background-color 0.3s ease, box-shadow 0.3s ease; }
+.inq-area input:checked { background: currentColor; box-shadow: 0 0 6px color-mix(in srgb, var(--text) 40%, transparent); }
+.inq-area input:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
+.inq-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2rem; row-gap: 1.4rem; }
+.inq-f { display: block; border-bottom: 1px solid color-mix(in srgb, var(--text) 22%, transparent); transition: border-color 0.4s ease; }
+.inq-f:focus-within { border-bottom-color: var(--text); }
+.inq-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.lp-inq .inq-f input, .lp-inq .inq-f textarea { display: block; width: 100%; padding: 0.3rem 0 0.35rem; border: 0; background: none; color: var(--text); font-family: var(--font-title) !important; font-size: clamp(1.2rem, 0.95rem + 0.7vw, 1.6rem) !important; line-height: 1.2 !important; outline: none; resize: none; }
+.lp-inq .inq-f input::placeholder, .lp-inq .inq-f textarea::placeholder { color: color-mix(in srgb, var(--soft) 70%, transparent); }
+.inq-notes { grid-column: 1 / -1; }
+.lp-inq .lp-seal.lp-send { grid-column: 2; justify-self: end; position: static; }
+.lp-inq .lp-ask-line { display: none; }
+.lp-ask-bad .inq-f:has(input[type="email"]) { border-bottom-color: var(--text); border-bottom-width: 2px; }
+@media (max-width: 700px) {
+  .lp-inq .inq-grid { grid-template-columns: 1fr; }
+  .inq-fields { grid-template-columns: 1fr; }
+  .lp-inq .lp-seal.lp-send { grid-column: 1; position: static; width: 4rem; }
+  .inq-area { font-size: 0.95rem; }
+  .lp-inq .inq-f input, .lp-inq .inq-f textarea { font-size: 1.1rem !important; }
+}
+.inq-f:has(input[type="email"]) { grid-column: 1 / -1; }
+@media (max-width: 700px) { .lp-ask.lp-inq { margin-top: 0.6rem; } .lp-inq .lp-ask-h { margin-bottom: 1.2rem !important; } .lp-inq .inq-grid { row-gap: 1.8rem; } }

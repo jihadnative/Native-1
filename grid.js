@@ -3561,7 +3561,7 @@
       // from one company into another. Each place has a spot on a wide screen
       // (x, y) and one on a phone (mx, my), in percent of the field.
       SCATTER.map(([x, y, mx, my], k) => `<div class="lp-slot" style="--x:${x};--y:${y};--mx:${mx};--my:${my}"><canvas class="lp-client-morph" data-slot="${k}" data-ink="${CREAM}" aria-hidden="true"></canvas><span class="lp-slot-name">${esc(CLIENTS[k].name)}</span></div>`).join('')
-    }</div></section>` + `<footer class="lp-footer"><form class="lp-ask" novalidate><label class="lp-ask-h" for="lp-ask-email">Inquire</label><div class="lp-ask-line"><input id="lp-ask-email" type="email" name="email" autocomplete="email" placeholder="Your email" required spellcheck="false"><button type="submit" class="lp-seal lp-send" aria-label="Send"><span class="lp-send-w" aria-hidden="true">Send</span><canvas class="lp-seal-g" aria-hidden="true"></canvas></button></div></form><div class="lp-foot-logo" role="img" aria-label="Native"><div class="lp-glyph-info" role="tooltip" hidden></div><span class="lp-foot-name" aria-live="polite"></span><canvas class="lp-foot-tree" aria-hidden="true"></canvas><span class="lp-foot-word"></span></div></footer>`;
+    }</div></section>` + `<footer class="lp-footer"><form class="lp-ask lp-inq" novalidate><p class="lp-ask-h">Inquire</p><div class="inq-grid"><fieldset class="inq-areas"><legend>Area of interest</legend>${INQ_AREAS.map((x) => `<label class="inq-area"><input type="checkbox" name="area" value="${esc(x)}"><span>${esc(x)}</span></label>`).join('')}</fieldset><div class="inq-fields"><label class="inq-f"><span class="inq-l">Name</span><input name="name" autocomplete="name" placeholder="Name"></label><label class="inq-f"><span class="inq-l">Company</span><input name="company" autocomplete="organization" placeholder="Company"></label><label class="inq-f"><span class="inq-l">Email</span><input id="lp-ask-email" type="email" name="email" autocomplete="email" placeholder="Email" required spellcheck="false"></label><label class="inq-f inq-notes"><span class="inq-l">Notes</span><textarea name="notes" rows="2" placeholder="Notes (optional)"></textarea></label></div><button type="submit" class="lp-seal lp-send" aria-label="Send"><span class="lp-send-w" aria-hidden="true">Send</span><canvas class="lp-seal-g" aria-hidden="true"></canvas></button></div></form><div class="lp-foot-logo" role="img" aria-label="Native"><div class="lp-glyph-info" role="tooltip" hidden></div><span class="lp-foot-name" aria-live="polite"></span><canvas class="lp-foot-tree" aria-hidden="true"></canvas><span class="lp-foot-word"></span></div></footer>`;
   }
 
   // Writing, Media and Contact keep the letterhead's columns, inside its
@@ -3741,6 +3741,8 @@
         <section><${tag}>Services</${tag}>${SERVICES.map(([form, list]) => `<div class="ab-service"><p class="ab-service-h">${form}</p><ul>${list.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</section>
         <section><${tag}>Locations</${tag}><ul class="ab-places">${PLACES_AT.map(([city, tz, plant]) => `<li><canvas class="ab-place-g" data-plant="${plant}" aria-hidden="true"></canvas><span>${city}</span><time class="soft" data-tz="${tz}">${cityTime(tz)}</time></li>`).join('')}</ul></section>
         <section><${tag}>Inquiries</${tag}><ul class="ab-mail">${INQUIRIES.map((m) => `<li><a href="mailto:${m}">${m}</a></li>`).join('')}</ul></section>`;
+  // The four areas a visitor can ask about in the footer form, grouped from SERVICES.
+  const INQ_AREAS = ['Narrative & Positioning', 'Annual Reports & Publications', 'Brand Identity', 'Websites'];
   const INQUIRIES = ['tahreem@native.works', 'jihad@native.works'];
   // About: its own page laid out as Writing is, with its own shape at the
   // top; what the studio is (every sentence from the home page, in one
@@ -3987,19 +3989,23 @@
     const f = e.target.closest('.lp-ask');
     if (!f) return;
     e.preventDefault();
-    const i = f.querySelector('input'), ok = i.checkValidity();
+    const i = f.querySelector('input[type="email"]'), ok = !!i.value.trim() && i.checkValidity();
     f.classList.toggle('lp-ask-bad', !ok);
     if (!ok) { i.focus(); return; }
-    // The seal is pressed, then the visitor's own email opens.
+    // The seal is pressed, then the visitor's own email opens, written out
+    // with what they chose and filled in.
+    const v = (n) => (f.elements[n]?.value || '').trim();
+    const areas = [...f.querySelectorAll('input[name="area"]:checked')].map((x) => x.value);
+    const body = [areas.length ? `Interested in: ${areas.join(', ')}` : '', v('name') ? `Name: ${v('name')}` : '', v('company') ? `Company: ${v('company')}` : '', `Reply to: ${i.value.trim()}`, v('notes') ? `\n${v('notes')}` : ''].filter(Boolean).join('\n');
     f.classList.add('lp-ask-sent');
-    setTimeout(() => { location.href = `mailto:${INQUIRIES.join(',')}?subject=${encodeURIComponent('Inquiry')}&body=${encodeURIComponent(`Reply to: ${i.value.trim()}\n\n`)}`; }, 650);
+    setTimeout(() => { location.href = `mailto:${INQUIRIES.join(',')}?subject=${encodeURIComponent('Inquiry' + (v('company') ? ' from ' + v('company') : ''))}&body=${encodeURIComponent(body + '\n\n')}`; }, 650);
     setTimeout(() => f.classList.remove('lp-ask-sent'), 2200);
   });
   // The seal inks in once the address is a whole one.
   document.addEventListener('input', (e) => {
     const f = e.target.closest?.('.lp-ask');
     if (!f) return;
-    const i = f.querySelector('input');
+    const i = f.querySelector('input[type="email"]');
     f.classList.remove('lp-ask-bad');
     f.classList.toggle('lp-ask-ready', !!i.value.trim() && i.checkValidity());
   });
