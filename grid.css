@@ -1875,3 +1875,33 @@ html.snap.work-stagger { scroll-snap-type: none; }
 }
 .inq-f:has(input[type="email"]) { grid-column: 1 / -1; }
 @media (max-width: 700px) { .lp-ask.lp-inq { margin-top: 0.6rem; } .lp-inq .lp-ask-h { margin-bottom: 1.2rem !important; } .lp-inq .inq-grid { row-gap: 1.8rem; } }
+
+/* Form: the words sit directly on each line. */
+.lp-inq .inq-f input, .lp-inq .inq-f textarea { padding: 0 0 0.12rem !important; line-height: 1.05 !important; }
+.lp-inq .inq-notes textarea { min-height: 2.2em; }
+
+/* The name over the footer glyph a little smaller. */
+.lp-foot-name { font-size: 0.85rem; }
+
+/* Audit leftovers: Submit at the label size; the cover's title in the title font at the label size; the phone form's label at the phone text size. */
+.lp-send-w { font-size: 0.85rem; }
+.pl-cover .pl-cover-t, .st-pic .lp-snap .pl-cover-t { font-family: var(--font-title); font-size: 0.85rem; }
+@media (max-width: 700px) { body .inq-areas legend { font-size: 0.95rem !important; } body .lp-send-w { font-size: 0.95rem !important; } }
+
+/* Phone menu: a little more room between the items; the glyph a touch larger, set a little higher above them. */
+@media (max-width: 700px) {
+  .menu-open .lp-top .lp-side { gap: 1.45rem; }
+  .menu-open .lp-top .lp-side + .lp-side { margin-top: 1.45rem; }
+  .menu-open .nav-home, .menu-open .nav-home-cv { width: 1.85rem; height: 1.85rem; }
+  .menu-open .lp-top .lp-home { margin-bottom: 0.9rem; min-width: 1.85rem; }
+}
+
+/* Client logos: each name keeps a fixed two-line space, so nothing shifts as the names change length (About and home, web and phone). */
+.lp-slot-name { display: flex; align-items: flex-start; justify-content: center; min-height: 2.6em; line-height: 1.3; text-align: center; text-wrap: balance; }
+.ab-row .lp-slot, .lp-scattered .lp-slot { justify-content: flex-start; }
+.ab-row .lp-client-morph, .lp-scattered .lp-client-morph { flex: none; }
+
+/* The form's four areas at the size of "Inquire". */
+.inq-area { font-size: 0.85rem; gap: 0.6rem; }
+.inq-area input { width: 0.7rem; height: 0.7rem; }
+@media (max-width: 700px) { body .inq-area { font-size: 0.95rem !important; } }
