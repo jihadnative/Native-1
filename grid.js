@@ -302,20 +302,12 @@
       };
       cv.onShape = (k, next) => {
         held = k === -1 ? next : k;
-        if (info.classList.contains('on')) fill();
         if (!label) return;
         if (k === -1) write(next);
         else write(k);
       };
-      const show = () => { clearTimeout(hide); fill(); info.hidden = false; requestAnimationFrame(() => info.classList.add('on')); };
-      const later = () => { clearTimeout(hide); hide = setTimeout(() => { info.classList.remove('on'); setTimeout(() => { if (!info.classList.contains('on')) info.hidden = true; }, 400); }, 250); };
-      cv.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') show(); });
-      cv.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') later(); });
-      info.addEventListener('pointerenter', () => clearTimeout(hide));
-      info.addEventListener('pointerleave', later);
-      // A tap (on a phone) opens it, and a tap anywhere else closes it.
-      cv.addEventListener('click', () => (info.classList.contains('on') ? later() : show()));
-      footInfoShut = later;
+      // No card opens on the glyph: its name above it is enough.
+      info.hidden = true;
     }
     cycleGlyph(main.querySelector('.lp-foot-tree'), () => GLYPH_GREEN);
   }
@@ -334,7 +326,7 @@
   let folded = false;
   function fold() {
     if (folded) return;
-    const fl = main.querySelector('.lp-float, .lp-index'), before = fl ? fl.getBoundingClientRect().top : 0;
+    const fl = main.querySelector('.st-cols, .lp-float, .lp-index'), before = fl ? fl.getBoundingClientRect().top : 0;
     folded = true;
     root.classList.add('folded');
     drawFoldTree();
@@ -354,7 +346,7 @@
     rise();
   }
   function rise() {
-    const fl = main.querySelectorAll('.lp-float, .lp-index');
+    const fl = main.querySelectorAll('.st-cols, .lp-float, .lp-index');
     if (state.page || !fl.length) { riseTo = 0; } else {
       const vh = innerHeight, a = fl[0].getBoundingClientRect();
       const c = (x) => Math.min(1, Math.max(0, x));
@@ -1993,7 +1985,7 @@
   };
   // Where the client logos sit, loosely scattered: [x, y] on a wide screen
   // and [x, y] on a phone, in percent of their field.
-  const SCATTER = [[14, 16, 20, 6], [41, 7, 64, 9], [70, 18, 86, 25], [91, 9, 38, 25], [27, 49, 14, 45], [57, 41, 62, 43], [84, 54, 88, 61], [11, 84, 36, 64], [43, 90, 16, 85], [73, 86, 64, 87]];
+  const SCATTER = [[17, 9, 20, 6], [48, 2, 64, 9], [79, 10, 86, 25], [3, 45, 38, 25], [33, 40, 14, 45], [63, 49, 62, 43], [94, 42, 88, 61], [19, 82, 36, 64], [49, 92, 16, 85], [80, 80, 64, 87]];
   // Everyone in "Companies we've worked with", in the studio's own order
   // (any without a mark above are drawn as their names).
   const CLIENTS = [
@@ -2223,7 +2215,9 @@
     if (state.work === 'index') return indexHTML();
     // work=stagger: three loose columns, the middle one set lower; each case
     // a picture at its own size with its line under it, small.
-    if (state.work === 'stagger') {
+    // The way the work shows unless asked otherwise (work=float brings back
+    // the old one-at-a-time view).
+    if (state.work === 'stagger' || state.work === '') {
       const item = (p, i) => `<button type="button" class="st-item" data-show="${p.slug}" style="--w: ${[78, 66, 80, 72, 76, 70][i % 6]}%"><span class="st-pic">${ESSAYS[p.slug] ? essaySnap(ESSAYS[p.slug], p.slug) : p.pics.length ? media(p.pics[COVER[p.slug] || 0]) : `<span class="lp-pic-name">${esc(p.name)}</span>`}</span><span class="st-cap"><span class="st-name">${esc(p.name)}</span> ${esc(p.line || '')}</span></button>`;
       const col = (r) => `<div class="st-col">${WORK.map((p, i) => (i % 3 === r ? item(p, i) : '')).join('')}</div>`;
       return `<div class="st-cols" aria-label="Work">${col(0)}${col(1)}${col(2)}</div>`;
@@ -2345,6 +2339,14 @@
       pickT = setTimeout(() => { set(+e.dataset.i); idle(); }, 110);
     });
     entries.forEach((e) => e.addEventListener('focus', () => { set(+e.dataset.i); idle(); }));
+    // The list scrolls in its own box beside the card (the page holds still
+    // until the list's end); scrolling it puts the piece at the top of the
+    // list on the card.
+    toc.addEventListener('scroll', () => {
+      if (toc.scrollHeight <= toc.clientHeight + 1) return;
+      const top = toc.getBoundingClientRect().top, i = entries.findIndex((e) => e.getBoundingClientRect().bottom > top + 24);
+      if (i >= 0 && i !== on) { clearTimeout(pickT); set(i); idle(); }
+    }, { passive: true });
     makeFields().then(() => { if (run === roomRun) morphTo(glyphOf(0)); });
     idle();
   }
@@ -2535,7 +2537,7 @@
     // through freely, each fading in as it comes up, to compare.
     root.classList.toggle('work-cols', state.work === 'columns');
     root.classList.toggle('work-index', state.work === 'index');
-    root.classList.toggle('work-stagger', state.work === 'stagger');
+    root.classList.toggle('work-stagger', state.work === 'stagger' || state.work === '');
     // work=split: the words held at the top left, and the case studies in a
     // column down the right, each with its name above and its line below.
     root.classList.toggle('work-split', state.work === 'split');
@@ -2709,14 +2711,16 @@
       requestAnimationFrame(() => { root.classList.remove('gliding'); heading = ''; rise(); });
       return;
     }
-    const first = main.querySelector('.lp-float');
+    const first = main.querySelector('.st-cols, .lp-float');
     if (!first) return;
     // Straight there, no glide: the first case in the middle of the screen.
     heading = first.dataset.step;
     const r = first.getBoundingClientRect();
     root.classList.add('gliding');
-    window.scrollTo(0, window.scrollY + r.top + r.height / 2 - innerHeight / 2);
-    show(first.dataset.step);
+    // The columns: their top just under the bar.
+    const head = document.querySelector('.lp-top')?.getBoundingClientRect().bottom || 0;
+    window.scrollTo(0, window.scrollY + (first.classList.contains('st-cols') ? r.top - head - 24 : r.top + r.height / 2 - innerHeight / 2));
+    if (first.dataset.step) show(first.dataset.step);
     requestAnimationFrame(() => { root.classList.remove('gliding'); heading = ''; rise(); });
   }
   // A case study picked: brought to the middle, the site in its colour, and
@@ -2845,7 +2849,7 @@
     if (!b || b.dataset.view === (state.work === 'index' ? 'index' : '')) return;
     state.work = b.dataset.view;
     render(); markView();
-    const first = main.querySelector('.lp-index, .lp-float');
+    const first = main.querySelector('.lp-index, .st-cols, .lp-float');
     if (first) {
       heading = first.dataset.step || 'index';
       root.classList.add('gliding');

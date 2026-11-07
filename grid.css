@@ -1443,7 +1443,6 @@ a.wr-item.wr-row-i:hover .wr-quote { color: var(--text); }
 .st-pic .lp-snap { aspect-ratio: 4 / 5; }
 .st-cap { display: block; width: var(--w, 86%); max-width: 24rem; font-family: var(--font-text, inherit); font-size: 0.85rem; line-height: 1.4; color: var(--soft); text-align: left; text-wrap: pretty; }
 .st-name { color: var(--text); }
-.work-stagger .lp-view { display: none; }
 .st-pic { position: relative; isolation: isolate; }
 .st-pic::after { content: ""; position: absolute; inset: 0; background: var(--bg); mix-blend-mode: color; pointer-events: none; transition: opacity 0.9s ease; }
 .st-item:hover .st-pic::after, .st-item:focus-visible .st-pic::after { opacity: 0; }
@@ -1502,3 +1501,47 @@ html.snap.work-stagger { scroll-snap-type: none; }
 .lp-foot-tree { width: 23%; margin-left: 1.335%; margin-right: -2.875%; }
 .lp-foot-name { left: 12.835% !important; }
 .lp-foot-tree { margin-bottom: -3.3%; }
+
+/* The word at the foot: its shape fills its box exactly, and the box's very
+   edge is trimmed, so no hairline of the speckle shows along it. */
+.lp-foot-word { -webkit-mask-size: 100% 100%, 256px auto; mask-size: 100% 100%, 256px auto; -webkit-mask-position: 0 0, 0 0; mask-position: 0 0, 0 0; clip-path: inset(0.5px); }
+
+/* Writing: the stage a plain card, one colour, no glow. */
+.wr-stage::before { display: none; }
+
+/* Writing: the list scrolls in its own box, as tall as the card beside it,
+   so the card holds still while the pieces pass; at the list's end the page
+   carries on. The line under the title on one line. */
+@media (min-width: 861px) {
+  .wr-split { --room-h: min(64vh, 34rem); align-items: stretch; }
+  .wr-stage { position: relative; top: auto; height: var(--room-h); min-height: 0; }
+  .wr-toc { height: var(--room-h); overflow-y: auto; overscroll-behavior-y: auto; scrollbar-width: none; padding-right: 0.4rem; }
+  .wr-toc::-webkit-scrollbar { display: none; }
+  .wr-entry:first-child { padding-top: 0; }
+  .wr-entry:first-child::before { top: 0.8em; }
+}
+@media (min-width: 1100px) { .wr-mast p { max-width: none; white-space: nowrap; } }
+@media (min-width: 861px) { .wr-toc { padding-bottom: calc(var(--room-h) - 5rem); } }
+
+/* Clients & Collaborations (wide screens): larger logos in a calm three,
+   four, three across the middle, a little further below the title and
+   further apart; their names larger and clearer. */
+@media (min-width: 701px) {
+  .lp-scattered { width: min(70vw, 80rem); height: clamp(36rem, 88vh, 56rem); margin-top: clamp(3rem, 8vh, 5.5rem); }
+  .lp-scattered .lp-slot { width: clamp(8.5rem, 12.5vw, 14rem); gap: 1.1rem; }
+  .lp-scatter .lp-hex .lp-slot-name, .lp-scattered .lp-slot-name { font-size: clamp(0.82rem, 0.7rem + 0.25vw, 1rem); color: color-mix(in srgb, var(--e-cream) 82%, transparent); }
+}
+
+/* The footer glyph opens nothing: no pointer, no card. */
+.lp-foot-tree, .lp-foot-tree.lp-foot-live { cursor: default; }
+.lp-glyph-info { display: none !important; }
+/* The work in columns by default: they start close under the opening. */
+.st-cols { margin-top: 10vh; }
+
+/* Writing: the card no longer filled, only a thin border; the list marked
+   above and below with a faint line where its scrolling begins and ends. */
+.wr-stage { background: none; border: 1px solid color-mix(in srgb, var(--text) 16%, transparent); box-shadow: none; }
+@media (min-width: 861px) {
+  .wr-toc { border-top: 1px solid color-mix(in srgb, var(--text) 12%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--text) 12%, transparent); padding-top: 1.1rem; }
+  .wr-entry:first-child::before { top: calc(0.8em); }
+}
