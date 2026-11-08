@@ -145,7 +145,7 @@ node tools/check/flows.mjs 390 844 1     # phone: card, menu, View, gallery, ess
 ## Before launch
 
 - **Fonts:** `assets/fonts/ItemsTextTrial-Regular.otf` and `EdictTextTrial-Regular.otf` are **trial** fonts. Buy licences, or swap them, before the site goes public.
-- **Contact:** the inquiry form on its own (`inquiryForm()`, the same form as the home page footer). Socials to be added later.
+- **Contact:** the inquiry form on its own (`inquiryForm()`); the home page footer keeps the one-line email with Submit. Socials to be added later.
 - **Copy marked "to come":** Jihad's line in Team.
 - **The Behold case** is hidden until it's ready.
 - **Writing pieces** reproduce articles. Make sure each one's rights are cleared.
