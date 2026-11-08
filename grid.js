@@ -325,7 +325,7 @@
     closeSpecimen();
     const note = NOTES[key] || '', m = /^([^:]+):\s*(.*)$/.exec(note);
     const sci = SPECIMEN_SCI[key] || (m ? m[1].replace(/\s*\([^)]*\)\s*$/, '').trim() : '');
-    const rest = m ? m[2] : note, line = rest.charAt(0).toUpperCase() + rest.slice(1);
+    const rest = SPECIMEN_DESC[key] || (m ? m[2] : note), line = rest.charAt(0).toUpperCase() + rest.slice(1);
     const cells = [['Family', SPECIMEN[key]], ['Scientific name', sci], ['Common name', plantName(key)]];
     if (SPECIMEN_LOCAL[key]) cells.push(['Local name', SPECIMEN_LOCAL[key]]);
     const box = document.createElement('div');
@@ -2771,6 +2771,207 @@
   const SPECIMEN = {"whiteTrillium": "Melanthiaceae", "sugarMaple": "Sapindaceae", "sugarMapleKeys": "Sapindaceae", "whitePine": "Pinaceae", "redOak": "Fagaceae", "ostrichFern": "Onocleaceae", "lowbushBlueberry": "Ericaceae", "lakeTroutTrue": "Salmonidae", "monarch": "Nymphalidae", "greenDarner": "Aeshnidae", "pacificDogwood": "Cornaceae", "swordFern": "Dryopteridaceae", "douglasFir": "Pinaceae", "chanterelle": "Cantharellaceae", "bigleafMaple": "Sapindaceae", "salmonberry": "Rosaceae", "garryOak": "Fagaceae", "sockeye": "Salmonidae", "bananaSlug": "Ariolimacidae", "eightSpottedSkimmer": "Libellulidae", "californiaPoppy": "Papaveraceae", "coastLiveOak": "Fagaceae", "coastRedwood": "Cupressaceae", "manzanita": "Ericaceae", "californiaBuckeye": "Sapindaceae", "whiteSage": "Lamiaceae", "toyon": "Rosaceae", "garibaldi": "Pomacentridae", "annasHummingbird": "Trochilidae", "ochreStar": "Asteriidae", "saguaro": "Cactaceae", "parrysAgave": "Asparagaceae", "pricklyPear": "Cactaceae", "ocotillo": "Fouquieriaceae", "dahlia": "Asteraceae", "cempasuchil": "Asteraceae", "joshuaTree": "Asparagaceae", "desertPupfish": "Cyprinodontidae", "gilaMonster": "Helodermatidae", "roadrunner": "Cuculidae", "lobsterClaw": "Heliconiaceae", "frangipani": "Apocynaceae", "monsteraTrue": "Araceae", "royalPalm": "Arecaceae", "passionflowerTrue": "Passifloraceae", "pineappleTrue": "Bromeliaceae", "lignumVitae": "Zygophyllaceae", "queenAngelfish": "Pomacanthidae", "hawksbill": "Cheloniidae", "greenIguana": "Iguanidae", "victoriaLily": "Nymphaeaceae", "monkeyPuzzle": "Araucariaceae", "cacaoPod": "Malvaceae", "ceibo": "Fabaceae", "cantuta": "Polemoniaceae", "quinoa": "Amaranthaceae", "lapacho": "Bignoniaceae", "redBelliedPiranha": "Serrasalmidae", "blueMorpho": "Nymphalidae", "poisonDartFrog": "Dendrobatidae", "englishOak": "Fagaceae", "silverBirch": "Betulaceae", "heather": "Ericaceae", "bluebell": "Asparagaceae", "scotsPine": "Pinaceae", "flyAgaric": "Amanitaceae", "rowan": "Rosaceae", "atlanticHerring": "Clupeidae", "honeyBee": "Apidae", "hedgehog": "Erinaceidae", "edelweiss": "Asteraceae", "trumpetGentian": "Gentianaceae", "alpenrose": "Ericaceae", "swissStonePine": "Pinaceae", "soldanella": "Primulaceae", "europeanLarch": "Pinaceae", "carlineThistle": "Asteraceae", "brownTrout": "Salmonidae", "alpineIbex": "Bovidae", "apollo": "Papilionidae", "oliveBranch": "Oleaceae", "frenchLavender": "Lamiaceae", "figTrue": "Moraceae", "italianCypress": "Cupressaceae", "stonePine": "Pinaceae", "caperFlower": "Capparaceae", "acanthus": "Acanthaceae", "giltheadBream": "Sparidae", "commonOctopus": "Octopodidae", "seahorse": "Syngnathidae", "datePalm": "Arecaceae", "pomegranate": "Lythraceae", "damaskRose": "Rosaceae", "greigTulip": "Liliaceae", "arabianJasmine": "Oleaceae", "saffronCrocus": "Iridaceae", "frankincense": "Burseraceae", "orangeSpottedGrouper": "Serranidae", "arabianOryx": "Bovidae", "hoopoe": "Upupidae", "sacredLotus": "Nelumbonaceae", "lotusPod": "Nelumbonaceae", "peepalLeaf": "Moraceae", "mangoTrue": "Anacardiaceae", "neem": "Meliaceae", "butea": "Fabaceae", "tulsi": "Lamiaceae", "hilsa": "Clupeidae", "peafowl": "Phasianidae", "starTortoise": "Testudinidae", "cherryTrue": "Rosaceae", "ginkgoTrue": "Ginkgoaceae", "japaneseMaple": "Sapindaceae", "plumBlossom": "Rosaceae", "treePeony": "Paeoniaceae", "chrysanthemum": "Asteraceae", "bamboo": "Poaceae", "koiTrue": "Cyprinidae", "redCrownedCrane": "Gruidae", "silkMoth": "Bombycidae", "rafflesia": "Rafflesiaceae", "nepenthes": "Nepenthaceae", "moonOrchid": "Orchidaceae", "durian": "Malvaceae", "mangosteen": "Clusiaceae", "rambutan": "Sapindaceae", "dipterocarpSeed": "Dipterocarpaceae", "asianArowana": "Osteoglossidae", "birdwing": "Papilionidae", "tokayGecko": "Gekkonidae", "kingProtea": "Proteaceae", "baobab": "Malvaceae", "aloeFerox": "Asphodelaceae", "strelitzia": "Strelitziaceae", "welwitschia": "Welwitschiaceae", "umbrellaThorn": "Fabaceae", "gerbera": "Asteraceae", "nileTilapia": "Cichlidae", "dungBeetle": "Scarabaeidae", "chameleon": "Chamaeleonidae", "gumLeaf": "Myrtaceae", "goldenWattle": "Fabaceae", "banksiaTrue": "Proteaceae", "kangarooPawTrue": "Haemodoraceae", "waratah": "Proteaceae", "sturtsPea": "Fabaceae", "bottlebrush": "Myrtaceae", "barramundiTrue": "Latidae", "platypus": "Ornithorhynchidae", "kookaburra": "Alcedinidae", "silverFern": "Cyatheaceae", "koruTrue": "Cyatheaceae", "kowhaiTrue": "Fabaceae", "pohutukawaTrue": "Myrtaceae", "manuka": "Myrtaceae", "nikau": "Arecaceae", "harakekeTrue": "Asphodelaceae", "snapperTrue": "Sparidae", "kiwiTrue": "Apterygidae", "tui": "Meliphagidae", "tiareTrue": "Rubiaceae", "hibiscusTrue": "Malvaceae", "coconutPalm": "Arecaceae", "breadfruit": "Moraceae", "pandanus": "Pandanaceae", "taro": "Araceae", "ohiaLehua": "Myrtaceae", "reefTriggerfish": "Balistidae", "greenTurtle": "Cheloniidae", "mantaRay": "Mobulidae", "arcticPoppyTrue": "Papaveraceae", "cloudberryTrue": "Rosaceae", "purpleSaxifrage": "Saxifragaceae", "mountainAvens": "Rosaceae", "arcticWillow": "Salicaceae", "reindeerLichen": "Cladoniaceae", "mossCampion": "Caryophyllaceae", "arcticCharTrue": "Salmonidae", "arcticTern": "Laridae", "emperorPenguin": "Spheniscidae"};
   const SPECIMEN_SCI = {"sugarMapleKeys": "Acer saccharum", "lotusPod": "Nelumbo nucifera", "koruTrue": "Cyathea dealbata", "bamboo": "Phyllostachys edulis", "gumLeaf": "Eucalyptus", "dipterocarpSeed": "Dipterocarpus", "dungBeetle": "Scarabaeus", "chameleon": "Chamaeleo", "manzanita": "Arctostaphylos", "bottlebrush": "Callistemon", "kiwiTrue": "Apteryx", "damaskRose": "Rosa × damascena"};
   const SPECIMEN_LOCAL = {"sugarMaple": "Ininaatig (Ojibwe)", "whitePine": "Zhingwaak (Ojibwe)", "lowbushBlueberry": "Miinan (Ojibwe)", "lakeTroutTrue": "Namegos (Ojibwe)", "saguaro": "Haʼshañ (Tohono Oʼodham)", "cempasuchil": "Cempōhualxōchitl (Nahuatl)", "dahlia": "Acocoxōchitl (Nahuatl)", "pricklyPear": "Nopal", "parrysAgave": "Maguey", "roadrunner": "Correcaminos", "cacaoPod": "Cacahuatl (Nahuatl)", "cantuta": "Qantu (Quechua)", "quinoa": "Kinwa (Quechua)", "lapacho": "Tajy (Guaraní)", "monkeyPuzzle": "Pewen (Mapudungun)", "victoriaLily": "Irupé (Guaraní)", "lobsterClaw": "Patujú", "royalPalm": "Palma real", "lignumVitae": "Guayacán", "hawksbill": "Carey", "passionflowerTrue": "Maracuyá", "alpineIbex": "Steinbock", "giltheadBream": "Orata", "datePalm": "Nakhla", "pomegranate": "Anār", "hoopoe": "Hudhud", "arabianOryx": "Al-maha", "saffronCrocus": "Zaʻfarān", "frankincense": "Lubān", "orangeSpottedGrouper": "Hamour", "sacredLotus": "Kamal", "peepalLeaf": "Pīpal", "mangoTrue": "Ām", "neem": "Nīm", "butea": "Palāsh", "tulsi": "Tulsī", "hilsa": "Ilish", "peafowl": "Mor", "cherryTrue": "Sakura", "ginkgoTrue": "Ichō", "japaneseMaple": "Momiji", "plumBlossom": "Méihuā", "treePeony": "Mǔdān", "chrysanthemum": "Kiku", "bamboo": "Zhú", "koiTrue": "Nishikigoi", "redCrownedCrane": "Tanchō", "nepenthes": "Periuk kera", "moonOrchid": "Anggrek bulan", "mangosteen": "Manggis", "asianArowana": "Kelesa", "tokayGecko": "Tokek", "baobab": "Mbuyu (Swahili)", "aloeFerox": "Bitteraalwyn (Afrikaans)", "strelitzia": "Kraanvoëlblom (Afrikaans)", "welwitschia": "Tweeblaarkanniedood (Afrikaans)", "umbrellaThorn": "Haak-en-steek (Afrikaans)", "nileTilapia": "Bolti", "silverFern": "Ponga (Māori)", "snapperTrue": "Tāmure (Māori)", "hibiscusTrue": "Maʻo hau hele (Hawaiian)", "coconutPalm": "Niu (Hawaiian)", "breadfruit": "ʻUlu (Hawaiian)", "pandanus": "Hala (Hawaiian)", "taro": "Kalo (Hawaiian)", "reefTriggerfish": "Humuhumunukunukuāpuaʻa (Hawaiian)", "greenTurtle": "Honu (Hawaiian)", "mantaRay": "Hāhālua (Hawaiian)", "cloudberryTrue": "Akpik (Inuktitut)", "purpleSaxifrage": "Aupilattunnguat (Inuktitut)", "arcticCharTrue": "Iqaluk (Inuktitut)", "arcticTern": "Imitqutailaq (Inuktitut)"};
+  // The specimen card's field description: what a botanist or naturalist
+  // knows each species by (form, leaves, flowers, fruit, marks, habit).
+  const SPECIMEN_DESC = {
+    whiteTrillium: 'Perennial herb from a rhizome. A single whorl of three net-veined leaves; one flower of three green sepals and three broad white petals that age to pink. Seeds carry oily elaiosomes and are spread by ants.',
+    sugarMaple: 'Deciduous tree to 35 m. Leaves opposite, palmately five-lobed, smooth-edged, with U-shaped sinuses between the lobes. Long-stalked yellow-green flowers open before the leaves. Sap about 2% sucrose.',
+    sugarMapleKeys: 'The fruit: a double samara, two winged seeds joined at a near right angle. They ripen in autumn, split apart and spin to the ground like rotors.',
+    whitePine: 'Evergreen conifer to 50 m. Needles soft and blue-green, in bundles of five. Cones slender, 8–20 cm, resinous. Branches grow in regular whorls, one tier a year.',
+    redOak: 'Deciduous tree to 30 m. Leaves alternate, with seven to eleven lobes, each lobe ending in a fine bristle. Acorn in a shallow, saucer-like cup, ripening over two seasons.',
+    ostrichFern: 'Fern growing in a vase-shaped crown. Sterile fronds twice-divided and tapered at both ends, like an ostrich plume; separate fertile fronds stiff and brown. Young coiled fronds are eaten as fiddleheads.',
+    lowbushBlueberry: 'Low deciduous shrub spreading by rhizomes. Leaves elliptic, finely toothed. Flowers white and urn-shaped, in clusters. Fruit a blue berry with a waxy bloom and a five-pointed crown.',
+    lakeTroutTrue: 'Char of cold, deep lakes. Grey-green body covered in pale cream spots, a deeply forked tail and a small adipose fin. Can live over 50 years.',
+    monarch: 'Butterfly, wingspan 9–10 cm. Orange wings with black veins and black borders dotted white. Caterpillars feed only on milkweed, storing its toxins. Migrates up to 4,000 km to winter in central Mexico.',
+    greenDarner: 'Dragonfly, 7–8 cm. Green thorax; abdomen blue in males. A dark bull’s-eye mark on the face. One of the few migratory dragonflies.',
+
+    pacificDogwood: 'Deciduous understorey tree. Leaves opposite, their veins curving toward the tip. The white “petals” are four to six bracts around a dense head of tiny green flowers. Fruit clusters of red drupes.',
+    swordFern: 'Evergreen fern in clumps. Fronds once-divided; each leaflet has a small upward lobe at its base, like the hilt of a sword. Round spore dots in two rows beneath.',
+    douglasFir: 'Evergreen conifer to 100 m. Needles flat and single, spirally set. Hanging cones with three-pointed bracts poking out between the scales. Bark thick and corky.',
+    chanterelle: 'Golden-orange mushroom shaped like a funnel. Beneath the cap, blunt forked ridges run down the stem in place of true gills. Lives in partnership with the roots of conifers.',
+    bigleafMaple: 'Deciduous tree with the largest leaves of any maple, up to 30 cm across, deeply five-lobed. Fruit pairs of hairy winged seeds. Trunks often clad in mosses and ferns.',
+    salmonberry: 'Deciduous shrub with weak prickles. Leaves of three leaflets. Flowers magenta, five-petalled. Fruit a raspberry-like cluster of drupelets, yellow to red.',
+    garryOak: 'Deciduous oak of open meadows. Leaves deeply cut into rounded lobes, glossy above. Acorn in a shallow, scaly cup.',
+    sockeye: 'Pacific salmon. At spawning the body turns bright red and the head green; males grow a hooked jaw and humped back. Young fish spend one to three years in a lake.',
+    bananaSlug: 'Land slug up to 25 cm, yellow and often dark-spotted. A saddle-like mantle behind the head with a breathing pore on its right side; two pairs of tentacles.',
+    eightSpottedSkimmer: 'Dragonfly. Each wing has two black spots and two white ones; eight dark spots in all. Males have a powdery blue-grey abdomen.',
+
+    californiaPoppy: 'Annual or short-lived perennial. Leaves finely divided and blue-green. Four orange petals on a pink-rimmed base; the petals close at night and on cloudy days.',
+    coastLiveOak: 'Evergreen oak. Leaves cupped and spiny-toothed, with tufts of hair where the veins meet beneath. Acorns slender and pointed, ripening in one year.',
+    coastRedwood: 'The tallest tree on earth, to 115 m. Flat needles in two rows along the twigs; small cones 2–3 cm. Red-brown fibrous bark up to 30 cm thick. Resprouts from its base after fire or felling.',
+    manzanita: 'Evergreen shrub with smooth red to mahogany bark that peels in thin curls. Leathery leaves held upright. White to pink urn-shaped flowers; fruit like tiny apples, the meaning of manzanita.',
+    californiaBuckeye: 'Deciduous tree, often bare by late summer. Leaves palmate, five leaflets. Upright candles of white to pink flowers. Fruit a pear-shaped capsule holding one large glossy seed.',
+    whiteSage: 'Aromatic shrub. Leaves opposite, whitened by dense hairs. White to lavender two-lipped flowers with long protruding stamens, pollinated by large bees.',
+    toyon: 'Evergreen shrub. Leaves leathery and sharply toothed. Small white five-petalled flowers in flat clusters; bright red berries through winter.',
+    garibaldi: 'Damselfish, bright orange as an adult; young fish orange with shining blue spots. Males tend nests of red algae on the reef.',
+    annasHummingbird: 'Hummingbird, 10 cm. Males have an iridescent rose-pink crown and throat. Hovers by sweeping its wings in a figure eight; the male’s courtship dive ends in a chirp made by its tail feathers.',
+    ochreStar: 'Sea star with five stout arms, purple or orange, its upper side studded with white spines in a net pattern. A keystone predator that keeps mussel beds in check.',
+
+    saguaro: 'Columnar cactus to 12 m, with 12–24 ribs; arms appear after about 70 years. White flowers open at night and are pollinated by bats. Fruit red and edible.',
+    parrysAgave: 'Rosette of broad grey-blue leaves, each edged with teeth and tipped with a dark spine. Flowers once, on a stalk up to 6 m, then dies.',
+    pricklyPear: 'Cactus of flat, jointed stem pads. Each areole bears spines and tiny barbed bristles (glochids). Flowers yellow; fruit red-purple.',
+    ocotillo: 'Shrub of many unbranched spiny canes to 6 m. Leaves appear after rain and drop in drought. Clusters of scarlet tubular flowers at the tips.',
+    dahlia: 'Tuberous perennial. Leaves opposite, divided. Each flower head has about eight ray florets around a yellow disk. National flower of Mexico.',
+    cempasuchil: 'Annual herb. Leaves divided and strongly scented, dotted with oil glands. Large flower heads, orange or yellow, packed with florets. Laid on Día de Muertos altars.',
+    joshuaTree: 'Tree-like yucca that branches after flowering. Stiff, dagger-like leaves in rosettes at the branch tips. Pollinated only by yucca moths.',
+    desertPupfish: 'Small fish to 7 cm. Breeding males turn bright blue with yellow-orange fins. Survives salty water and temperatures over 40 °C.',
+    gilaMonster: 'Venomous lizard to 50 cm. Bead-like scales patterned black with pink, orange or yellow. Stores fat in its thick tail; venom flows along grooved teeth.',
+    roadrunner: 'Ground cuckoo. Streaked brown and white, with a shaggy crest and long tail. Two toes forward and two back. Runs at up to 30 km/h.',
+
+    lobsterClaw: 'Herb with banana-like leaves. Hanging spike of alternating boat-shaped bracts, red with yellow-green tips; the true flowers are small and hidden inside. Pollinated by hummingbirds.',
+    frangipani: 'Small tree with thick, succulent branches and milky sap. Leaves clustered at the tips. Five overlapping petals twisted like a pinwheel, most fragrant at night.',
+    monsteraTrue: 'Climbing aroid. Large heart-shaped leaves split and holed (fenestrated). Flowers on a spadix inside a cream spathe; the fruit takes a year to ripen.',
+    royalPalm: 'Palm to 30 m. Smooth grey trunk swollen at the middle, topped by a bright green crownshaft. Feather-like leaves up to 4 m. National tree of Cuba.',
+    passionflowerTrue: 'Vine climbing by tendrils. Flowers with a fringe (corona) of wavy purple and white filaments, five stamens and a three-branched style. Purple fruit filled with seeds in juicy pulp.',
+    pineappleTrue: 'Ground-growing bromeliad. Rosette of spiny-edged leaves. The fruit is 100–200 berries fused into one, crowned with leaves.',
+    lignumVitae: 'Slow-growing evergreen tree with one of the densest woods known; it sinks in water. Leaves of two or three pairs of leaflets. Flowers blue, five-petalled. National flower of Jamaica.',
+    queenAngelfish: 'Reef angelfish. Blue-green body edged in yellow; a dark crown spot ringed in blue on the forehead. A spine on the gill cover. Feeds on sponges.',
+    hawksbill: 'Sea turtle whose shell scutes overlap like roof tiles, with a narrow, hawk-like beak. Feeds on sponges in coral reefs. Critically endangered.',
+    greenIguana: 'Tree-dwelling lizard to 1.7 m. A crest of spines down the back, a large round scale below each ear and a dewlap at the throat. Eats leaves and fruit.',
+
+    victoriaLily: 'Giant water lily. Floating leaves up to 3 m across, rimmed and ribbed with spines beneath. Flowers open white on the first night and pink on the second; pollinated by beetles.',
+    monkeyPuzzle: 'Evergreen conifer. Stiff, sharp, triangular leaves overlap in spirals around every branch. Branches in whorls. Large edible seeds (piñones).',
+    cacaoPod: 'Understorey tree. Flowers and pods grow straight from the trunk. Ribbed pods, 15–30 cm, each holding 20–60 seeds in sweet white pulp.',
+    ceibo: 'Tree with prickly stems. Leaves of three leaflets. Crimson flowers with the large top petal turned downward. National flower of Argentina and Uruguay.',
+    cantuta: 'Andean shrub. Hanging tubular flowers, magenta to red, flared at the mouth and pollinated by hummingbirds. National flower of Peru and Bolivia.',
+    quinoa: 'Annual herb to 2 m. Goosefoot-shaped leaves. Dense heads of seeds, white, red or black, coated in bitter saponins.',
+    lapacho: 'Deciduous tree. Leaves palmate. Pink trumpet flowers cover the bare branches in late winter. Long pods of winged seeds.',
+    redBelliedPiranha: 'Deep-bodied fish with a red belly and silver flanks. One row of interlocking triangular teeth in each jaw.',
+    blueMorpho: 'Butterfly with shining blue upper wings; the colour comes from microscopic ridges on the scales, not pigment. Undersides brown with eyespots.',
+    poisonDartFrog: 'Small frog in warning colours. Its skin holds alkaloid toxins taken from a diet of ants and mites. Males carry tadpoles on their backs to water.',
+
+    englishOak: 'Deciduous tree. Leaves with rounded lobes and small ear-like lobes at the base, almost without stalks. Acorns on long stalks.',
+    silverBirch: 'Deciduous tree with white bark marked by black diamond-shaped fissures; drooping twigs. Triangular, double-toothed leaves. Flowers in catkins.',
+    heather: 'Evergreen dwarf shrub. Tiny scale-like leaves in opposite rows. Small pink-purple bell flowers, the sepals longer than the petals.',
+    bluebell: 'Bulbous perennial of old woodland. Narrow leaves. Nodding violet-blue tubular flowers with curled-back tips, all on one side of an arching stem.',
+    scotsPine: 'Evergreen conifer. Blue-green twisted needles in pairs. Bark orange-red on the upper trunk. Cones 3–7 cm.',
+    flyAgaric: 'Mushroom. Red cap with white warts, the remains of a veil that wrapped the young mushroom. White free gills, a ring on the stem and a bulbous base. Grows with birch and pine. Poisonous.',
+    rowan: 'Small deciduous tree. Leaves of 11–19 toothed leaflets. Flat clusters of creamy flowers; orange-red berries eaten by birds.',
+    atlanticHerring: 'Schooling fish to 45 cm. Silver with a blue-green back, one dorsal fin and keeled scales along the belly. Lays sticky eggs on the seabed.',
+    honeyBee: 'Social bee. Workers carry pollen in baskets on their hind legs and tell each other where flowers are with the waggle dance. Barbed sting.',
+    hedgehog: 'Small mammal whose back carries 5,000–7,000 hollow spines, raised as it rolls into a ball. Nocturnal; hibernates through winter.',
+
+    edelweiss: 'Perennial herb covered in dense white wool. The “flower” is a star of woolly white bracts around five to fifteen small yellow flower heads.',
+    trumpetGentian: 'Perennial with a basal rosette. A single large deep-blue trumpet flower, almost stemless, its throat spotted green.',
+    alpenrose: 'Evergreen dwarf shrub. Leathery leaves with rust-brown scales beneath. Clusters of pink-red funnel-shaped flowers.',
+    swissStonePine: 'Conifer of the treeline. Needles in fives. Its cones never open; the spotted nutcracker breaks them and buries the seeds.',
+    soldanella: 'Small perennial. Round, kidney-shaped leaves. Violet bell flowers with deeply fringed petals, often pushing up through melting snow.',
+    europeanLarch: 'A conifer that loses its needles: they turn gold and fall each autumn. Soft needles in clusters of 30–40. Small upright cones.',
+    carlineThistle: 'Stemless perennial. Spiny, deeply cut leaves in a flat rosette. A large flower head ringed by silvery bracts that close in damp weather.',
+    brownTrout: 'Golden-brown trout with black and red spots, often ringed in pale halos. Small adipose fin, often red-tipped. Lives in cold streams.',
+    alpineIbex: 'Wild goat of steep rock. Males carry long, backward-curving horns up to 1 m, with raised ridges across the front.',
+    apollo: 'Butterfly with semi-translucent white wings, black spots and red eyespots ringed in black on the hindwings. Caterpillars feed on stonecrops.',
+
+    oliveBranch: 'Evergreen tree. Leaves opposite and narrow, grey-green above and silvery with tiny scales beneath. Fruit a drupe, the olive.',
+    frenchLavender: 'Aromatic shrub. Narrow grey leaves. Dense spikes of dark purple flowers topped with showy purple bracts like rabbit ears.',
+    figTrue: 'Deciduous tree. Large leaves with three to five lobes. The fig is a hollow fleshy stem lined inside with tiny flowers, pollinated by fig wasps.',
+    italianCypress: 'Columnar evergreen conifer. Tiny scale-like leaves pressed to the twigs. Round woody cones 2–3 cm, with shield-shaped scales.',
+    stonePine: 'Conifer with an umbrella-shaped crown. Needles in pairs. Broad cones that take three years to ripen; the seeds are pine nuts.',
+    caperFlower: 'Sprawling shrub on rocks and walls. Four white petals and a burst of long purple stamens. The unopened buds are capers.',
+    acanthus: 'Perennial herb. Large glossy, deeply cut leaves. Tall spikes of white flowers under purple hooded bracts. The model for the leaves on Corinthian columns.',
+    giltheadBream: 'Sea bream with a deep body and a gold band between the eyes. Molar-like teeth for crushing shellfish. Most begin male and become female.',
+    commonOctopus: 'Eight arms, each with two rows of suckers. Changes colour and skin texture in moments. Three hearts and blue blood.',
+    seahorse: 'Upright fish armoured in bony rings, with a grasping tail and a tube-like snout. Long skin filaments on the head and back. The male carries the eggs.',
+
+    datePalm: 'Palm to 25 m. Feather-like leaves whose lowest leaflets have become spines. Male and female trees are separate; the fruit is the date.',
+    pomegranate: 'Shrub or small tree. Red flowers with a thick leathery calyx that stays as a crown on the fruit. The fruit holds hundreds of seeds in juicy red coats.',
+    damaskRose: 'Shrub with hooked prickles. Clusters of very fragrant, double pink flowers, distilled for rose oil and rosewater.',
+    greigTulip: 'Bulbous perennial. Broad leaves streaked and spotted maroon. A single cup-shaped scarlet flower with a dark blotch at its base.',
+    arabianJasmine: 'Climbing shrub. Leaves opposite. White, waxy, intensely fragrant flowers that open at night.',
+    saffronCrocus: 'Perennial from a corm. Violet flowers in autumn; their three long red stigmas are saffron. Sterile, spread only by its corms.',
+    frankincense: 'Small tree with papery, peeling bark. Feather-like leaves crowded at the branch tips. A fragrant resin seeps from cuts in the bark.',
+    orangeSpottedGrouper: 'Grouper to 1 m, brown with small orange-brown spots and faint dark bars. Begins female and may become male.',
+    arabianOryx: 'Antelope with a white coat, dark legs and face marks, and long straight ringed horns. Can go weeks without drinking.',
+    hoopoe: 'Bird with pinkish-buff plumage, black-and-white barred wings, a long down-curved bill and a fan-shaped crest raised in alarm.',
+
+    sacredLotus: 'Water plant. Round leaves held above the water on central stalks, shedding water (the lotus effect). Pink many-petalled flowers around a flat-topped seed head.',
+    lotusPod: 'The ripe seed head: a flat-topped cone with seeds set in holes across its face. Lotus seeds have sprouted after more than a thousand years.',
+    peepalLeaf: 'Fig tree. Heart-shaped leaves with a long, drawn-out tip that sheds rain. The Bodhi tree, under which the Buddha attained enlightenment.',
+    mangoTrue: 'Evergreen tree. Long narrow leaves, red when young. Small flowers in branching clusters. Fruit a fleshy drupe around a flat fibrous stone.',
+    neem: 'Evergreen tree. Feather-like leaves with curved, toothed leaflets. Small fragrant white flowers. Its seeds hold a natural insecticide.',
+    butea: 'Flame of the forest. Deciduous tree with leaves of three leaflets. Beak-shaped orange-red flowers crowd the bare branches.',
+    tulsi: 'Aromatic subshrub. Square stems and opposite toothed leaves. Small purple flowers in whorls up the spike. Sacred in Hindu homes.',
+    hilsa: 'Fish of the herring family. Deep silvery body with a dark spot behind the gill. Swims from the sea upriver to spawn.',
+    peafowl: 'Pheasant. Males with a blue neck, a fan crest, and a train of 100–200 long tail coverts marked with eyespots.',
+    starTortoise: 'Tortoise with a high domed shell; each raised plate has yellow lines radiating from its centre like a star.',
+
+    cherryTrue: 'Deciduous tree. Leaves with bristle-tipped teeth. White to pink flowers of five notched petals, in clusters in spring.',
+    ginkgoTrue: 'Deciduous tree, the last living species of its order. Fan-shaped leaves with forking veins, often notched in two. Seeds with a foul-smelling coat.',
+    japaneseMaple: 'Small deciduous tree. Leaves palmate, with five to nine deep, finely toothed lobes. Pairs of red winged seeds.',
+    plumBlossom: 'Small tree. Fragrant white to pink flowers of five rounded petals, one or two to a node on bare branches in late winter.',
+    treePeony: 'Woody shrub. Leaves twice-divided. Very large flowers of many petals around a mass of stamens. In China, a symbol of wealth.',
+    chrysanthemum: 'Perennial. Lobed, aromatic leaves. Flower heads of many ray florets in countless forms. The imperial emblem of Japan.',
+    bamboo: 'Giant grass. Hollow stems jointed at nodes, up to 28 m tall, growing up to a metre a day. Flowers only about once every 60 years.',
+    koiTrue: 'Ornamental carp with two pairs of barbels at the mouth. Bred for red, white, black and gold, in named patterns.',
+    redCrownedCrane: 'Crane 1.5 m tall. White, with a black neck and wing feathers, and a patch of bare red skin on the crown. Pairs dance together.',
+    silkMoth: 'Domesticated moth whose adults cannot fly. Caterpillars eat only mulberry leaves and spin a cocoon of one silk thread up to a kilometre long.',
+
+    rafflesia: 'Parasitic plant with no leaves, stems or roots, living inside a jungle vine. Its flower is up to 1 m across, five warty red-brown lobes, smelling of carrion.',
+    nepenthes: 'Carnivorous vine. The leaf tip forms a pitcher with a slippery rim and a lid; insects fall into the digestive fluid inside.',
+    moonOrchid: 'Orchid growing on trees. Broad fleshy leaves. Flat white moth-like flowers, the lip three-lobed with two thread-like tendrils.',
+    durian: 'Tall rainforest tree. Large fruit covered in hard thorns, holding custard-like flesh in five segments; strong smell. Flowers pollinated by bats.',
+    mangosteen: 'Evergreen tree. Round purple fruit with a thick rind and green sepals. The number of lobes on its tip tells how many white segments are inside.',
+    rambutan: 'Tree. Oval red fruit covered in soft, fleshy spines; a white translucent flesh around a single seed.',
+    dipterocarpSeed: 'Fruit: a nut with two long wings, grown from its sepals, that spin as it falls. “Dipterocarp” means two-winged fruit. Trees of the rainforest canopy.',
+    asianArowana: 'Fish with large metallic scales, a pair of barbels on the chin and a long, upturned mouth. The male carries the eggs in his mouth.',
+    birdwing: 'Very large butterfly with long, narrow wings; males green or gold and black, females brown and white. Caterpillars feed on pipevines.',
+    tokayGecko: 'Large gecko, blue-grey with orange spots. Toe pads with millions of tiny hairs for climbing. Named for its loud “to-kay” call.',
+
+    kingProtea: 'Shrub. Flower head up to 30 cm, a bowl of pointed pink bracts around many small flowers. Resprouts after fire. National flower of South Africa.',
+    baobab: 'Deciduous tree with a swollen trunk that stores water. Palmate leaves. Hanging white flowers open at night for bats. Fruit a velvety pod.',
+    aloeFerox: 'Succulent with a single stem and a rosette of thick, spiny, grey-green leaves. Orange-red flowers on candelabra-like spikes. Bitter sap.',
+    strelitzia: 'Perennial with paddle-shaped leaves. Orange and blue flowers rise from a beak-like sheath; sunbirds perching on them carry the pollen.',
+    welwitschia: 'Desert plant of the Namib. It grows only two leaves in its whole life, which keep growing and split into strips. Can live over a thousand years.',
+    umbrellaThorn: 'Tree with a flat-topped crown. Twice-divided leaves; pairs of straight and hooked thorns. Coiled seed pods.',
+    gerbera: 'Perennial daisy. Lobed basal leaves. A single flower head of many red to orange ray florets on a tall stalk.',
+    nileTilapia: 'Cichlid with vertical stripes on the tail fin. The female carries eggs and young in her mouth.',
+    dungBeetle: 'Scarab beetle with a toothed head shield and digging front legs. Rolls balls of dung and steers by the Milky Way.',
+    chameleon: 'Lizard with eyes that move independently, feet that grip like tongs, a curling tail and a tongue that shoots out to catch insects.',
+
+    gumLeaf: 'Evergreen tree. Adult leaves sickle-shaped and hanging, dotted with oil glands. Each flower bud wears a cap that pops off to release a brush of stamens. Fruit a woody gumnut.',
+    goldenWattle: 'Shrub or small tree. Its “leaves” are flattened leaf-stalks (phyllodes). Round golden flower heads of many stamens. Australia’s floral emblem.',
+    banksiaTrue: 'Tree with gnarled bark and toothed leaves. A spike of hundreds of flowers that ages into a woody cone; its seed pods open after fire.',
+    kangarooPawTrue: 'Perennial. Woolly tubular flowers, green and red, split into six claw-like lobes. Pollinated by birds.',
+    waratah: 'Shrub. A dome of up to 250 red flowers ringed by red bracts. Emblem of New South Wales.',
+    sturtsPea: 'Trailing plant with grey, hairy, divided leaves. Blood-red pea flowers, each with a glossy black boss.',
+    bottlebrush: 'Shrub. Spikes of flowers with long red stamens; the stem grows on through the spike and leafs beyond it.',
+    barramundiTrue: 'Perch with a concave forehead, a large jaw reaching behind the eye and a rounded tail. Begins life male and later becomes female.',
+    platypus: 'Egg-laying mammal. Its soft bill senses the electric fields of prey. Webbed feet; males have a venomous spur on each hind ankle.',
+    kookaburra: 'Large kingfisher, brown and white, with a dark eye stripe and a heavy bill. Its call is a laugh at dawn and dusk.',
+
+    silverFern: 'Tree fern to 10 m. Fronds up to 4 m, finely divided, silver-white beneath. The emblem of New Zealand.',
+    koruTrue: 'The young fern frond, coiled in a spiral that unrolls as it grows. In Māori art, a symbol of new life.',
+    kowhaiTrue: 'Small tree. Leaves of many tiny leaflets. Hanging golden pea flowers; beaded seed pods.',
+    pohutukawaTrue: 'Coastal tree. Leathery leaves, white-felted beneath. Crimson flowers made mostly of stamens, in December. Aerial roots.',
+    manuka: 'Shrub. Small prickly aromatic leaves. White five-petalled flowers. Fruit a woody capsule.',
+    nikau: 'The world’s southernmost palm. Trunk ringed with leaf scars, a bulging green crownshaft and feather-like leaves.',
+    harakekeTrue: 'Perennial. Sword-shaped leaves up to 3 m, in fans. Red tubular flowers on tall stalks, pollinated by birds. Woven by Māori.',
+    snapperTrue: 'Sea bream, pink-gold with bright blue spots on its upper sides. Older fish grow a hump on the forehead.',
+    kiwiTrue: 'Flightless bird with hair-like feathers and tiny wings. Nostrils at the tip of its long bill; it hunts by smell. Lays an egg about a fifth of its weight.',
+    tui: 'Honeyeater with dark iridescent plumage and two white tufts at the throat. Its song includes notes beyond human hearing.',
+
+    tiareTrue: 'Shrub with glossy opposite leaves. Fragrant white flowers of six to eight petals set like a pinwheel.',
+    hibiscusTrue: 'Shrub. Five yellow petals around a column of fused stamens. State flower of Hawaiʻi.',
+    coconutPalm: 'Palm to 30 m with a curving trunk and feather-like leaves. The fibrous fruit floats and sprouts on far shores.',
+    breadfruit: 'Tree with large, deeply lobed leaves. Round green fruit, starchy when cooked.',
+    pandanus: 'Tree on stilt roots, with spiny sword-shaped leaves in spirals. Fruit like a pineapple. Leaves woven into mats.',
+    taro: 'Herb with heart-shaped leaves on central stalks. Starchy corms, eaten cooked.',
+    ohiaLehua: 'Tree. Red pompom flowers made mostly of stamens. Among the first plants on new lava flows.',
+    reefTriggerfish: 'Triggerfish; its first dorsal spine locks upright. A black wedge-shaped band on the side. State fish of Hawaiʻi.',
+    greenTurtle: 'Sea turtle named for the green colour of its fat. One pair of scales between the eyes. Adults graze on seagrass.',
+    mantaRay: 'The largest ray, up to 7 m across. Two lobes beside the mouth unroll to funnel in plankton. No sting.',
+
+    arcticPoppyTrue: 'Perennial. Four yellow cup-shaped petals that track the sun, warming the flower’s centre.',
+    cloudberryTrue: 'Low perennial. Round five-lobed leaves. White flowers. Fruit an amber cluster of drupelets.',
+    purpleSaxifrage: 'Cushion plant. Tiny opposite leaves. Purple five-petalled flowers, among the first to bloom in the High Arctic.',
+    mountainAvens: 'Dwarf shrub. Oval scalloped leaves, white beneath. White flowers of eight petals. Seeds with feathery plumes.',
+    arcticWillow: 'Creeping dwarf willow. Oval hairy leaves. Upright silky catkins.',
+    reindeerLichen: 'Lichen. Grey, branching, hollow stems like antlers. Winter food of caribou.',
+    mossCampion: 'Cushion plant. Tiny needle-like leaves. Pink five-petalled flowers, opening first on the sunward side.',
+    arcticCharTrue: 'Char with pale pink to red spots on a dark back; spawning males turn red-bellied. Lower fins edged in white.',
+    arcticTern: 'Seabird, grey and white with a black cap and red bill. Flies from Arctic to Antarctic and back each year, the longest known migration.',
+    emperorPenguin: 'The largest penguin, to 1.2 m. Yellow-orange ear patches. Males keep the egg on their feet through the Antarctic winter.',
+  };
   const KEY_OF = Object.fromEntries(Object.entries(AT).map(([n, i]) => [i, n]));
   const cycle = () => (PLACE ? [0, ...PLACE] : DEFAULT_CYCLE);
   const place = (k) => (!PLACE || k === 0 || k >= BASE ? k : PLACE[(k - 1) % PLACE.length]);
@@ -3561,7 +3762,7 @@
       // from one company into another. Each place has a spot on a wide screen
       // (x, y) and one on a phone (mx, my), in percent of the field.
       SCATTER.map(([x, y, mx, my], k) => `<div class="lp-slot" style="--x:${x};--y:${y};--mx:${mx};--my:${my}"><canvas class="lp-client-morph" data-slot="${k}" data-ink="${CREAM}" aria-hidden="true"></canvas><span class="lp-slot-name">${esc(CLIENTS[k].name)}</span></div>`).join('')
-    }</div></section>` + `<footer class="lp-footer"><form class="lp-ask lp-inq" novalidate><p class="lp-ask-h">Inquire</p><div class="inq-grid"><fieldset class="inq-areas"><legend>Area of interest</legend>${INQ_AREAS.map((x) => `<label class="inq-area"><input type="checkbox" name="area" value="${esc(x)}"><span>${esc(x)}</span></label>`).join('')}</fieldset><div class="inq-fields"><label class="inq-f"><span class="inq-l">Name</span><input name="name" autocomplete="name" placeholder="Name"></label><label class="inq-f"><span class="inq-l">Company</span><input name="company" autocomplete="organization" placeholder="Company"></label><label class="inq-f"><span class="inq-l">Email</span><input id="lp-ask-email" type="email" name="email" autocomplete="email" placeholder="Email" required spellcheck="false"></label><label class="inq-f inq-notes"><span class="inq-l">Notes</span><textarea name="notes" rows="2" placeholder="Notes (optional)"></textarea></label></div><button type="submit" class="lp-seal lp-send" aria-label="Submit"><span class="lp-send-w" aria-hidden="true">Submit</span><canvas class="lp-seal-g" aria-hidden="true"></canvas></button></div></form><div class="lp-foot-logo" role="img" aria-label="Native"><div class="lp-glyph-info" role="tooltip" hidden></div><span class="lp-foot-name" aria-live="polite"></span><canvas class="lp-foot-tree" aria-hidden="true"></canvas><span class="lp-foot-word"></span></div></footer>`;
+    }</div></section>` + `<footer class="lp-footer">${inquiryForm()}<div class="lp-foot-logo" role="img" aria-label="Native"><div class="lp-glyph-info" role="tooltip" hidden></div><span class="lp-foot-name" aria-live="polite"></span><canvas class="lp-foot-tree" aria-hidden="true"></canvas><span class="lp-foot-word"></span></div></footer>`;
   }
 
   // Writing, Media and Contact keep the letterhead's columns, inside its
@@ -3692,10 +3893,10 @@
   const MEDIA = [['Reading rooms', ''], ['Good Work Interview Series with Sigil', 'Coming soon'], ['Online Soup', 'Coming soon']];
   const mediaView = () => `<div class="wr-list"><header class="wr-head"><h1>Media</h1></header>
       ${MEDIA.map(([t, d]) => `<div class="wr-item"><span class="wr-title">${esc(t)}</span>${d ? `<span class="wr-dek">${esc(d)}</span>` : ''}</div>`).join('')}</div>`;
-  // Contact: each way to get in touch, the details still to come.
-  const CONTACT = ['Email', 'Instagram', 'X'];
-  const contactView = () => `<div class="wr-list"><header class="wr-head"><h1>Contact</h1><p>Text to come.</p></header>
-      ${CONTACT.map((k) => `<div class="wr-item"><span class="wr-title">${k}</span><span class="wr-dek">To come</span></div>`).join('')}</div>`;
+  // The inquiry form, in the footer of the home page and as the whole of Contact.
+  const inquiryForm = () => `<form class="lp-ask lp-inq" novalidate><p class="lp-ask-h">Inquire</p><div class="inq-grid"><fieldset class="inq-areas"><legend>Area of interest</legend>${INQ_AREAS.map((x) => `<label class="inq-area"><input type="checkbox" name="area" value="${esc(x)}"><span>${esc(x)}</span></label>`).join('')}</fieldset><div class="inq-fields"><label class="inq-f"><span class="inq-l">Name</span><input name="name" autocomplete="name" placeholder="Name"></label><label class="inq-f"><span class="inq-l">Company</span><input name="company" autocomplete="organization" placeholder="Company"></label><label class="inq-f"><span class="inq-l">Email</span><input id="lp-ask-email" type="email" name="email" autocomplete="email" placeholder="Email" required spellcheck="false"></label><label class="inq-f inq-notes"><span class="inq-l">Notes</span><textarea name="notes" rows="1" placeholder="Notes (optional)"></textarea></label></div><button type="submit" class="lp-seal lp-send" aria-label="Submit"><span class="lp-send-w" aria-hidden="true">Submit</span><canvas class="lp-seal-g" aria-hidden="true"></canvas></button></div></form>`;
+  // Contact: the inquiry form on its own (socials to come).
+  const contactView = () => `<div class="ct-page">${inquiryForm()}</div>`;
   // About: what the studio believes at the top, then who it has worked with,
   // who it is, what it does and where, over its emblems changing shape
   // behind a veil of the page's colour.
@@ -3851,7 +4052,7 @@
     if (page === 'writing') { main.innerHTML = topBar() + writingList(); readingRoom(); }
     else if (page === 'about') { main.innerHTML = topBar() + aboutView(); pageEmblem(0); makeFields().then(() => watchClients(main, true)); watchPlaces(); }
     else if (page === 'media') main.innerHTML = topBar() + mediaView();
-    else if (page === 'contact') main.innerHTML = topBar() + contactView();
+    else if (page === 'contact') { main.innerHTML = topBar() + contactView(); drawSeal(); }
     else if (page.startsWith('writing:')) { main.innerHTML = topBar() + writingPiece(page.slice(8)); markK = -1; requestAnimationFrame(followSections); }
     else {
       const opening = arrived;
@@ -4001,6 +4202,8 @@
     setTimeout(() => { location.href = `mailto:${INQUIRIES.join(',')}?subject=${encodeURIComponent('Inquiry' + (v('company') ? ' from ' + v('company') : ''))}&body=${encodeURIComponent(body + '\n\n')}`; }, 650);
     setTimeout(() => f.classList.remove('lp-ask-sent'), 2200);
   });
+  // Notes start as one line on the rule and grow as the visitor writes.
+  document.addEventListener('input', (e) => { const t = e.target; if (t.matches?.('.lp-inq textarea')) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; } });
   // The seal inks in once the address is a whole one.
   document.addEventListener('input', (e) => {
     const f = e.target.closest?.('.lp-ask');

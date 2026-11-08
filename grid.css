@@ -1905,3 +1905,24 @@ html.snap.work-stagger { scroll-snap-type: none; }
 .inq-area { font-size: 0.85rem; gap: 0.6rem; }
 .inq-area input { width: 0.7rem; height: 0.7rem; }
 @media (max-width: 700px) { body .inq-area { font-size: 0.95rem !important; } }
+
+/* Form fields: no built-in phone styling (iOS adds padding, rounding and shading),
+   Notes one line on its rule like the others, growing as it is written in. */
+.lp-inq .inq-f input, .lp-inq .inq-f textarea { -webkit-appearance: none; appearance: none; border-radius: 0; box-shadow: none; margin: 0; }
+.lp-inq .inq-notes textarea { min-height: 0; height: auto; overflow: hidden; }
+
+/* Phone, dark mode: no glow filter on the drawn glyphs. Safari on iPhone can
+   fail to paint a canvas with a drop-shadow filter on it, leaving it blank. */
+@media (hover: none), (max-width: 700px) {
+  .dark .lp-emblem, .dark .lp-mark, .dark .lp-client-morph, .dark .lp-foot-tree, .dark .lp-place-g, .dark .lp-place-set canvas, .dark .ab-place-g, .dark .lp-row-mark, .dark .nav-home-cv, .dark .spec-g, .dark .wr-stage-g, .dark .wr-e-g, .dark canvas { filter: none !important; }
+}
+
+/* Phone: the name over the footer glyph smaller, on one line, above everything, so long names are not covered. */
+@media (max-width: 700px) {
+  body .lp-foot-name { font-size: 0.68rem !important; white-space: nowrap; z-index: 3; }
+}
+@media (max-width: 700px) { body .lp-foot-name { left: 0 !important; translate: 0 0 !important; width: auto !important; max-width: calc(100vw - 2 * var(--pad)); text-align: left !important; } }
+
+/* Contact: the inquiry form on its own, on the page's margins, in the middle of the screen. */
+.ct-page { min-height: calc(100svh - 6rem); display: flex; flex-direction: column; justify-content: center; padding: clamp(5rem, 14vh, 9rem) var(--pad) clamp(3rem, 10vh, 6rem); }
+.ct-page .lp-ask { margin: 0; }
