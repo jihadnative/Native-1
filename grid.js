@@ -3918,7 +3918,9 @@
   // Each person: their name, their role, and their bio, one paragraph or a
   // list of them ("Belief to come" where it isn't written yet).
   const TEAM = [
-    ['Jihad Esmail', 'Founder + Narrative Partner', ''],
+    ['Jihad Esmail', 'Founder + Narrative Partner', [
+      'I believe that articulation is the first product. Your work must be downstream of your philosophy, your worldview, your ability to communicate what should be. I do not believe that work is neutral, that it exists simply to serve demand in the market – and if you believe that, your business will not survive.',
+    ]],
     ['Tahreem Rehman', 'Creative Director', [
       'I believe good design is opinionated, beautiful, good for growing businesses, and ultimately good for the world.',
       'My practice is rooted in ruthless iteration in pursuit of clarity. The truth reveals itself as you scrape away the slop, the fake messaging, the signals that say nothing. What’s left is the work that was always worth making.',

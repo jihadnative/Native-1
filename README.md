@@ -147,7 +147,7 @@ node tools/check/flows.mjs 390 844 1     # phone: card, menu, View, gallery, ess
 
 - **Fonts:** `assets/fonts/ItemsTextTrial-Regular.otf` and `EdictTextTrial-Regular.otf` are **trial** fonts. Buy licences, or swap them, before the site goes public.
 - **Contact:** the inquiry form on its own (`inquiryForm()`); the home page footer keeps the one-line email with Send. Socials to be added later.
-- **Copy marked "to come":** Jihad's line in Team.
+- **Copy marked "to come":** none in Team (Jihad's belief written in, 2026-11-09).
 - **The Behold case** is hidden until it's ready.
 - **Writing pieces** reproduce articles. Make sure each one's rights are cleared.
 - **Hosting:** any static host works (Netlify, Vercel, GitHub Pages, Cloudflare Pages). Upload this folder and point the domain's home page at `grid.html`, or rename it to `index.html`.
