@@ -151,3 +151,10 @@ node tools/check/flows.mjs 390 844 1     # phone: card, menu, View, gallery, ess
 - **The Behold case** is hidden until it's ready.
 - **Writing pieces** reproduce articles. Make sure each one's rights are cleared.
 - **Hosting:** any static host works (Netlify, Vercel, GitHub Pages, Cloudflare Pages). Upload this folder and point the domain's home page at `grid.html`, or rename it to `index.html`.
+
+### 2026-11-09 changes
+- **Writing glyphs:** the older simple Writing glyphs redrawn as exact species with their field marks (paper birch, black walnut, Canada goose and albatross feathers, giant reed, paper mulberry, papyrus, western hemlock, soap plant, red abalone, Ficus cotinifolia, cochineal on nopal, jagua, achiote, sea grape, Sea Island cotton, flax, beech, cuttlefish, gum arabic acacia, palmyra palm, candlenut, kauri, cottongrass, indigo, honeycomb, common reed, Masson's pine, ostrich egg, walrus, ochre, messmate stringybark, grass tree, toromiro, cudbear lichen); New Zealand uses the detailed harakeke. Helpers: `tleaf`, `wcone`, `wfeather`, `wumbel`.
+- **Dark and light:** glyphs are always light in dark mode and dark in light mode. `ink()` reads the colour `--text` is fading to (not the mid-fade colour), the client logos on the home page sit on the page's own ground (no band of another colour) and use the same ink, and the top bar no longer turns over them. Checked by switching modes on every page, web and phone.
+- **Writing page (web):** the title, line, card and list held in the middle of the screen.
+- **Index (web):** logos in one larger box, centred on one column, sized by eye (`markH`) so square marks and wordmarks read the same size; choosing Index morphs them in.
+- **Footer:** the studio's line above Inquire; "Fonts: Items Text, Times New Roman" in very small type at the very bottom.

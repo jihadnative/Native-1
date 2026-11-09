@@ -1949,3 +1949,28 @@ html.snap.work-stagger { scroll-snap-type: none; }
 
 /* The location card in the site's title face, like the nav, the opening and Skip/Send. */
 .lp-place-in, .lp-place-in button { font-family: var(--font-title); }
+
+/* Client logos on the page's own ground, no band of another colour, so like every
+   glyph they are dark in light mode and light in dark mode. */
+.lp-hex, .bg-still .lp-hex { background: none; --text: inherit; --soft: inherit; }
+.lp-scatter .lp-hex .lp-slot-name, .lp-scattered .lp-slot-name { color: var(--soft); }
+
+/* The studio's line, back in the footer above Inquire. */
+.lp-foot-about { max-width: 33.6rem; margin: 0 0 clamp(2.4rem, 7vh, 4.4rem); font-family: var(--font-title); font-size: clamp(1.15rem, 1rem + 0.45vw, 1.45rem); line-height: 1.35; color: var(--text); text-wrap: pretty; }
+@media (max-width: 700px) { .lp-foot-about { font-size: 1.1rem; margin-bottom: 2.4rem; } }
+
+/* Writing on wide screens: the title, its line, the card and the list held
+   together in the middle of the screen, below the top bar. */
+@media (min-width: 861px) {
+  .wr-room { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-top: calc(var(--head-h, 50px) + clamp(2rem, 5vh, 3.5rem)); padding-bottom: clamp(2rem, 5vh, 3.5rem); box-sizing: border-box; }
+}
+
+/* Index on wide screens: every logo in the same, larger box, centred on one
+   column, so they line up and read at one size beside the names. */
+@media (min-width: 861px) {
+  .lp-index .lp-row-mark { width: clamp(7.5rem, 10vw, 9.5rem); }
+}
+
+/* The fonts used, in very small type at the very bottom of the footer. */
+.lp-foot-fonts { margin: clamp(0.8rem, 2vh, 1.4rem) 0 0; font-family: var(--font-title); font-size: 0.62rem; letter-spacing: 0.01em; color: var(--soft); }
+@media (max-width: 700px) { body .lp-foot-fonts { font-size: 0.6rem !important; } }

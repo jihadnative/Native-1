@@ -397,12 +397,9 @@
     // Over the white foot the pages along the top turn dark green.
     const ft = main.querySelector('.lp-footer');
     root.classList.toggle('at-foot', !!ft && !state.page && (ft.getBoundingClientRect().top < 40 || ft.getBoundingClientRect().bottom < innerHeight + 4));
-    // Over the dark of Trusted by (the ground under the pages along the top
-    // more than half dark), the pages turn a glowing white.
-    const hx = !state.page && main.querySelector('.lp-hex');
-    let dark = false;
-    if (hx) { const r = hx.getBoundingClientRect(), off = 20 - r.top, fade = innerHeight; dark = off > fade * 0.5 && off < r.height - fade * 0.5; }
-    root.classList.toggle('nav-dark', dark);
+    // (The client logos now sit on the page's own ground, so the top bar no
+    // longer turns over them: it keeps the mode's colours everywhere.)
+    root.classList.remove('nav-dark');
     if (!riseRaf) riseRaf = requestAnimationFrame(function go() {
       riseAt += (riseTo - riseAt) * 0.12;
       if (Math.abs(riseTo - riseAt) < 0.001) riseAt = riseTo;
@@ -2440,6 +2437,307 @@
       cut(c, () => { for (const [x, y] of [[34, 46], [50, 40], [66, 48]]) blob(c, x, y, 1.8, 1.8, 0, x, 0); });
     },
   });
+  // Writing glyphs redrawn as exact species with their field marks, in the
+  // detail of the region glyphs (they replace the simpler first drawings).
+  // A toothed leaf: widest at `base` along its length, `teeth` teeth a side
+  // (every third larger when doubly toothed), a midrib and `veins` pairs of
+  // side veins cut in. `skew` widens one side of the base (an oblique base).
+  const tleaf = (c, x, y, len, w, ang, o = {}) => {
+    const { teeth = 10, depth = 0.1, dbl = false, base = 0.4, veins = 6, skew = 0, entire = false, wave = 0, vw = 0.55 } = o;
+    const ux = Math.cos(ang), uy = Math.sin(ang), nx = -uy, ny = ux, p = Math.log(0.5) / Math.log(base);
+    const W = (t) => w * Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow(Math.min(1, Math.max(0, t)), p))), 0.85);
+    const at = (t, v) => [x + ux * len * t + nx * v, y + uy * len * t + ny * v];
+    const N = Math.max(2, teeth) * 2, side = (s) => {
+      const pts = [];
+      for (let i = 0; i <= N; i++) {
+        const t = i / N; let r = W(t) * (s < 0 ? 1 + skew * (1 - t) * (t < 0.3 ? 1 : 0.4) : 1);
+        if (!entire && i % 2 === 1 && t > 0.08 && t < 0.97) r *= 1 + depth * (dbl && i % 6 === 1 ? 1.9 : 1);
+        if (wave) r *= 1 + wave * Math.sin(t * Math.PI * teeth);
+        pts.push(at(entire || i % 2 === 0 ? t : t + 0.5 / N, s * r));
+      }
+      return pts;
+    };
+    const R = side(1), L = side(-1).reverse();
+    c.beginPath(); [...R, ...L].forEach(([px, py], i) => (i ? c.lineTo(px, py) : c.moveTo(px, py))); c.closePath(); c.fill();
+    cut(c, () => {
+      wline(c, [at(0.02, 0), at(0.93, 0)], vw * 1.4);
+      for (let k = 1; k <= veins; k++) { const t0 = (k / (veins + 1)) * 0.86; for (const s of [-1, 1]) wline(c, [at(t0, 0), at(t0 + 0.11, s * W(t0 + 0.11) * 0.82)], vw); }
+    });
+  };
+  // A cone of overlapping scales: an ellipse, its scales cut as rows of arcs.
+  const wcone = (c, x, y, rx, ry, rot, rows, per, lw = 0.7) => {
+    blob(c, x, y, rx, ry, rot, 2, 0.03);
+    cut(c, () => {
+      const cr = Math.cos(rot), sr = Math.sin(rot);
+      for (let r = 0; r < rows; r++) for (let k = 0; k < per; k++) {
+        const v = -1 + (2 * (r + 0.5)) / rows, u = -1 + (2 * (k + 0.5 + (r % 2) * 0.5)) / per;
+        const half = Math.sqrt(Math.max(0, 1 - v * v)); if (Math.abs(u) > half * 0.92) continue;
+        const px = u * rx, py = v * ry, a = px * cr - py * sr + x, b = px * sr + py * cr + y, s = rx / per;
+        c.lineWidth = lw; c.lineCap = 'round'; c.strokeStyle = '#000'; c.beginPath(); c.arc(a, b, s * 0.95, rot + 0.25, rot + Math.PI - 0.25); c.stroke();
+      }
+    });
+  };
+  // A feather as it grows: a calamus and a rachis, the narrow leading vane and
+  // the broad trailing one, barbs cut across both, a split or two, and the
+  // downy barbs at the base.
+  const wfeather = (c, o = {}) => {
+    const { x0 = 24, y0 = 88, x1 = 80, y1 = 10, w = 12, lead = 0.45, bend = 5 } = o, a = Math.atan2(y1 - y0, x1 - x0), L = Math.hypot(x1 - x0, y1 - y0);
+    const P = (f, s) => { const b = bend * Math.sin(Math.PI * f); return [x0 + Math.cos(a) * L * f - Math.sin(a) * (s + b), y0 + Math.sin(a) * L * f + Math.cos(a) * (s + b)]; };
+    c.beginPath(); c.moveTo(...P(0.2, 0));
+    c.bezierCurveTo(...P(0.3, w * 1.05), ...P(0.82, w * 1.05), ...P(1.0, 0.5));
+    c.bezierCurveTo(...P(0.85, -w * lead), ...P(0.35, -w * lead * 1.05), ...P(0.2, 0)); c.fill();
+    stem(c, [P(-0.02, 0), P(0.5, 0), P(0.99, 0)], 1.8);
+    cut(c, () => {
+      wline(c, [P(0.22, 0), P(0.98, 0)], 0.45);
+      for (let k = 0; k < 26; k++) { const f = 0.24 + k * 0.028; wline(c, [P(f, 0.6), P(f + 0.06, w * 0.95)], 0.32); wline(c, [P(f, -0.6), P(f + 0.05, -w * lead * 0.95)], 0.32); }
+      wline(c, [P(0.56, 0.4), P(0.63, w)], 1.1); wline(c, [P(0.72, -0.4), P(0.77, -w * lead)], 0.9);
+    });
+    for (let k = 0; k < 7; k++) { const f = 0.08 + k * 0.022, s = k % 2 ? 1 : -1; wline(c, [P(f, 0), P(f + 0.05, s * (5 + k * 0.6)), P(f + 0.09, s * (7 + k * 0.5))], 0.45); }
+  };
+  // Many fine rays from one point, each ending in a small spikelet: an umbel.
+  const wumbel = (c, x, y, n, r0, r1, a0, a1, tip = 1.4) => {
+    for (let k = 0; k < n; k++) { const a = a0 + (a1 - a0) * (k / (n - 1)), r = r0 + (r1 - r0) * (0.6 + 0.4 * Math.sin(k * 2.3)); const ex = x + Math.cos(a) * r, ey = y + Math.sin(a) * r; wline(c, [[x, y], [ex, ey]], 0.45); if (tip) blob(c, ex, ey, tip, tip * 0.5, a, k, 0.1); }
+  };
+  Object.assign(PLANTS, {
+    birchBark(c) {   // Betula papyrifera, paper birch: ovate, doubly toothed leaves with straight veins, a hanging seed catkin, and white bark peeling in papery strips marked with dark lenticels
+      stem(c, [[16, 30], [46, 26], [86, 18]], 1.6);
+      tleaf(c, 40, 27, 34, 11, 1.25, { teeth: 9, depth: 0.14, dbl: true, base: 0.35, veins: 7 });
+      tleaf(c, 66, 22, 30, 10, 0.55, { teeth: 8, depth: 0.14, dbl: true, base: 0.35, veins: 6 });
+      stem(c, [[24, 29], [22, 40]], 0.9); blob(c, 21, 54, 3.4, 13, -0.08, 3, 0.03);
+      cut(c, () => { for (let k = 0; k < 9; k++) wline(c, [[18.4, 44 + k * 2.6], [23.6, 45 + k * 2.6]], 0.5); });
+    },
+    blackWalnut(c) {   // Juglans nigra, black walnut: a long pinnate leaf of fifteen to twenty-three finely toothed, pointed leaflets, and the round fruit in its thick dotted husk, whose stain made ink
+      stem(c, [[14, 88], [48, 52], [88, 10]], 1.5);
+      for (let k = 1; k <= 7; k++) { const t = k / 8, x = 14 + 74 * t, y = 88 - 78 * t; for (const s of [-1, 1]) tleaf(c, x, y, 15 - Math.abs(k - 4) * 1.2, 3.6, -0.83 + s * 1.05, { teeth: 7, depth: 0.12, base: 0.38, veins: 3, vw: 0.4 }); }
+      tleaf(c, 88, 10, 13, 3.4, -0.83, { teeth: 6, depth: 0.12, base: 0.4, veins: 3, vw: 0.4 });
+      blob(c, 26, 30, 12, 11.5, 0, 5, 0.03); stem(c, [[26, 18.5], [28, 13]], 1.4);
+      cut(c, () => { for (let k = 0; k < 24; k++) { const a = k * 2.399, r = Math.sqrt(k / 24) * 9; blob(c, 26 + Math.cos(a) * r, 30 + Math.sin(a) * r, 0.75, 0.75, 0, k, 0); } });
+    },
+    gooseFeather(c) {   // Branta canadensis, Canada goose: a flight feather, the leading vane narrow and the trailing vane broad, barbs set at a slant, the down at its base; cut into quills
+      wfeather(c, { lead: 0.42 });
+    },
+    albatrossFeather(c) {   // Diomedea, the great albatross: a long narrow primary, almost straight, its vanes close to even; worn by Māori chiefs
+      wfeather(c, { x0: 14, y0: 86, x1: 88, y1: 18, w: 8.5, lead: 0.7, bend: 2 });
+    },
+    giantReed(c) {   // Arundo donax, giant reed: a jointed hollow cane, long arching blades clasping it, and a dense feathery plume at the top; cut on the slant for pens
+      stem(c, [[44, 97], [46, 50], [50, 24]], 3);
+      for (const y of [84, 70, 56, 42, 30]) wline(c, [[42.5 + (97 - y) * 0.06, y], [47.5 + (97 - y) * 0.06, y]], 1.6);
+      cut(c, () => { for (const y of [84, 70, 56, 42, 30]) wline(c, [[42 + (97 - y) * 0.06, y + 1.2], [48 + (97 - y) * 0.06, y + 1.2]], 0.5); });
+      for (const [y, s, L] of [[82, -1, 36], [68, 1, 38], [54, -1, 34], [40, 1, 30], [28, -1, 24]]) { const x = 45 + (97 - y) * 0.06; leaf(c, x, y, L, 3.2, s < 0 ? Math.PI + 0.55 : -0.55, s * -0.35); }
+      for (let k = 0; k < 19; k++) { const a = -Math.PI / 2 + (k - 9) * 0.09, L = 20 + Math.sin(k * 1.7) * 3; const ex = 50 + Math.cos(a) * L, ey = 22 + Math.sin(a) * L; wline(c, [[50, 22], [ex, ey]], 0.6); for (let j = 1; j < 5; j++) wline(c, [[50 + Math.cos(a) * L * j / 5, 22 + Math.sin(a) * L * j / 5], [50 + Math.cos(a + 0.5) * 2.5 + Math.cos(a) * L * j / 5, 22 + Math.sin(a + 0.5) * 2.5 + Math.sin(a) * L * j / 5]], 0.45); }
+    },
+    paperMulberry(c) {   // Broussonetia papyrifera: leaves toothed and often deeply three-lobed, rough above; a round head of orange-red drupelets standing out on stalks; its inner bark is washi and tapa
+      stem(c, [[50, 97], [50, 60]], 1.8);
+      c.beginPath(); const S = [[50, 62], [40, 60], [28, 64], [16, 56], [12, 44], [20, 36], [30, 38], [32, 30], [30, 18], [38, 8], [48, 4], [50, 14]];
+      mirror(S).forEach(([x, y], k) => (k ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.fill();
+      for (const [x, y] of [[18, 54], [14, 46], [22, 37], [33, 22], [36, 12], [44, 6]]) for (const s of [1, -1]) blob(c, 50 + s * (x - 50) - s * 1.2, y, 1.6, 1.1, 0, x, 0);
+      cut(c, () => { wline(c, [[50, 60], [50, 8]], 0.9); for (const s of [1, -1]) { wline(c, [[50, 58], [50 + s * -32, 48]], 0.7); wline(c, [[50, 46], [50 + s * -14, 14]], 0.6); for (const [y, x] of [[52, 40], [40, 38], [30, 42]]) wline(c, [[50, y], [50 + s * (x - 50) * 0.7, y - 6]], 0.45); } });
+      blob(c, 78, 80, 7, 7, 0, 3, 0.02); stem(c, [[50, 74], [72, 78]], 1);
+      for (let k = 0; k < 14; k++) { const a = k * 0.449; wline(c, [[78 + Math.cos(a) * 6, 80 + Math.sin(a) * 6], [78 + Math.cos(a) * 10, 80 + Math.sin(a) * 10]], 0.7); blob(c, 78 + Math.cos(a) * 10.6, 80 + Math.sin(a) * 10.6, 1.3, 1.3, 0, k, 0); }
+    },
+    papyrus(c) {   // Cyperus papyrus: a three-sided leafless stem topped by a great umbel of a hundred or more thread-fine rays, each forking at its tip into spikelets; the pith cut in strips for sheets
+      stem(c, [[50, 98], [50, 50]], 3.2);
+      cut(c, () => wline(c, [[50.8, 96], [50.8, 52]], 0.5));
+      for (const s of [-1, 1]) leaf(c, 50, 50, 9, 3, -Math.PI / 2 + s * 0.6, 0);
+      for (let k = 0; k < 34; k++) { const a = -Math.PI / 2 + (k / 33 - 0.5) * 2.7, r = 34 + Math.sin(k * 2.1) * 4; const ex = 50 + Math.cos(a) * r, ey = 50 + Math.sin(a) * r * 0.95; wline(c, [[50, 50], [50 + Math.cos(a) * r * 0.5, 50 + Math.sin(a) * r * 0.42 - 3], [ex, ey]], 0.55); for (const d of [-0.35, 0.35]) wline(c, [[ex, ey], [ex + Math.cos(a + d) * 4, ey + Math.sin(a + d) * 4]], 0.45); }
+    },
+    westernHemlock(c) {   // Tsuga heterophylla: a nodding leader; short flat needles of uneven length in two rows, white-banded beneath; small cones hanging at the twig ends; its bark boiled for a dark dye
+      stem(c, [[14, 22], [40, 30], [70, 30], [88, 40]], 1.8);
+      for (let i = 0; i < 16; i++) { const t = i / 15, x = 18 + t * 66, y = 24 + Math.sin(t * Math.PI) * 7 + t * 9; const L = 5 + (i % 3) * 1.6; for (const s of [-1, 1]) leaf(c, x, y, L, 1.4, Math.PI / 2 + s * 1.3 - 0.25, 0); }
+      for (const [x, y] of [[34, 30], [58, 32]]) { stem(c, [[x, y], [x + 1, y + 10]], 1); wcone(c, x + 1, y + 19, 5, 9, 0, 4, 3, 0.7); }
+      stem(c, [[88, 40], [92, 52]], 1.2); for (let k = 0; k < 4; k++) for (const s of [-1, 1]) leaf(c, 89 + k, 42 + k * 3, 4, 1.1, Math.PI / 2 + s * 1.2, 0);
+    },
+    soapPlant(c) {   // Chlorogalum pomeridianum, soap plant: a bulb wrapped in coarse brown fibres, long wavy-edged leaves, and white star flowers whose six tepals curl back; its fibres were bound into brushes
+      blob(c, 50, 82, 12, 11, 0, 2, 0.04);
+      for (let k = -5; k <= 5; k++) wline(c, [[50 + k * 2.2, 72], [50 + k * 2.6 + Math.sin(k) * 2, 94 + Math.cos(k) * 2]], 0.6);
+      cut(c, () => { for (let k = -4; k <= 4; k++) wline(c, [[50 + k * 2.4, 74], [50 + k * 2.8, 90]], 0.45); });
+      for (const [s, L] of [[-1, 40], [1, 36], [-1, 28]]) tleaf(c, 50, 72, L, 3, -Math.PI / 2 + s * 1.05, { entire: true, wave: 0.25, teeth: 7, veins: 0 });
+      stem(c, [[50, 72], [52, 40], [50, 10]], 1.2);
+      for (const [x, y] of [[50, 10], [60, 20], [40, 24], [62, 36], [38, 40]]) { if (x !== 50) wline(c, [[51, y + 4], [x, y]], 0.6); for (let k = 0; k < 6; k++) leaf(c, x, y, 5, 1.1, k * Math.PI / 3, 0.3); blob(c, x, y, 1, 1, 0, 1, 0); }
+    },
+    abalone(c) {   // Haliotis rufescens, red abalone: a flat ear-shaped shell, a low spire at one end, a row of three or four open respiratory pores along its edge, and broad growth ridges; its nacre a paint dish
+      c.beginPath(); c.ellipse(52, 52, 38, 28, -0.2, 0, Math.PI * 2); c.fill();
+      cut(c, () => {
+        for (let k = 0; k < 7; k++) { c.lineWidth = 0.7; c.strokeStyle = '#000'; c.beginPath(); c.ellipse(28 + k * 3, 58 - k * 1.6, 6 + k * 5, 4 + k * 3.6, -0.2, -0.5, Math.PI + 0.9); c.stroke(); }
+        for (let k = 0; k < 5; k++) { const a = -2.2 + k * 0.36; blob(c, 52 + Math.cos(a) * 31, 52 + Math.sin(a) * 21, 2.3 - k * 0.15, 1.8, 0, k, 0.02); }
+        blob(c, 26, 60, 2.6, 2.2, 0, 1, 0.02);
+      });
+    },
+    amate(c) {   // Ficus cotinifolia: entire, broadly ovate leaves with looping veins, and small round figs in pairs at the leaf bases; its inner bark beaten into amate paper for the codices
+      stem(c, [[50, 98], [52, 60], [50, 30]], 1.8);
+      tleaf(c, 50, 32, 28, 15, -Math.PI / 2, { entire: true, base: 0.45, veins: 6 });
+      tleaf(c, 51, 62, 30, 13, -Math.PI / 2 - 0.95, { entire: true, base: 0.45, veins: 6 });
+      tleaf(c, 51, 74, 28, 12, -Math.PI / 2 + 0.95, { entire: true, base: 0.45, veins: 6 });
+      for (const [x, y] of [[44, 62], [57, 75], [46, 36], [55, 36]]) { blob(c, x, y, 3.2, 3.2, 0, x, 0.02); cut(c, () => blob(c, x, y - 2, 0.6, 0.6, 0, 1, 0)); }
+    },
+    cochineal(c) {   // Dactylopius coccus on Opuntia: flat pads set with spine clusters at the areoles, and the insects in tufts of white wax along the pad; crushed, they give carmine red
+      blob(c, 50, 58, 22, 30, 0.08, 2, 0.04); blob(c, 72, 28, 12, 16, 0.5, 4, 0.04);
+      cut(c, () => { for (let r = 0; r < 6; r++) for (let k = -2; k <= 2; k++) { const x = 50 + k * 7.5 + (r % 2) * 3.7, y = 36 + r * 8.5; if (((x - 50) / 21) ** 2 + ((y - 58) / 29) ** 2 < 0.8) blob(c, x, y, 1, 1, 0, r, 0); } });
+      for (let r = 0; r < 6; r++) for (let k = -2; k <= 2; k++) { const x = 50 + k * 7.5 + (r % 2) * 3.7, y = 36 + r * 8.5; if (((x - 50) / 21) ** 2 + ((y - 58) / 29) ** 2 < 0.8) for (const a of [-2.2, -1.6, -1]) wline(c, [[x, y], [x + Math.cos(a) * 3.2, y + Math.sin(a) * 3.2]], 0.35); }
+      for (const [x, y] of [[36, 64], [44, 76], [60, 48], [62, 70], [38, 44]]) { cut(c, () => blob(c, x, y, 3.4, 2.6, 0.3, x, 0.3)); blob(c, x, y, 1.4, 1.1, 0.3, x, 0.1); }
+    },
+    jagua(c) {   // Genipa americana: large opposite obovate leaves with many parallel side veins, and the oval fruit crowned by a ring of the old calyx; its juice turns the skin blue-black
+      stem(c, [[50, 30], [50, 46]], 1.8);
+      for (const s of [-1, 1]) tleaf(c, 50, 34, 36, 9.5, -Math.PI / 2 + s * 1.05, { entire: true, base: 0.62, veins: 9, vw: 0.45 });
+      blob(c, 50, 70, 14, 18, 0, 3, 0.02); stem(c, [[50, 46], [50, 52]], 1.6);
+      cut(c, () => { c.lineWidth = 0.7; c.strokeStyle = '#000'; c.beginPath(); c.ellipse(50, 86, 4, 1.6, 0, 0, Math.PI * 2); c.stroke(); for (let k = 0; k < 9; k++) blob(c, 42 + (k % 3) * 8 + (k % 2), 62 + Math.floor(k / 3) * 8, 0.55, 0.55, 0, k, 0); });
+      for (let k = -2; k <= 2; k++) wline(c, [[50 + k * 1.5, 88], [50 + k * 2.2, 92]], 0.7);
+    },
+    annatto(c) {   // Bixa orellana, achiote: heart-shaped leaves with palmate veins at the base, and bristly red capsules that split in two to show seeds coated in red arils, the red of body paint
+      stem(c, [[50, 98], [50, 52]], 1.8);
+      tleaf(c, 50, 70, 26, 13, Math.PI + 0.55, { entire: true, base: 0.3, veins: 4 }); tleaf(c, 50, 80, 26, 13, -0.55, { entire: true, base: 0.3, veins: 4 });
+      for (const [x, y, r] of [[34, 30, -0.4], [64, 26, 0.35]]) {
+        stem(c, [[50, 52], [x, y + 14]], 1);
+        for (const s of [-1, 1]) { c.save(); c.translate(x, y); c.rotate(r + s * 0.38); blob(c, 0, -2, 6, 13, 0, 2, 0.02); c.restore(); }
+        for (let k = 0; k < 16; k++) { const a = k * 0.41, rr = 12; wline(c, [[x + Math.cos(a) * rr * 0.7, y - 2 + Math.sin(a) * rr], [x + Math.cos(a) * rr * 0.85, y - 2 + Math.sin(a) * rr * 1.16]], 0.5); }
+        cut(c, () => { for (let k = 0; k < 7; k++) blob(c, x + (k % 2 ? 1.4 : -1.4), y - 9 + k * 2.6, 1.1, 1, 0, k, 0); });
+      }
+    },
+    seaGrape(c) {   // Coccoloba uvifera: round leathery leaves, wider than long, with pale (often red) veins fanning from a heart-shaped base, and hanging clusters of round purple fruits
+      stem(c, [[50, 98], [50, 62]], 1.8);
+      c.beginPath(); for (let i = 0; i <= 60; i++) { const a = i / 60 * Math.PI * 2, r = 30 * (1 - 0.18 * Math.max(0, Math.cos(a + Math.PI / 2)) ** 8); c.lineTo(50 + Math.cos(a) * r * 1.08, 36 + Math.sin(a) * r * 0.92); } c.fill();
+      cut(c, () => { wline(c, [[50, 62], [50, 9]], 1); for (const a of [-0.2, -0.65, -1.1, 0.2, 0.65, 1.1]) for (const s of [-1, 1]) if (s > 0 || a !== 0) wline(c, [[50, 56], [50 + Math.sin(a) * 30 * s, 56 - Math.cos(a) * 26 - 4]], 0.6); });
+      stem(c, [[50, 70], [74, 70], [80, 78]], 1);
+      for (let k = 0; k < 12; k++) blob(c, 76 + (k % 3) * 4 - Math.floor(k / 3) * 0.5, 80 + Math.floor(k / 3) * 4, 2.1, 2.1, 0, k, 0.02);
+    },
+    cottonBoll(c) {   // Gossypium barbadense: a ripe boll burst into four locks of fibre, cupped by three large bracts fringed with long teeth; spun into cord and cloth
+      for (const s of [-1, 0, 1]) { c.save(); c.translate(50, 76); c.rotate(s * 0.75); c.beginPath(); c.moveTo(-9, 0); for (let k = 0; k <= 8; k++) c.lineTo(-9 + k * 2.25, -14 - (k % 2) * 5 - Math.sin(k / 8 * Math.PI) * 4); c.lineTo(9, 0); c.closePath(); c.fill(); c.restore(); }
+      for (const [x, y, rx, ry] of [[36, 40, 13, 12], [64, 40, 13, 12], [42, 22, 12, 11], [58, 22, 12, 11]]) { blob(c, x, y, rx, ry, 0, x, 0.14); }
+      cut(c, () => { for (const [x, y] of [[36, 40], [64, 40], [42, 22], [58, 22]]) for (let k = 0; k < 6; k++) { const a = k * 1.05 + x; wline(c, [[x + Math.cos(a) * 3, y + Math.sin(a) * 3], [x + Math.cos(a) * 8, y + Math.sin(a) * 7]], 0.45); } wline(c, [[50, 12], [50, 50]], 0.9); wline(c, [[24, 32], [76, 32]], 0.9); });
+      stem(c, [[50, 76], [50, 97]], 2);
+    },
+    flax(c) {   // Linum usitatissimum: slender upright stems with narrow alternate leaves, sky-blue flowers of five veined petals, and round capsules on stalks; its fibres made linen, and linen rags paper
+      for (const [x0, x1] of [[46, 34], [50, 58], [54, 76]]) stem(c, [[50 + (x0 - 50) * 0.2, 98], [x0, 60], [x1, 30]], 1.1);
+      for (let k = 0; k < 9; k++) { const x = 47 + (k % 3) * 3 + (k % 3 - 1) * (k / 9) * 18, y = 88 - k * 6; leaf(c, x, y, 7, 1.2, -Math.PI / 2 + (k % 2 ? 0.5 : -0.5), 0); }
+      for (const [x, y] of [[34, 24], [58, 18]]) { for (let k = 0; k < 5; k++) leaf(c, x, y, 10, 4.6, -Math.PI / 2 + k * 1.2566, 0); cut(c, () => { for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k * 1.2566; for (const d of [-0.18, 0, 0.18]) wline(c, [[x + Math.cos(a) * 3, y + Math.sin(a) * 3], [x + Math.cos(a + d) * 9, y + Math.sin(a + d) * 9]], 0.35); } blob(c, x, y, 1.8, 1.8, 0, 1, 0); }); blob(c, x, y, 0.8, 0.8, 0, 1, 0); }
+      for (const [x, y] of [[76, 30], [72, 40]]) { blob(c, x, y, 3.6, 3.6, 0, x, 0.02); cut(c, () => { for (let k = 0; k < 5; k++) { const a = k * 1.2566; wline(c, [[x, y], [x + Math.cos(a) * 3.4, y + Math.sin(a) * 3.4]], 0.35); } }); }
+    },
+    beechLeaf(c) {   // Fagus sylvatica, beech: an oval leaf with a wavy edge and seven to nine pairs of straight parallel veins, and the bristly husk splitting in four to free two three-sided nuts; the tree the word "book" is named for
+      stem(c, [[24, 96], [36, 74]], 1.4);
+      tleaf(c, 36, 74, 52, 17, -1.05, { teeth: 9, depth: 0.05, wave: 0.03, base: 0.42, veins: 8, vw: 0.55 });
+      stem(c, [[30, 86], [52, 82], [70, 78]], 1);
+      for (const s of [-1, 1]) { c.save(); c.translate(74, 72); c.rotate(s * 0.5); blob(c, 0, -6, 4.6, 8, 0, 2, 0.02); for (let k = 0; k < 8; k++) wline(c, [[-4.6 + (k % 2) * 9.2, -13 + k * 1.4], [(-4.6 + (k % 2) * 9.2) * 1.5, -14 + k * 1.4]], 0.45); c.restore(); }
+      c.beginPath(); c.moveTo(70, 66); c.lineTo(74, 54); c.lineTo(78, 66); c.closePath(); c.fill();
+      cut(c, () => wline(c, [[74, 57], [74, 65]], 0.5));
+    },
+    cuttlefish(c) {   // Sepia officinalis: a broad mantle edged all round by a narrow rippling fin, a W-shaped pupil, eight short arms and two long tentacles, and zebra bands across the back; its ink is sepia
+      c.beginPath(); c.ellipse(60, 46, 26, 15, -0.12, 0, Math.PI * 2); c.fill();
+      cut(c, () => { c.lineWidth = 0.6; c.strokeStyle = '#000'; c.beginPath(); c.ellipse(60, 46, 23, 12.5, -0.12, 0, Math.PI * 2); c.stroke(); for (let k = 0; k < 7; k++) wline(c, [[48 + k * 5, 37 + k * -0.6], [46 + k * 5 + Math.sin(k) * 1.5, 46], [49 + k * 5, 54 + k * -0.6]], 0.75); });
+      blob(c, 30, 50, 7, 7.5, 0, 2, 0.02);
+      cut(c, () => { blob(c, 31, 46, 3.2, 3, 0, 1, 0); }); wline(c, [[29.4, 45.2], [30.4, 47.2], [31.2, 45.6], [32, 47.2], [33, 45.2]], 0.7);
+      for (let k = 0; k < 8; k++) { const y = 46 + k * 1.7; wline(c, [[24, y], [16 - Math.sin(k) * 2, y + (k - 4) * 1.8], [8 + (k % 3), y + (k - 4) * 2.4]], 1.1 - k * 0.04); }
+      for (const [y, d] of [[50, 1], [44, -1]]) { wline(c, [[24, y], [12, y + d * 8], [4, y + d * 12]], 0.6); blob(c, 4, y + d * 12, 2.4, 1.4, d * 0.6, 1, 0.1); }
+    },
+    acacia(c) {   // Senegalia senegal, gum arabic: twice-pinnate leaves of tiny leaflets, hooked thorns in threes at each node, cream flower spikes, and amber beads of gum on the bark; the binder of ink
+      stem(c, [[10, 80], [50, 62], [92, 40]], 2.2);
+      for (const [x, y] of [[26, 73], [52, 61], [76, 49]]) for (const d of [-1, 0, 1]) wline(c, [[x + d * 2, y + 1], [x + d * 3, y + 5], [x + d * 3 - 2, y + 6]], 0.9);
+      for (const [x, y] of [[36, 68], [64, 55]]) { stem(c, [[x, y], [x + 4, y - 30]], 0.8); for (const s of [-1, 1]) { const ex = x + 2 + s * 12, ey = y - 18; stem(c, [[x + 2, y - 14], [ex, ey - 8]], 0.6); for (let k = 1; k < 9; k++) { const px = x + 2 + (ex - x - 2) * k / 9, py = y - 14 + (ey - 8 - y + 14) * k / 9; for (const t of [-1, 1]) leaf(c, px, py, 2.6, 0.8, -Math.PI / 2 + t * 1.2 + s * 0.4, 0); } } }
+      for (const [x, y] of [[20, 70], [88, 36]]) { stem(c, [[x, y + 4], [x, y]], 0.7); blob(c, x, y - 9, 2.2, 9, 0, 1, 0.02); cut(c, () => { for (let k = 0; k < 7; k++) blob(c, x + (k % 2 ? 1 : -1), y - 16 + k * 2.4, 0.5, 0.5, 0, k, 0); }); }
+      for (const [x, y, r] of [[44, 68, 3], [60, 61, 2.4]]) { blob(c, x, y + r, r, r * 1.2, 0, x, 0.1); cut(c, () => blob(c, x - r * 0.35, y + r * 0.6, r * 0.28, r * 0.28, 0, 1, 0)); }
+    },
+    lontar(c) {   // Borassus flabellifer, palmyra palm: a fan leaf of sixty or more stiff folded segments split at their tips, on a stalk edged with black teeth; its dried leaves are written with a stylus
+      stem(c, [[50, 98], [50, 56]], 2.8);
+      for (let k = 0; k < 12; k++) wline(c, [[48.2, 92 - k * 3], [46.6, 91 - k * 3]], 0.6), wline(c, [[51.8, 92 - k * 3], [53.4, 91 - k * 3]], 0.6);
+      c.beginPath(); c.moveTo(50, 56); for (let k = 0; k <= 30; k++) { const a = Math.PI + 0.25 + (k / 30) * (Math.PI - 0.5), r = 44 - (k % 2) * 5; c.lineTo(50 + Math.cos(a) * r, 54 + Math.sin(a) * r * 0.92); } c.closePath(); c.fill();
+      cut(c, () => { for (let k = 0; k <= 15; k++) { const a = Math.PI + 0.25 + (k / 15) * (Math.PI - 0.5); wline(c, [[50 + Math.cos(a) * 6, 54 + Math.sin(a) * 6], [50 + Math.cos(a) * 46, 54 + Math.sin(a) * 42]], 0.6); } for (let k = 0; k < 15; k++) { const a = Math.PI + 0.25 + ((k + 0.5) / 15) * (Math.PI - 0.5); wline(c, [[50 + Math.cos(a) * 36, 54 + Math.sin(a) * 33], [50 + Math.cos(a) * 46, 54 + Math.sin(a) * 42]], 0.9); } });
+    },
+    candlenut(c) {   // Aleurites moluccanus: long-stalked leaves, the young ones three- to five-lobed, pale with fine hairs, and the round nut in a hard ridged shell; burnt to soot for writing and tattoo
+      stem(c, [[24, 96], [36, 60]], 1.4);
+      c.beginPath(); const S = [[50, 64], [44, 62], [30, 62], [22, 52], [30, 44], [36, 42], [32, 30], [38, 16], [48, 6], [50, 14]]; mirror(S).forEach(([x, y], k) => (k ? c.lineTo(x - 12 + (y < 0 ? 0 : 0), y) : c.moveTo(x - 12, y))); c.closePath(); c.fill();
+      cut(c, () => { wline(c, [[38, 60], [38, 10]], 0.8); for (const s of [1, -1]) { wline(c, [[38, 58], [38 + s * 24, 52]], 0.6); wline(c, [[38, 46], [38 + s * 12, 34]], 0.5); wline(c, [[38, 34], [38 + s * 8, 22]], 0.45); } });
+      for (const [x, y] of [[72, 72], [80, 56]]) { blob(c, x, y, 9, 8, 0.3, x, 0.04); cut(c, () => { for (const d of [-4, 0, 4]) { c.lineWidth = 0.6; c.strokeStyle = '#000'; c.beginPath(); c.ellipse(x + d * 0.8, y, Math.max(1, 7 - Math.abs(d)), 6.5, 0.3, -1.3, 1.3); c.stroke(); } }); }
+      stem(c, [[60, 64], [72, 64]], 0.9);
+    },
+    kauriCone(c) {   // Agathis australis, kauri: thick narrow oblong leaves without a midrib, set nearly opposite, and the round seed cone of tight diamond-patterned scales; its gum burnt for the soot of moko ink
+      stem(c, [[14, 30], [50, 36], [88, 28]], 1.8);
+      for (let k = 0; k < 6; k++) { const x = 20 + k * 12, y = 32 + Math.sin(k / 5 * Math.PI) * 4; for (const s of [-1, 1]) { leaf(c, x, y, 13, 2.8, -Math.PI / 2 + s * 0.9 + (s > 0 ? 0.2 : -0.2), 0); } }
+      stem(c, [[50, 36], [50, 50]], 1.4);
+      c.beginPath(); c.arc(50, 70, 20, 0, Math.PI * 2); c.fill();
+      cut(c, () => { c.save(); c.beginPath(); c.arc(50, 70, 19, 0, Math.PI * 2); c.clip(); for (let k = -6; k <= 6; k++) { wline(c, [[30 + k * 6, 50], [70 + k * 6, 90]], 0.6); wline(c, [[70 + k * 6, 50], [30 + k * 6, 90]], 0.6); } c.restore(); });
+    },
+    cottongrass(c) {   // Eriophorum angustifolium: several nodding heads of long silky white bristles on slender stalks above narrow grass-like leaves; its fluff was the wick of the qulliq lamp
+      for (const [x, y, a] of [[30, 22, -0.5], [50, 16, 0.1], [68, 24, 0.6], [44, 34, -0.2]]) {
+        stem(c, [[50, 96], [48 + (x - 50) * 0.3, 60], [x, y + 8]], 0.9);
+        blob(c, x, y + 8, 2, 3, 0, 1, 0);
+        for (let k = 0; k < 18; k++) { const b = Math.PI / 2 + a + (k / 17 - 0.5) * 2.4; const r = 10 + Math.sin(k * 1.9) * 2; wline(c, [[x, y + 8], [x + Math.cos(b - Math.PI) * r * 0.9, y + 8 + Math.sin(b - Math.PI) * r]], 0.4); }
+      }
+      for (const [s, L] of [[-1, 34], [1, 30], [-1, 22]]) leaf(c, 50, 96, L, 1.6, -Math.PI / 2 + s * 0.4, s * 0.2);
+    },
+    indigoPlant(c) {   // Indigofera tinctoria: pinnate leaves of nine to thirteen small obovate leaflets, short spikes of pink pea flowers, and slender straight pods; its leaves steeped for the blue of codices and cloth
+      stem(c, [[50, 98], [50, 40], [52, 10]], 1.6);
+      for (const [y, s] of [[80, -1], [64, 1], [48, -1], [32, 1]]) { const ex = 50 + s * 30, ey = y - 14; stem(c, [[50, y], [ex, ey]], 0.8); for (let k = 1; k <= 5; k++) { const x = 50 + (ex - 50) * k / 5.3, yy = y + (ey - y) * k / 5.3; for (const t of [-1, 1]) tleaf(c, x, yy, 5.6, 2.6, Math.atan2(ey - y, ex - 50) + t * 1.35, { entire: true, base: 0.62, veins: 0 }); } tleaf(c, ex, ey, 5.6, 2.6, Math.atan2(ey - y, ex - 50), { entire: true, base: 0.62, veins: 0 }); }
+      for (let k = 0; k < 6; k++) { const y = 12 + k * 4; blob(c, 52 + (k % 2 ? 2.6 : -2.6), y, 2.2, 1.6, k % 2 ? 0.4 : -0.4, k, 0.1); }
+      for (const [x, y] of [[62, 74], [38, 58]]) for (let k = 0; k < 3; k++) wline(c, [[x, y], [x + (x > 50 ? 1 : -1) * (6 + k * 2), y + 8 + k * 2]], 1.1);
+    },
+    honeycomb(c) {   // Apis mellifera: the comb of six-sided wax cells, some capped over honey and some open, with a worker on it; the wax made writing tablets
+      const H = 6.2;
+      for (let r = 0; r < 8; r++) for (let k = 0; k < 7; k++) { const x = 22 + k * H * 1.73 + (r % 2) * H * 0.866, y = 22 + r * H * 1.5; if (Math.hypot((x - 52) / 36, (y - 54) / 34) > 1) continue; c.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; c.lineTo(x + Math.cos(a) * H * 0.92, y + Math.sin(a) * H * 0.92); } c.closePath(); c.fill(); if ((r * 7 + k) % 3) cut(c, () => { c.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; c.lineTo(x + Math.cos(a) * H * 0.62, y + Math.sin(a) * H * 0.62); } c.closePath(); c.fill(); }); }
+      cut(c, () => blob(c, 66, 40, 13, 9, -0.5, 2, 0.05));
+      blob(c, 72, 36, 5.2, 3.4, -0.5, 1, 0.03); blob(c, 64, 41, 3.4, 3, -0.5, 2, 0.03); blob(c, 59, 44, 2.4, 2.2, 0, 3, 0.02);
+      cut(c, () => { for (let k = 0; k < 3; k++) wline(c, [[69 + k * 2.6, 34 + k * -1.4], [71 + k * 2.6, 38.6 + k * -1.4]], 0.7); });
+      for (const s of [-1, 1]) leaf(c, 65, 39, 10, 2.6, -2.1 + s * 0.45, 0);
+      for (const k of [0, 1, 2]) for (const s of [-1, 1]) wline(c, [[62 + k * 3, 41 - k * 1.2], [62 + k * 3 + 2, 41 - k * 1.2 + s * 5]], 0.5);
+    },
+    reedPlume(c) {   // Phragmites australis, common reed: a tall cane with long flat leaves held out from it, and a large soft purple-brown plume, nodding to one side; cut for the qalam
+      stem(c, [[48, 98], [49, 60], [50, 34]], 2.2);
+      for (const [y, s, L] of [[88, 1, 30], [76, -1, 32], [64, 1, 28], [52, -1, 24], [42, 1, 18]]) { const x = 48.5 + (98 - y) * 0.03; tleaf(c, x, y, L, 2.6, s > 0 ? -0.35 : Math.PI + 0.35, { entire: true, base: 0.25, veins: 0 }); }
+      stem(c, [[50, 34], [53, 18], [60, 8], [70, 6]], 1.1);
+      for (let k = 0; k < 26; k++) { const t = k / 25, x = 50 + 20 * t * t + 3 * t, y = 34 - 28 * t + 6 * t * t; const L = 4 + Math.sin(Math.PI * Math.min(1, t * 1.2)) * 10; for (const sd of [-1, 1]) { const a = Math.PI / 2 + sd * 0.5 + 0.25; for (let j = 0; j < 3; j++) wline(c, [[x, y], [x + Math.cos(a + j * 0.18 * sd) * L * (1 - j * 0.15), y + Math.sin(a + j * 0.18 * sd) * L * (1 - j * 0.15)]], 0.38); } }
+    },
+
+    pineBranch(c) {   // Pinus massoniana, Masson's pine: long slender needles in pairs, and ovoid cones whose scales each carry a small flat boss; its soot pressed into Chinese ink sticks
+      stem(c, [[10, 90], [40, 62], [62, 42]], 2.6);
+      cut(c, () => { for (let k = 0; k < 6; k++) wline(c, [[14 + k * 8, 86 - k * 7.4], [16 + k * 8, 88 - k * 7.4]], 0.5); });
+      for (let k = 0; k < 36; k++) { const a = -Math.PI * 0.95 + (k / 35) * Math.PI * 1.35, L = 26 + Math.sin(k * 1.9) * 4, bx = 62 + Math.cos(a) * 3, by = 42 + Math.sin(a) * 3; for (const d of [-0.03, 0.03]) wline(c, [[bx, by], [bx + Math.cos(a + d) * L * 0.5 + Math.cos(a) * 1, by + Math.sin(a + d) * L * 0.5], [bx + Math.cos(a + d * 2) * L, by + Math.sin(a + d * 2) * L]], 0.42); }
+      for (let k = 0; k < 14; k++) { const a = -Math.PI * 0.3 + (k / 13) * 1.4, x0 = 40, y0 = 62; wline(c, [[x0, y0], [x0 + Math.cos(a - 1.6) * 18, y0 + Math.sin(a - 1.6) * 18]], 0.4); }
+      wcone(c, 30, 82, 7.5, 10.5, 0.55, 5, 4, 0.7); stem(c, [[26, 74], [28, 72]], 1);
+      cut(c, () => { for (let k = 0; k < 8; k++) blob(c, 26 + (k % 3) * 4 - Math.floor(k / 3) * 1.5, 76 + Math.floor(k / 3) * 4.5 + (k % 3), 0.6, 0.6, 0, k, 0); });
+    },
+
+    ostrichEgg(c) {   // Struthio camelus, ostrich: the largest egg of any living bird, its thick ivory shell pitted with pores; engraved shells are among the oldest marked things known
+      blob(c, 50, 54, 30, 37, 0, 2, 0.01);
+      cut(c, () => { for (let k = 0; k < 80; k++) { const a = k * 2.399, r = Math.sqrt(k / 80) * 0.9; const x = 50 + Math.cos(a) * r * 28, y = 54 + Math.sin(a) * r * 34; blob(c, x, y, 0.7, 0.55, a, k, 0.2); } c.lineWidth = 0.8; c.strokeStyle = '#000'; c.beginPath(); c.arc(42, 34, 10, Math.PI * 1.05, Math.PI * 1.6); c.stroke(); });
+    },
+    walrusTusk(c) {   // Odobenus rosmarus, walrus: a broad muzzle bristling with stiff whiskers, small eyes, folds of skin, and two long ivory tusks; the ivory was engraved
+      blob(c, 50, 36, 28, 24, 0, 2, 0.04);
+      blob(c, 50, 50, 20, 13, 0, 3, 0.03);
+      cut(c, () => { for (const s of [-1, 1]) { blob(c, 50 + s * 15, 28, 1.6, 1.6, 0, 1, 0); for (let r = 0; r < 4; r++) for (let k = 0; k < 5; k++) blob(c, 50 + s * (4 + k * 3), 47 + r * 3 + k * 0.4, 0.7, 0.7, 0, k, 0); c.lineWidth = 0.6; c.strokeStyle = '#000'; c.beginPath(); c.arc(50 + s * 22, 22, 6, Math.PI * 0.2, Math.PI * 0.8); c.stroke(); } wline(c, [[50, 42], [50, 60]], 0.8); });
+      for (const s of [-1, 1]) { c.beginPath(); c.moveTo(50 + s * 6, 58); c.quadraticCurveTo(50 + s * 9, 80, 50 + s * 6, 98); c.quadraticCurveTo(50 + s * 4, 80, 50 + s * 2, 58); c.closePath(); c.fill(); for (let k = 0; k < 6; k++) wline(c, [[50 + s * 18, 46 + k * 2.2], [50 + s * 30, 44 + k * 3.2]], 0.45); }
+    },
+    ochreStone(c) {   // red ochre (haematite-rich earth): a rounded nodule split open to show its banded layers, dug and ground for the oldest painted marks
+      blob(c, 50, 54, 34, 26, -0.15, 3, 0.1);
+      cut(c, () => { for (let k = 1; k < 6; k++) { c.lineWidth = 0.75; c.strokeStyle = '#000'; c.beginPath(); c.ellipse(50, 56, 32 - k * 5.4, 23 - k * 4, -0.15, 0, Math.PI * 2); c.stroke(); } for (let k = 0; k < 12; k++) blob(c, 30 + (k * 37) % 40, 44 + (k * 23) % 22, 0.55, 0.55, 0, k, 0); });
+    },
+    stringybark(c) {   // Eucalyptus obliqua, messmate stringybark: sickle-shaped leaves with an oblique base, one side longer than the other, clusters of small barrel-shaped gumnuts, and bark in long fibrous strips
+      for (let k = 0; k < 9; k++) wline(c, [[12 + k * 3, 98], [16 + k * 2.8 + Math.sin(k) * 2, 54], [20 + k * 2.4, 20]], 1.1 + (k % 3) * 0.4);
+      cut(c, () => { for (let k = 0; k < 6; k++) wline(c, [[14 + k * 4.2, 90], [18 + k * 3.6, 50]], 0.4); });
+      stem(c, [[44, 96], [56, 60], [70, 18]], 1.4);
+      tleaf(c, 56, 62, 34, 6, -0.25, { entire: true, base: 0.35, veins: 6, skew: 0.5, vw: 0.45 });
+      tleaf(c, 64, 36, 30, 5.6, -0.65, { entire: true, base: 0.35, veins: 5, skew: 0.5, vw: 0.45 });
+      for (let k = 0; k < 6; k++) { const a = -2.4 + k * 0.42, x = 52 + Math.cos(a) * 9, y = 78 + Math.sin(a) * 6 + 8; wline(c, [[52, 76], [x, y]], 0.6); blob(c, x, y + 2, 2.2, 2.6, 0, k, 0.02); cut(c, () => blob(c, x, y + 4, 1.2, 0.6, 0, 1, 0)); }
+    },
+    grassTree(c) {   // Xanthorrhoea australis: a blackened trunk, a skirt of dead leaves, a crown of hundreds of fine wiry leaves, and a tall spear-like flower spike; its resin bound spear and paint
+      blob(c, 50, 82, 8, 16, 0, 2, 0.04);
+      for (let k = 0; k < 15; k++) { const a = Math.PI / 2 + (k / 14 - 0.5) * 1.4; wline(c, [[50, 62], [50 + Math.cos(a) * 16, 62 + Math.sin(a) * 14]], 0.6); }
+      for (let k = 0; k < 40; k++) { const a = -Math.PI / 2 + (k / 39 - 0.5) * 3.1, r = 24 + Math.sin(k * 1.3) * 4; wline(c, [[50, 62], [50 + Math.cos(a) * r * 0.6, 62 + Math.sin(a) * r * 0.5 - 2], [50 + Math.cos(a) * r, 62 + Math.sin(a) * r + (Math.abs(Math.cos(a)) > 0.7 ? 6 : 0)]], 0.45); }
+      stem(c, [[50, 60], [50, 32]], 1.6);
+      c.beginPath(); c.roundRect(47.4, 4, 5.2, 28, 2.6); c.fill();
+      cut(c, () => { for (let k = 0; k < 11; k++) for (const d of [-1, 1]) blob(c, 50 + d * 1.3, 6 + k * 2.4 + (d > 0 ? 1.2 : 0), 0.45, 0.45, 0, k, 0); });
+    },
+    toromiro(c) {   // Sophora toromiro: pinnate leaves of many tiny paired leaflets, hanging yellow tubular pea flowers, and pods beaded between the seeds; its wood carried the rongorongo script
+      stem(c, [[8, 44], [36, 30], [62, 28], [92, 40]], 1.6);
+      for (const [x0, y0, a] of [[30, 33, -1.9], [52, 28, -1.35], [74, 31, -1.0]]) { const ex = x0 + Math.cos(a) * 26, ey = y0 + Math.sin(a) * 26; stem(c, [[x0, y0], [ex, ey]], 0.6); for (let k = 1; k <= 8; k++) { const x = x0 + (ex - x0) * k / 9, y = y0 + (ey - y0) * k / 9; for (const t of [-1, 1]) tleaf(c, x, y, 3.2, 1.5, a + t * 1.35, { entire: true, base: 0.6, veins: 0 }); } tleaf(c, ex, ey, 3.2, 1.5, a, { entire: true, base: 0.6, veins: 0 }); }
+      for (const [x, n] of [[40, 3], [64, 2]]) for (let k = 0; k < n; k++) { const fx = x + (k - (n - 1) / 2) * 6, fy = 52 + (k % 2) * 4; wline(c, [[x, 31], [fx, fy - 6]], 0.5); blob(c, fx, fy, 2.2, 6.2, (k - 1) * 0.12, k, 0.04); for (const t of [-1, 1]) leaf(c, fx, fy + 5, 2.4, 1, Math.PI / 2 + t * 0.6, 0); cut(c, () => wline(c, [[fx, fy - 3], [fx + 0.3, fy + 4]], 0.4)); }
+      stem(c, [[84, 37], [84, 46]], 0.6);
+      for (let k = 0; k < 5; k++) { blob(c, 84 + Math.sin(k * 0.6) * 1.5, 50 + k * 8, 2.6, 3, 0, k, 0.02); if (k < 4) wline(c, [[84 + Math.sin(k * 0.6) * 1.5, 52 + k * 8], [84 + Math.sin((k + 1) * 0.6) * 1.5, 56 + k * 8]], 1.2); }
+    },
+
+    lichen(c) {   // Ochrolechia tartarea, cudbear lichen: a pale crust on rock, crowded with raised cup-shaped fruiting bodies, each with a thick rim; boiled with urine for the purple dye of the north
+      blob(c, 50, 58, 38, 26, 0, 4, 0.08);
+      cut(c, () => { for (const [x, y, r] of [[28, 54, 6], [42, 46, 7.5], [58, 44, 6.5], [72, 54, 6], [50, 62, 8], [34, 68, 5], [64, 68, 5.5], [20, 62, 3.5], [80, 62, 3.5]]) { blob(c, x, y, r, r * 0.85, 0, x, 0.04); } });
+      for (const [x, y, r] of [[28, 54, 6], [42, 46, 7.5], [58, 44, 6.5], [72, 54, 6], [50, 62, 8], [34, 68, 5], [64, 68, 5.5], [20, 62, 3.5], [80, 62, 3.5]]) { blob(c, x, y, r * 0.66, r * 0.56, 0, x, 0.03); cut(c, () => { for (let k = 0; k < 4; k++) blob(c, x + Math.cos(k * 1.7 + x) * r * 0.3, y + Math.sin(k * 1.7 + x) * r * 0.25, 0.5, 0.5, 0, k, 0); }); }
+    },
+  });
   const FISH = new Set(['lakeTrout', 'barramundiTrue', 'snapperTrue', 'reefTriggerfish', 'arcticCharTrue', 'hilsa', 'koiTrue', 'asianArowana', 'nileTilapia', 'atlanticHerring', 'brownTrout', 'giltheadBream', 'orangeSpottedGrouper', 'garibaldi', 'desertPupfish', 'queenAngelfish', 'redBelliedPiranha', 'lakeTroutTrue', 'sockeye', 'salmon', 'sardine', 'herring', 'catfish', 'angelfish', 'piranha', 'koi', 'carp', 'clownfish', 'tilapia', 'barramundi', 'snapper', 'pufferfish', 'arcticChar']);
   // Each region's writing glyphs, and one set for a visitor whose place isn't known.
   const WRITING_GLYPHS = {
@@ -2459,7 +2757,7 @@
     southeastAsia: 'lontar candlenut bamboo',
     africa: 'papyrus ostrichEgg acacia',
     australia: 'stringybark ochreStone grassTree',
-    newZealand: 'kauriCone harakeke albatrossFeather',
+    newZealand: 'kauriCone harakekeTrue albatrossFeather',
     pacific: 'paperMulberry candlenut toromiro',
     polar: 'cottongrass walrusTusk lichen',
   };
@@ -3145,7 +3443,7 @@
   let inkAt = -1, inkCol = '';
   function ink() {
     const f = performance.now() >> 4;
-    if (f !== inkAt) { inkAt = f; inkCol = root.classList.contains('on-light') || root.classList.contains('at-foot') ? GLYPH_GREEN : getComputedStyle(root).getPropertyValue('--text').trim() || '#dfe5cf'; }
+    if (f !== inkAt) { inkAt = f; inkCol = root.classList.contains('on-light') || root.classList.contains('at-foot') ? GLYPH_GREEN : root.style.getPropertyValue('--text').trim() || getComputedStyle(root).getPropertyValue('--text').trim() || '#dfe5cf'; }
     return inkCol;
   }
   const scratch = new Map();
@@ -3497,6 +3795,9 @@
   // view, as the logo does. Their own marks (from their sites; HF0's from
   // the cover we made them); a name set as a wordmark for any without one.
   const MW = 520, MH = 220, MARK_AREA = 19000;
+  // A mark's height for its shape (width over height): square marks the tallest,
+  // long wordmarks less tall but not thin, so all read as one size.
+  const markH = (a) => Math.min(150, 128 * Math.pow(Math.max(1, a), -0.4));
   const MARKS = {
     hf0: 'assets/clients/hf0.png', spellbook: 'assets/clients/spellbook.svg', 'toronto-society': 'assets/clients/toronto-society.png', falcon: 'assets/clients/falcon-mark.png', 'rubric-labs': 'assets/clients/rubric-labs.svg', behold: 'assets/clients/behold.svg',
     // From each company's own site (Coinbase and Nike from Simple Icons).
@@ -3540,7 +3841,9 @@
           if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
         }
         if (x1 < 0) { x0 = 0; y0 = 0; x1 = t.width - 1; y1 = t.height - 1; }
-        const w = x1 - x0 + 1, h = y1 - y0 + 1, k = Math.min((MW - 40) / w, (MH - 40) / h, Math.sqrt(MARK_AREA / (w * h)));
+        // Sized by eye rather than by area: a long wordmark is set taller than
+        // equal area would allow, so it reads the same size as a round mark.
+        const w = x1 - x0 + 1, h = y1 - y0 + 1, k = Math.min((MW - 40) / w, (MH - 40) / h, markH(w / h) / h);
         c.drawImage(t, x0, y0, w, h, (MW - w * k) / 2, (MH - h * k) / 2, w * k, h * k);
       } else {
         await document.fonts.ready;
@@ -3548,7 +3851,7 @@
         // is about 0.7 of the size high), and never wider than the field.
         c.font = '400 100px "Times New Roman", Times, serif';
         const per = c.measureText(p.name).width / 100;
-        let size = Math.min(Math.sqrt(MARK_AREA / (0.7 * per)), (MW - 40) / per);
+        let size = Math.min(markH(per / 0.7) / 0.7, (MW - 40) / per);
         c.font = `400 ${size}px "Times New Roman", Times, serif`;
         c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#000';
         c.fillText(p.name, MW / 2, MH / 2 + size * 0.05);
@@ -3593,7 +3896,8 @@
       const m = marks.get(cv.dataset.mark);
       if (!m?.field || !fields) return;
       // It catches up with the scroll a little each frame, so it grows in slowly.
-      const want = reach(cv, 1.45, 0.9), g = Math.abs(want - m.grow) < 0.003 ? want : m.grow + (want - m.grow) * 0.09;
+      const want = reach(cv, 1.45, 0.9), g = Math.abs(want - m.grow) < 0.003 ? want : m.grow + (want - m.grow) * (m.slow ? 0.035 : 0.09);
+      if (g === want) m.slow = false;
       if (g === m.grow && cv.dataset.drawn) return;
       if (g !== want) moving = true;
       m.grow = g; cv.dataset.drawn = 1;
@@ -3761,8 +4065,8 @@
       // Ten places scattered loosely over the dark, not in rows: each changing
       // from one company into another. Each place has a spot on a wide screen
       // (x, y) and one on a phone (mx, my), in percent of the field.
-      SCATTER.map(([x, y, mx, my], k) => `<div class="lp-slot" style="--x:${x};--y:${y};--mx:${mx};--my:${my}"><canvas class="lp-client-morph" data-slot="${k}" data-ink="${CREAM}" aria-hidden="true"></canvas><span class="lp-slot-name">${esc(CLIENTS[k].name)}</span></div>`).join('')
-    }</div></section>` + `<footer class="lp-footer"><form class="lp-ask" novalidate><label class="lp-ask-h" for="lp-ask-email">Inquire</label><div class="lp-ask-line"><input id="lp-ask-email" type="email" name="email" autocomplete="email" placeholder="Your email" required spellcheck="false"><button type="submit" class="lp-seal lp-send" aria-label="Send"><span class="lp-send-w" aria-hidden="true">Send</span><canvas class="lp-seal-g" aria-hidden="true"></canvas></button></div></form><div class="lp-foot-logo" role="img" aria-label="Native"><div class="lp-glyph-info" role="tooltip" hidden></div><span class="lp-foot-name" aria-live="polite"></span><canvas class="lp-foot-tree" aria-hidden="true"></canvas><span class="lp-foot-word"></span></div></footer>`;
+      SCATTER.map(([x, y, mx, my], k) => `<div class="lp-slot" style="--x:${x};--y:${y};--mx:${mx};--my:${my}"><canvas class="lp-client-morph" data-slot="${k}" aria-hidden="true"></canvas><span class="lp-slot-name">${esc(CLIENTS[k].name)}</span></div>`).join('')
+    }</div></section>` + `<footer class="lp-footer"><p class="lp-foot-about">Native is a writing &amp; design studio that helps technology companies articulate what they believe and find their believers.</p><form class="lp-ask" novalidate><label class="lp-ask-h" for="lp-ask-email">Inquire</label><div class="lp-ask-line"><input id="lp-ask-email" type="email" name="email" autocomplete="email" placeholder="Your email" required spellcheck="false"><button type="submit" class="lp-seal lp-send" aria-label="Send"><span class="lp-send-w" aria-hidden="true">Send</span><canvas class="lp-seal-g" aria-hidden="true"></canvas></button></div></form><div class="lp-foot-logo" role="img" aria-label="Native"><div class="lp-glyph-info" role="tooltip" hidden></div><span class="lp-foot-name" aria-live="polite"></span><canvas class="lp-foot-tree" aria-hidden="true"></canvas><span class="lp-foot-word"></span></div><p class="lp-foot-fonts">Fonts: Items Text, Times New Roman</p></footer>`;
   }
 
   // Writing, Media and Contact keep the letterhead's columns, inside its
@@ -4413,6 +4717,8 @@
     const b = e.target.closest('[data-view]');
     if (!b || b.dataset.view === (state.work === 'index' ? 'index' : '')) return;
     state.work = b.dataset.view;
+    // Chosen, the index's logos morph in again from wisps.
+    if (state.work === 'index') marks.forEach((m) => { m.grow = 0; m.slow = true; });
     render(); markView();
     const first = main.querySelector('.lp-index, .st-cols, .lp-float');
     if (first) {
@@ -4636,7 +4942,6 @@
     pal = inkFromAccent(pal);
     PAL_KEYS.forEach((k, i) => root.style.setProperty(`--e-${k}`, pal[i + 1]));
     [, STILL_BG, INK, INK_SOFT, , GLYPH_GREEN, , CREAM] = pal; COPPER = pal[11] ? (pal[11] === 'glaze' || pal[11] === 'wing' ? pal[11] : 'copper') : false;
-    document.querySelectorAll('canvas[data-ink]').forEach((cv) => { cv.dataset.ink = CREAM; });
     inkAt = -1;
     paint();
     if (typeof repaintPlace === 'function') repaintPlace();
