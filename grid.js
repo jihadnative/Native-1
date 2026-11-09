@@ -310,6 +310,8 @@
       // Clicked, the glyph opens its specimen card.
       cv.style.cursor = 'pointer';
       cv.addEventListener('click', () => openSpecimen(held));
+      // So does its name above it.
+      if (label) { label.setAttribute('role', 'button'); label.tabIndex = 0; label.addEventListener('click', () => openSpecimen(held)); label.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSpecimen(held); } }); }
     }
     // The glyph at the foot is inked like the word beside it: solid in the
     // word's colour (its speckle comes from the same --fleck print as the word).
@@ -397,9 +399,12 @@
     // Over the white foot the pages along the top turn dark green.
     const ft = main.querySelector('.lp-footer');
     root.classList.toggle('at-foot', !!ft && !state.page && (ft.getBoundingClientRect().top < 40 || ft.getBoundingClientRect().bottom < innerHeight + 4));
-    // (The client logos now sit on the page's own ground, so the top bar no
-    // longer turns over them: it keeps the mode's colours everywhere.)
-    root.classList.remove('nav-dark');
+    // Over the dark of the client band (light mode only; dark mode has no
+    // band), the pages along the top turn a glowing white.
+    const hx = !state.page && !root.classList.contains('dark') && main.querySelector('.lp-hex');
+    let navDark = false;
+    if (hx) { const r = hx.getBoundingClientRect(), off = 20 - r.top, fade = innerHeight; navDark = off > fade * 0.5 && off < r.height - fade * 0.5; }
+    root.classList.toggle('nav-dark', navDark);
     if (!riseRaf) riseRaf = requestAnimationFrame(function go() {
       riseAt += (riseTo - riseAt) * 0.12;
       if (Math.abs(riseTo - riseAt) < 0.001) riseAt = riseTo;
@@ -4065,8 +4070,8 @@
       // Ten places scattered loosely over the dark, not in rows: each changing
       // from one company into another. Each place has a spot on a wide screen
       // (x, y) and one on a phone (mx, my), in percent of the field.
-      SCATTER.map(([x, y, mx, my], k) => `<div class="lp-slot" style="--x:${x};--y:${y};--mx:${mx};--my:${my}"><canvas class="lp-client-morph" data-slot="${k}" aria-hidden="true"></canvas><span class="lp-slot-name">${esc(CLIENTS[k].name)}</span></div>`).join('')
-    }</div></section>` + `<footer class="lp-footer"><p class="lp-foot-about">Native is a writing &amp; design studio that helps technology companies articulate what they believe and find their believers.</p><form class="lp-ask" novalidate><label class="lp-ask-h" for="lp-ask-email">Inquire</label><div class="lp-ask-line"><input id="lp-ask-email" type="email" name="email" autocomplete="email" placeholder="Your email" required spellcheck="false"><button type="submit" class="lp-seal lp-send" aria-label="Send"><span class="lp-send-w" aria-hidden="true">Send</span><canvas class="lp-seal-g" aria-hidden="true"></canvas></button></div></form><div class="lp-foot-logo" role="img" aria-label="Native"><div class="lp-glyph-info" role="tooltip" hidden></div><span class="lp-foot-name" aria-live="polite"></span><canvas class="lp-foot-tree" aria-hidden="true"></canvas><span class="lp-foot-word"></span></div><p class="lp-foot-fonts">Fonts: Items Text, Times New Roman</p></footer>`;
+      SCATTER.map(([x, y, mx, my], k) => `<div class="lp-slot" style="--x:${x};--y:${y};--mx:${mx};--my:${my}"><canvas class="lp-client-morph" data-slot="${k}"${root.classList.contains('dark') ? '' : ` data-ink="${CREAM}"`} aria-hidden="true"></canvas><span class="lp-slot-name">${esc(CLIENTS[k].name)}</span></div>`).join('')
+    }</div></section>` + footerHTML();
   }
 
   // Writing, Media and Contact keep the letterhead's columns, inside its
@@ -4212,6 +4217,10 @@
   const MEDIA = [['Reading rooms', ''], ['Good Work Interview Series with Sigil', 'Coming soon'], ['Online Soup', 'Coming soon']];
   const mediaView = () => `<div class="wr-list"><header class="wr-head"><h1>Media</h1></header>
       ${MEDIA.map(([t, d]) => `<div class="wr-item"><span class="wr-title">${esc(t)}</span>${d ? `<span class="wr-dek">${esc(d)}</span>` : ''}</div>`).join('')}</div>`;
+  // The footer, on every page: the studio's line, the one-line email (left out
+  // on Contact, whose whole page is the inquiry form), the glyph and the
+  // wordmark, and the fonts used.
+  const footerHTML = (email = true) => `<footer class="lp-footer">${email ? `<form class="lp-ask" novalidate><label class="lp-ask-h" for="lp-ask-email">Inquire</label><div class="lp-ask-line"><input id="lp-ask-email" type="email" name="email" autocomplete="email" placeholder="Your email" required spellcheck="false"><button type="submit" class="lp-seal lp-send" aria-label="Send"><span class="lp-send-w" aria-hidden="true">Send</span><canvas class="lp-seal-g" aria-hidden="true"></canvas></button></div></form>` : ''}<div class="lp-foot-logo" role="img" aria-label="Native"><div class="lp-glyph-info" role="tooltip" hidden></div><span class="lp-foot-name" aria-live="polite"></span><canvas class="lp-foot-tree" aria-hidden="true"></canvas><span class="lp-foot-word"></span></div><p class="lp-foot-fonts">Fonts: Items Text, Times New Roman</p></footer>`;
   // The inquiry form: the whole of the Contact page (the home footer keeps the one-line email).
   const inquiryForm = () => `<form class="lp-ask lp-inq" novalidate><p class="lp-ask-h">Inquire</p><div class="inq-grid"><fieldset class="inq-areas"><legend>Area of interest</legend>${INQ_AREAS.map((x) => `<label class="inq-area"><input type="checkbox" name="area" value="${esc(x)}"><span>${esc(x)}</span></label>`).join('')}</fieldset><div class="inq-fields"><label class="inq-f"><span class="inq-l">Name</span><input name="name" autocomplete="name" placeholder="Name"></label><label class="inq-f"><span class="inq-l">Company</span><input name="company" autocomplete="organization" placeholder="Company"></label><label class="inq-f"><span class="inq-l">Email</span><input id="lp-ask-email" type="email" name="email" autocomplete="email" placeholder="Email" required spellcheck="false"></label><label class="inq-f inq-notes"><span class="inq-l">Notes</span><textarea name="notes" rows="1" placeholder="Notes (optional)"></textarea></label></div><button type="submit" class="lp-seal lp-send" aria-label="Submit"><span class="lp-send-w" aria-hidden="true">Submit</span><canvas class="lp-seal-g" aria-hidden="true"></canvas></button></div></form>`;
   // Contact: the inquiry form on its own (socials to come).
@@ -4259,7 +4268,7 @@
   const clientsRow = (tag) => `<section class="ab-clients" aria-label="Clients &amp; Collaborations"><${tag}>Clients &amp; Collaborations</${tag}>
           <div class="ab-row">${[0, 1, 2, 3, 4, 5].map((j) => `<div class="lp-slot"><canvas class="lp-client-morph" aria-hidden="true"></canvas><span class="lp-slot-name">${esc(CLIENTS[j].name)}</span></div>`).join('')}</div></section>`;
   const studioParts = (tag) => `${clientsRow(tag)}
-        <section><${tag}>Team</${tag}><ul class="ab-team">${TEAM.map(([n, r, b]) => `<li>${n}, ${r}${[].concat(b || 'Belief to come.').map((x) => `<span class="soft">${x}</span>`).join('')}</li>`).join('')}</ul></section>
+        <section><${tag}>Team</${tag}><ul class="ab-team">${TEAM.map(([n, r, b]) => `<li><span class="ab-who">${n}, ${r}</span>${[].concat(b || 'Belief to come.').map((x) => `<span class="soft">${x}</span>`).join('')}</li>`).join('')}</ul></section>
         <section><${tag}>Services</${tag}>${SERVICES.map(([form, list]) => `<div class="ab-service"><p class="ab-service-h">${form}</p><ul>${list.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</section>
         <section><${tag}>Locations</${tag}><ul class="ab-places">${PLACES_AT.map(([city, tz, plant]) => `<li><canvas class="ab-place-g" data-plant="${plant}" aria-hidden="true"></canvas><span>${city}</span><time class="soft" data-tz="${tz}">${cityTime(tz)}</time></li>`).join('')}</ul></section>
         <section><${tag}>Inquiries</${tag}><ul class="ab-mail">${INQUIRIES.map((m) => `<li><a href="mailto:${m}">${m}</a></li>`).join('')}</ul></section>`;
@@ -4370,11 +4379,11 @@
     paint();
     const page = state.page;
     // Writing has its own shape, the dandelion; About grows the Native tree.
-    if (page === 'writing') { main.innerHTML = topBar() + writingList(); readingRoom(); }
-    else if (page === 'about') { main.innerHTML = topBar() + aboutView(); pageEmblem(0); makeFields().then(() => watchClients(main, true)); watchPlaces(); }
+    if (page === 'writing') { main.innerHTML = topBar() + writingList() + footerHTML(); readingRoom(); }
+    else if (page === 'about') { main.innerHTML = topBar() + aboutView() + footerHTML(); pageEmblem(0); makeFields().then(() => watchClients(main, true)); watchPlaces(); }
     else if (page === 'media') { state.page = ''; return render(); }
-    else if (page === 'contact') { main.innerHTML = topBar() + contactView(); drawSeal(); }
-    else if (page.startsWith('writing:')) { main.innerHTML = topBar() + writingPiece(page.slice(8)); markK = -1; requestAnimationFrame(followSections); }
+    else if (page === 'contact') { main.innerHTML = topBar() + contactView() + footerHTML(false); drawSeal(); }
+    else if (page.startsWith('writing:')) { main.innerHTML = topBar() + writingPiece(page.slice(8)) + footerHTML(); markK = -1; requestAnimationFrame(followSections); }
     else {
       const opening = arrived;
       main.innerHTML = letterPage(); arrived = false; formOn.length = 0; if (paraFlow()) para(+heroKey(step).slice(5)); watchSteps(); watchFloats(); watchFoot(); maskData = null; morph(true); sproutAt = -1; sproutStart = 0; sprouting();
@@ -4386,6 +4395,8 @@
       // (As an index there is no block to scroll to: the case simply opens.)
       else if (opening && state.sel && WORK.some((w) => w.slug === state.sel)) requestAnimationFrame(() => openCase(state.sel));
     }
+    // The footer's glyph and Send on the other pages too.
+    if (state.page && main.querySelector('.lp-footer')) { watchFoot(); if (state.page !== 'contact') drawSeal(); }
     // On the home page the scroll comes to rest on each sentence in turn.
     root.classList.toggle('snap', !page);
     root.classList.toggle('can-skip', !page && !folded && riseAt < 0.5);
@@ -4937,6 +4948,7 @@
   let lightPal = null;
   function applyMode() {
     root.classList.toggle('dark', MODE === 'dark');
+    if (MODE === 'dark') root.classList.remove('nav-dark');   // no band to turn over in dark mode
     applyPalette(MODE === 'dark' ? darkOf(lightPal) : lightPal, MODE === 'dark');
   }
   function applyPalette(pal, dark) {
@@ -4946,6 +4958,9 @@
     [, STILL_BG, INK, INK_SOFT, , GLYPH_GREEN, , CREAM] = pal; COPPER = pal[11] ? (pal[11] === 'glaze' || pal[11] === 'wing' ? pal[11] : 'copper') : false;
     inkAt = -1;
     paint();
+    // The home page's client logos: cream over the dark band in light mode;
+    // in dark mode no band, so the page's light ink (ink()).
+    document.querySelectorAll('.lp-client-morph[data-slot]').forEach((cv) => { if (dark) delete cv.dataset.ink; else cv.dataset.ink = CREAM; });
     if (typeof repaintPlace === 'function') repaintPlace();
     if (!dark) try { localStorage.setItem('native-palette', JSON.stringify(lightPal)); } catch {}
   }

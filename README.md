@@ -160,3 +160,9 @@ node tools/check/flows.mjs 390 844 1     # phone: card, menu, View, gallery, ess
 - **Footer:** the studio's line above Inquire; "Fonts: Items Text, Times New Roman" in very small type at the very bottom.
 - **Location card and specimen card (phone):** a swipe inside them scrolls the card, not the opening behind it (`inPanel`), so the card of glyphs can be scrolled down to Continue.
 - **Footer line:** the studio's line runs the footer's full width, just above Inquire.
+- **Client band:** back in light mode (the page shades into the dark band, logos cream over it, the top bar glowing over it); dark mode has no band, logos in the page's light ink.
+- **Footer on every page:** About, Writing, articles and Contact carry the footer (`footerHTML()`; Contact without the email line, its page being the form). The studio's line is out of the footer; the fonts line is centred directly under the wordmark. The name over the footer glyph opens the specimen card too, and has no glow.
+- **About, Team:** names and titles a touch heavier, like a medium (`.ab-who`, a slight stroke; Items Text is loaded in Regular only).
+- **Media:** "Coming soon" in italics (an asked-for exception), just under Media in the phone menu.
+- **Contrast:** the phone menu opened over the client band keeps its own ground; the Scroll / Index switch on the page's ground with its words in --soft / --text. Checked across every page, both modes, phone and web.
+- **Phone footer:** Inquire and its line closer to the wordmark.
