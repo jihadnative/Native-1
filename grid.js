@@ -3789,11 +3789,11 @@
           <span class="wr-stage-q">${quoteHTML(w0)}</span>
           <span class="wr-stage-src"><span class="wr-stage-t">${w0.title}</span><span class="wr-stage-by">${w0.byline.replace(/^by /, '')}</span></span>
         </a>
-        <div class="wr-toc">${P.map((w, i) => `<a class="wr-entry${i ? '' : ' on'}" href="${w.href}" data-piece="${w.href}" data-i="${i}">
+        <div class="wr-toc-wrap"><div class="wr-toc">${P.map((w, i) => `<a class="wr-entry${i ? '' : ' on'}" href="${w.href}" data-piece="${w.href}" data-i="${i}">
           <span class="wr-e-title">${w.title}</span><span class="wr-e-date">${w.date}</span>
           <span class="wr-e-dek">${w.dek}</span>
           <span class="wr-e-by">${w.byline.replace(/^by /, '')}</span>
-          ${w.quote ? `<span class="wr-e-quote">“${w.quote}”</span>` : ''}</a>`).join('')}</div>
+          ${w.quote ? `<span class="wr-e-quote">“${w.quote}”</span>` : ''}</a>`).join('')}</div><span class="wr-bar" aria-hidden="true"><span class="wr-bar-t"></span></span></div>
       </div></div>`;
   }
   // The room's moving parts: which piece is on the stage, and its glyph.
@@ -3864,6 +3864,21 @@
     // The list scrolls in its own box beside the card (the page holds still
     // until the list's end); scrolling it puts the piece at the top of the
     // list on the card.
+    // The thin bar beside the list: its thumb as long as the share of the
+    // list in view, and as far down as the list has scrolled.
+    const bar = room.querySelector('.wr-bar-t'), wrap = room.querySelector('.wr-toc-wrap');
+    const barAt = () => {
+      if (!bar || !toc.isConnected) return;
+      const sh = toc.scrollHeight, ch = toc.clientHeight;
+      wrap.classList.toggle('no-scroll', sh <= ch + 1);
+      if (sh <= ch + 1) return;
+      const h = Math.max(24, ch * ch / sh);
+      bar.style.height = h + 'px';
+      bar.style.transform = `translateY(${(toc.scrollTop / (sh - ch)) * (ch - h)}px)`;
+    };
+    barAt();
+    new ResizeObserver(barAt).observe(toc);
+    toc.addEventListener('scroll', barAt, { passive: true });
     toc.addEventListener('scroll', () => {
       if (toc.scrollHeight <= toc.clientHeight + 1) return;
       const top = toc.getBoundingClientRect().top, i = entries.findIndex((e) => e.getBoundingClientRect().bottom > top + 24);

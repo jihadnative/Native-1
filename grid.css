@@ -1936,3 +1936,16 @@ html.snap.work-stagger { scroll-snap-type: none; }
   .menu-open .lp-top a.nav-soon { display: flex; flex-direction: column; align-items: inherit; }
   .menu-open .nav-soon .soon-w { position: static; translate: none; margin-top: 0.3rem; opacity: 1; }
 }
+
+/* Writing: a very thin bar beside the list of pieces, showing how far it scrolls
+   (drawn by the page, since phones and Macs hide their own scroll bars). */
+.wr-toc-wrap { position: relative; min-width: 0; }
+.wr-bar { display: none; }
+@media (min-width: 861px) {
+  .wr-bar { display: block; position: absolute; top: 0; right: -0.9rem; width: 2px; height: var(--room-h); pointer-events: none; }
+  .wr-bar-t { position: absolute; left: 0; top: 0; width: 2px; height: 30%; border-radius: 2px; background: var(--soft); transition: opacity 0.3s ease; }
+  .wr-toc-wrap.no-scroll .wr-bar { display: none; }
+}
+
+/* The location card in the site's title face, like the nav, the opening and Skip/Send. */
+.lp-place-in, .lp-place-in button { font-family: var(--font-title); }
