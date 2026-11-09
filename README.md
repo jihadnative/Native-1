@@ -166,3 +166,5 @@ node tools/check/flows.mjs 390 844 1     # phone: card, menu, View, gallery, ess
 - **Media:** "Coming soon" in italics (an asked-for exception), just under Media in the phone menu.
 - **Contrast:** the phone menu opened over the client band keeps its own ground; the Scroll / Index switch on the page's ground with its words in --soft / --text. Checked across every page, both modes, phone and web.
 - **Phone footer:** Inquire and its line closer to the wordmark.
+- **Phone Writing index:** the list fills the page column, so each card's lines reach the same margin on both sides and the cards sit centred.
+- **Open case on a phone:** a Back link at its foot, and a tap anywhere but its pictures, words and links goes back too.

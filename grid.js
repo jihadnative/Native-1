@@ -4613,6 +4613,8 @@
     let o = main.querySelector('.lp-open');
     if (!o) { o = document.createElement('div'); o.className = 'lp-open'; main.append(o); }
     o.innerHTML = `<button type="button" class="lp-close" data-close aria-label="Close"><span class="x-g" aria-hidden="true"></span></button>${caseHTML(p)}`;
+    // On a phone, a Back link at the foot of the case, under its pictures or text.
+    o.querySelector('.lp-shown')?.insertAdjacentHTML('beforeend', '<div class="lp-back-wrap"><button type="button" class="lp-back" data-close>Back</button></div>');
     root.classList.add('opened');
     requestAnimationFrame(() => o.classList.add('in'));
     // An essay's paragraphs come up out of the page colour as they scroll in.
@@ -4631,6 +4633,9 @@
   }
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-close]')) { closeCase(); return; }
+    // On a phone, a tap on the open case anywhere but its pictures, words and
+    // links goes back too.
+    if (phone.matches && root.classList.contains('opened') && e.target.closest('.lp-open') && !e.target.closest('img, video, figure, canvas, h2, h3, p, li, a, button, .lp-works-info')) { closeCase(); return; }
     const b = e.target.closest('[data-show]');
     if (!b) return;
     const key = 'case:' + b.dataset.show, host = b.closest('[data-step]');
