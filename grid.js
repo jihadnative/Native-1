@@ -4475,7 +4475,9 @@
     glideTo(to, () => { heading = ''; show(to.dataset.step); setTimeout(() => { stepping = false; }, 600); }, 900);
   }
   // The tool panels (colours, fonts) scroll on their own, untouched.
-  const inPanel = (e) => e.target.closest?.('.controls, .f-tool');
+  // So do the location card and the specimen card: a swipe in them scrolls
+  // them, never the opening behind.
+  const inPanel = (e) => e.target.closest?.('.controls, .f-tool, .lp-place, .lp-specimen');
   window.addEventListener('wheel', (e) => {
     if (inPanel(e)) return;
     if (!e.deltaY || !steps_(Math.sign(e.deltaY))) { pushed = 0; return; }

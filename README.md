@@ -158,3 +158,5 @@ node tools/check/flows.mjs 390 844 1     # phone: card, menu, View, gallery, ess
 - **Writing page (web):** the title, line, card and list held in the middle of the screen.
 - **Index (web):** logos in one larger box, centred on one column, sized by eye (`markH`) so square marks and wordmarks read the same size; choosing Index morphs them in.
 - **Footer:** the studio's line above Inquire; "Fonts: Items Text, Times New Roman" in very small type at the very bottom.
+- **Location card and specimen card (phone):** a swipe inside them scrolls the card, not the opening behind it (`inPanel`), so the card of glyphs can be scrolled down to Continue.
+- **Footer line:** the studio's line runs the footer's full width, just above Inquire.

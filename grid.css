@@ -1974,3 +1974,7 @@ html.snap.work-stagger { scroll-snap-type: none; }
 /* The fonts used, in very small type at the very bottom of the footer. */
 .lp-foot-fonts { margin: clamp(0.8rem, 2vh, 1.4rem) 0 0; font-family: var(--font-title); font-size: 0.62rem; letter-spacing: 0.01em; color: var(--soft); }
 @media (max-width: 700px) { body .lp-foot-fonts { font-size: 0.6rem !important; } }
+
+/* The studio's line across the footer's full width, just above Inquire. */
+.lp-foot-about { max-width: none; width: 100%; margin-bottom: clamp(1.2rem, 3vh, 2rem); }
+.lp-foot-about + .lp-ask { margin-top: 0; }
