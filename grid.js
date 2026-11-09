@@ -4051,7 +4051,7 @@
     // Writing has its own shape, the dandelion; About grows the Native tree.
     if (page === 'writing') { main.innerHTML = topBar() + writingList(); readingRoom(); }
     else if (page === 'about') { main.innerHTML = topBar() + aboutView(); pageEmblem(0); makeFields().then(() => watchClients(main, true)); watchPlaces(); }
-    else if (page === 'media') main.innerHTML = topBar() + mediaView();
+    else if (page === 'media') { state.page = ''; return render(); }
     else if (page === 'contact') { main.innerHTML = topBar() + contactView(); drawSeal(); }
     else if (page.startsWith('writing:')) { main.innerHTML = topBar() + writingPiece(page.slice(8)); markK = -1; requestAnimationFrame(followSections); }
     else {
@@ -4345,7 +4345,7 @@
   // branch, the fern (as on About), the dandelion (as on Writing), maple
   // seeds, river stones.
   const g = (k) => `<span class="nav-g" data-g="${k}" aria-hidden="true"></span>`;
-  topNav.innerHTML = `<span class="lp-side"><a href="grid.html" data-page="" class="lp-home" aria-label="Native, home"><span class="nav-home" aria-hidden="true"></span></a><a href="#" data-to-work>${g(1)}Work</a><a href="#" data-page="about">${g(2)}About</a></span><span class="lp-side"><a href="writing.html" data-page="writing">${g(6)}Writing</a><a href="#" data-page="media">${g(4)}Media</a><a href="#" data-page="contact" class="lp-contact-web">${g(7)}Contact</a></span>`;
+  topNav.innerHTML = `<span class="lp-side"><a href="grid.html" data-page="" class="lp-home" aria-label="Native, home"><span class="nav-home" aria-hidden="true"></span></a><a href="#" data-to-work>${g(1)}Work</a><a href="#" data-page="about">${g(2)}About</a></span><span class="lp-side"><a href="writing.html" data-page="writing">${g(6)}Writing</a><a class="nav-soon" role="link" aria-disabled="true" tabindex="0" aria-describedby="nav-soon-media">${g(4)}Media<span class="soon-w" id="nav-soon-media">Coming soon</span></a><a href="#" data-page="contact" class="lp-contact-web">${g(7)}Contact</a></span>`;
   // On a phone the pages fold away behind one small glyph at the top right:
   // three lines, as a menu's mark, that keep turning into three reeds, three
   // twigs, three pods, three flat stones, three ripples, three willow leaves.

@@ -1926,3 +1926,13 @@ html.snap.work-stagger { scroll-snap-type: none; }
 /* Contact: the inquiry form on its own, on the page's margins, in the middle of the screen. */
 .ct-page { min-height: calc(100svh - 6rem); display: flex; flex-direction: column; justify-content: center; padding: clamp(5rem, 14vh, 9rem) var(--pad) clamp(3rem, 10vh, 6rem); }
 .ct-page .lp-ask { margin: 0; }
+
+/* Media, for now not a page: "Coming soon" appears underneath it when pointed at
+   (wide screens), and sits underneath it in the phone menu. */
+.lp-top a.nav-soon { position: relative; cursor: default; text-decoration-color: transparent !important; }
+.nav-soon .soon-w { position: absolute; left: 50%; top: 100%; translate: -50% 0; margin-top: 0.45rem; white-space: nowrap; font-size: 0.72rem; color: var(--soft); text-shadow: none; opacity: 0; transition: opacity 0.35s ease; pointer-events: none; }
+.nav-soon:hover .soon-w, .nav-soon:focus-visible .soon-w { opacity: 1; }
+@media (max-width: 700px) {
+  .menu-open .lp-top a.nav-soon { display: flex; flex-direction: column; align-items: inherit; }
+  .menu-open .nav-soon .soon-w { position: static; translate: none; margin-top: 0.3rem; opacity: 1; }
+}
