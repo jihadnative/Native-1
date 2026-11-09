@@ -184,6 +184,7 @@
     if (!say || (key === step && !again)) return;
     const was = sayKey(step);
     step = key;
+    markStepper();
     paint();
     main.querySelectorAll('[data-step]').forEach((el) => el.toggleAttribute('data-here', el.dataset.step === step));
     root.classList.toggle('at-work', step.startsWith('case:'));
@@ -4231,7 +4232,7 @@
   // Each person: their name, their role, and their bio, one paragraph or a
   // list of them ("Belief to come" where it isn't written yet).
   const TEAM = [
-    ['Jihad Esmail', 'Founder + Narrative Partner', [
+    ['Jihad Esmail', 'Founder', [
       'I believe that articulation is the first product. Your work must be downstream of your philosophy, your worldview, your ability to communicate what should be. I do not believe that work is neutral, that it exists simply to serve demand in the market – and if you believe that, your business will not survive.',
     ]],
     ['Tahreem Rehman', 'Creative Director', [
@@ -4261,7 +4262,7 @@
   }
   // What the studio does, in its two forms.
   const SERVICES = [
-    ['Writing', ['Narrative Strategy & Positioning', 'Manifestos', 'Annual Report', 'Naming']],
+    ['Writing', ['Narrative Strategy & Positioning', 'Manifestos', 'Annual Report', 'Naming', 'Product Marketing']],
     ['Design', ['Branding', 'Merchandise', 'Website Design', 'Book Design', 'Art Direction']],
   ];
   // The parts both the About page and the menu show, after the belief.
@@ -4274,7 +4275,7 @@
         <section><${tag}>Inquiries</${tag}><ul class="ab-mail">${INQUIRIES.map((m) => `<li><a href="mailto:${m}">${m}</a></li>`).join('')}</ul></section>`;
   // The four areas a visitor can ask about in the footer form, grouped from SERVICES.
   const INQ_AREAS = ['Narrative & Positioning', 'Annual Reports & Publications', 'Brand Identity', 'Websites'];
-  const INQUIRIES = ['tahreem@native.works', 'jihad@native.works'];
+  const INQUIRIES = ['jihad@native.works', 'tahreem@native.works'];
   // About: its own page laid out as Writing is, with its own shape at the
   // top; what the studio is (every sentence from the home page, in one
   // paragraph, to read again), who it has worked
@@ -4468,6 +4469,10 @@
   let stepping = false, pushed = 0, touchY = null;
   // Whether a scroll this way is one to make a sentence at a time (it is
   // among the sentences, and not off either end of them).
+  // The arrow up has nowhere to go from the first sentence.
+  function markStepper() {
+    document.querySelector('.lp-stepper [data-dir="-1"]')?.setAttribute('aria-disabled', String(step === 'line:0'));
+  }
   function steps_(dir) {
     if (state.page || folded || !step.startsWith('line:')) return null;
     const blocks = [...main.querySelectorAll('.lp-step:not(.lp-step-end)')], i = +step.slice(5);
@@ -4730,6 +4735,22 @@
   skip.type = 'button'; skip.className = 'lp-skip'; skip.textContent = 'Skip';
   skip.addEventListener('click', () => toWork());
   document.body.append(skip);
+  // Above Skip while the sentences play: an arrow up to the sentence before
+  // and one down to the next, instead of scrolling. Down from the last
+  // sentence goes on to the work.
+  const stepper = document.createElement('div');
+  stepper.className = 'lp-stepper'; stepper.setAttribute('role', 'group'); stepper.setAttribute('aria-label', 'Sentences');
+  const stepArrow = (d) => `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>`;
+  stepper.innerHTML = `<button type="button" data-dir="-1" aria-label="Previous">${stepArrow('M8 14V2M3.5 6.5 8 2l4.5 4.5')}</button><button type="button" data-dir="1" aria-label="Next">${stepArrow('M8 2v12M3.5 9.5 8 14l4.5-4.5')}</button>`;
+  stepper.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-dir]');
+    if (!b) return;
+    const dir = +b.dataset.dir;
+    if (steps_(dir)) nudge(dir, e);
+    else if (dir > 0 && !stepping) toWork();
+  });
+  document.body.append(stepper);
+  markStepper();
   const markView = () => viewSwitch.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === (state.work === 'index' ? 'index' : ''))));
   viewSwitch.addEventListener('click', (e) => {
     const b = e.target.closest('[data-view]');

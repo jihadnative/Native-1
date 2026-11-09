@@ -2027,3 +2027,15 @@ html.snap.work-stagger { scroll-snap-type: none; }
   .lp-back-wrap { display: block; margin: 2.4rem 0 3rem; text-align: center; }
   .lp-back { padding: 0.6rem 1rem; border: 0; background: none; color: var(--text); font-family: var(--font-title); font-size: 1rem; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; cursor: pointer; }
 }
+
+/* Above Skip while the sentences play: up to the sentence before, down to
+   the next. */
+.lp-stepper { position: fixed; left: 50%; bottom: calc(var(--pad) * 1.2 + 1.75rem); z-index: 30; translate: -50% 0; display: flex; opacity: 0; pointer-events: none; transition: opacity 0.6s ease; }
+.can-skip .lp-stepper { opacity: 1; pointer-events: auto; }
+.menu-open .lp-stepper, .asking .lp-stepper, .opened .lp-stepper { opacity: 0; pointer-events: none; }
+.lp-stepper button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; background: none; color: var(--soft); cursor: pointer; transition: color 0.4s ease, opacity 0.4s ease; }
+.lp-stepper button:hover, .lp-stepper button:focus-visible { color: var(--text); outline: none; }
+.lp-stepper button[aria-disabled="true"] { opacity: 0.3; cursor: default; color: var(--soft); }
+.lp-stepper svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; transition: translate 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+.lp-stepper [data-dir="-1"]:not([aria-disabled="true"]):hover svg { translate: 0 -2px; }
+.lp-stepper [data-dir="1"]:hover svg { translate: 0 2px; }
