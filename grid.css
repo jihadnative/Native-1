@@ -2178,3 +2178,18 @@ html.snap.work-stagger { scroll-snap-type: none; }
 .lp-place-in.growing { transition: width 0.62s cubic-bezier(0.22, 1, 0.36, 1), height 0.62s cubic-bezier(0.22, 1, 0.36, 1); }
 .lp-place-in.shown > .lp-place-say, .lp-place-in.shown > .lp-place-go, .lp-place-in.shown > button { animation: lp-place-fade 0.5s ease 0.04s both; }
 .lp-place-in.shown .lp-place-set li { animation-delay: calc(var(--i) * 90ms + 100ms); }
+
+/* The footer melts into whatever is above it on every page: its top fades
+   from clear into its own ground, so there is no hard edge. */
+.lp-footer, .bg-still .lp-footer { background: linear-gradient(to bottom, color-mix(in srgb, var(--e-paper) 0%, transparent) 0, var(--e-paper) clamp(7rem, 20vh, 13rem)); }
+
+/* Footer: "Inquire" and "Send" on one line, at the same height, a little
+   higher above the email line; the fish stays at the line's end. */
+.lp-ask-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: clamp(2rem, 6vh, 4rem); }
+.lp-ask-top .lp-ask-h { margin: 0 !important; }
+.lp-send-t { padding: 0; border: 0; background: none; color: var(--soft); font-family: var(--font-title); font-size: 0.85rem; cursor: pointer; transition: color 0.3s ease; }
+.lp-send-t:hover, .lp-ask-ready .lp-send-t { color: var(--text); }
+@media (max-width: 700px) { body .lp-send-t { font-size: 0.95rem !important; } .lp-ask-top { margin-bottom: 1.2rem; } }
+.lp-ask .lp-send-t { font-size: 0.85rem; color: var(--soft); }
+.lp-ask .lp-send-t:hover, .lp-ask-ready .lp-send-t { color: var(--text); }
+@media (max-width: 700px) { body .lp-ask .lp-send-t { font-size: 0.95rem !important; } }

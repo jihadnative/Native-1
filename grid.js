@@ -4246,7 +4246,7 @@
   // The footer, on every page: the studio's line, the one-line email (left out
   // on Contact, whose whole page is the inquiry form), the glyph and the
   // wordmark, and the fonts used.
-  const footerHTML = (email = true) => `<footer class="lp-footer">${email ? `<form class="lp-ask" novalidate><label class="lp-ask-h" for="lp-ask-email">Inquire</label><div class="lp-ask-line"><input id="lp-ask-email" type="email" name="email" autocomplete="email" placeholder="Your email" required spellcheck="false"><button type="submit" class="lp-seal lp-send" aria-label="Send"><span class="lp-send-w" aria-hidden="true">Send</span><canvas class="lp-seal-g" aria-hidden="true"></canvas></button></div></form>` : ''}<div class="lp-foot-logo" role="img" aria-label="Native"><div class="lp-glyph-info" role="tooltip" hidden></div><span class="lp-foot-name" aria-live="polite"></span><canvas class="lp-foot-tree" aria-hidden="true"></canvas><span class="lp-foot-word"></span></div><div class="lp-foot-base"><span></span><p class="lp-foot-fonts">Fonts: Items Text, Times New Roman</p><span></span></div></footer>`;
+  const footerHTML = (email = true) => `<footer class="lp-footer">${email ? `<form class="lp-ask" novalidate><div class="lp-ask-top"><label class="lp-ask-h" for="lp-ask-email">Inquire</label><button type="submit" class="lp-send-t">Send</button></div><div class="lp-ask-line"><input id="lp-ask-email" type="email" name="email" autocomplete="email" placeholder="Your email" required spellcheck="false"><button type="submit" class="lp-seal lp-send" aria-label="Send"><canvas class="lp-seal-g" aria-hidden="true"></canvas></button></div></form>` : ''}<div class="lp-foot-logo" role="img" aria-label="Native"><div class="lp-glyph-info" role="tooltip" hidden></div><span class="lp-foot-name" aria-live="polite"></span><canvas class="lp-foot-tree" aria-hidden="true"></canvas><span class="lp-foot-word"></span></div><div class="lp-foot-base"><span></span><p class="lp-foot-fonts">Fonts: Items Text, Times New Roman</p><span></span></div></footer>`;
   // The studio on X: its logo links there from the phone menu.
   const X_URL = 'https://x.com/nativestudio_';
   const X_MARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>';
@@ -5133,6 +5133,120 @@
   render();
   phone.addEventListener('change', () => { if (phone.matches && state.work !== 'index') { state.work = 'index'; render(); markView(); } });
   requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('still')));
+  // Preview only (?promo): a film of the location feature for posting, on a
+  // timeline that can be stepped frame by frame (window.promoFrame(t), for
+  // recording) or played (?promo alone). The tree fills the frame and becomes a
+  // white trillium; the camera pulls back to show it as one tile of a region's
+  // ten, under "Glyphs native to …"; the tiles turn region by region; at the
+  // end they return to the tree, the camera goes back in, and the wordmark.
+  if (new URLSearchParams(location.search).has('promo')) makeFields().then(async () => {
+    await document.fonts.ready;
+    const RS = ['greatLakes', 'pacificNW', 'desert', 'southAmerica', 'mediterranean', 'eastAsia', 'africa', 'australia'];
+    const sets = RS.map((r) => REGIONS[r][1].split(' ').map((n) => AT[n]));
+    const TREE = AT.tree;
+    ensureFields([TREE, ...sets.flat()]);
+    // Five tiles above a full-width title bar in the middle, five below.
+    const W = 1080, PAD = 60, GAP = 22, CELL = (W - 2 * PAD - 4 * GAP) / 5, BAR = Math.round(CELL * 0.62), TOPY = (W - (2 * CELL + BAR + 2 * GAP)) / 2, ROW2 = TOPY + CELL + GAP + BAR + GAP;
+    // The tiles: the title spans the first two cells of the top row; the
+    // glyphs fill the other ten. Grounds from the site's palette, never green.
+    const PAPER = '#e7eaf3', CARD = '#f4f6fa', INKC = '#0c0e11', HAZE = '#9aa6c4', SOFT = '#b5bccb', CLAY = '#1b2029';
+    // [column, row]: the trillium (the first glyph) in the middle of the top row.
+    const spots = [[2, 0], [0, 0], [1, 0], [3, 0], [4, 0], [0, 1], [1, 1], [2, 1], [3, 1], [4, 1]];
+    const grounds = [CARD, INKC, HAZE, PAPER, CLAY, SOFT, INKC, CARD, HAZE, CLAY];
+    const inkOn = (g) => (g === INKC || g === CLAY ? PAPER : INKC);
+    const HERO = 0; // the trillium's tile (whiteTrillium is the first Great Lakes glyph)
+    const stage = document.createElement('div');
+    stage.style.cssText = `position:fixed;left:0;top:0;width:${W}px;height:${W}px;z-index:9999;overflow:hidden;background:${INKC};font-family:var(--font-text)`;
+    const wall = document.createElement('div');
+    wall.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${W}px;transform-origin:0 0;will-change:transform`;
+    stage.append(wall);
+    const title = document.createElement('div');
+    title.style.cssText = `position:absolute;left:${PAD}px;top:${TOPY + CELL + GAP}px;width:${W - 2 * PAD}px;height:${BAR}px;background:${PAPER};color:${INKC};font-size:38px;line-height:1.15`;
+    const tA = document.createElement('span'), tB = document.createElement('span');
+    for (const t of [tA, tB]) { t.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 30px'; title.append(t); }
+    wall.append(title);
+    const tiles = spots.map(([cx, cy], k) => {
+      const d = document.createElement('div');
+      d.style.cssText = `position:absolute;left:${PAD + cx * (CELL + GAP)}px;top:${cy ? ROW2 : TOPY}px;width:${CELL}px;height:${CELL}px;background:${grounds[k]};display:grid;place-items:center`;
+      const cv = document.createElement('canvas'); const size = CELL * 0.74;
+      cv.style.cssText = `width:${size}px;height:${size}px;display:block`;
+      d.append(cv); wall.append(d);
+      return { d, cv, ink: inkOn(grounds[k]), S: k === HERO ? 2.6 : 1.3 };
+    });
+    // The tree at rest is the logo itself (the drawn tree softens when this
+    // large); it is laid exactly over the drawn tree, found from its ink, and
+    // the two hand over while the tree changes.
+    const heroTile = tiles[HERO];
+    drawMorphHi(heroTile.cv, TREE, TREE, 0, INKC, heroTile.S);
+    const box = (() => { const c = heroTile.cv.getContext('2d'), w = heroTile.cv.width, d = c.getImageData(0, 0, w, w).data; let x0 = w, y0 = w, x1 = 0, y1 = 0; for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 100) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } return [x0 / w, y0 / w, (x1 + 1) / w, (y1 + 1) / w]; })();
+    heroTile.key = '';
+    const logo = document.createElement('div');
+    const cs = CELL * 0.74, co = (CELL - cs) / 2;
+    logo.style.cssText = `position:absolute;left:${co + box[0] * cs}px;top:${co + box[1] * cs}px;width:${(box[2] - box[0]) * cs}px;height:${(box[3] - box[1]) * cs}px;background:${INKC};-webkit-mask:url(assets/brand/native-logo-trim.png) left center/auto 100% no-repeat, var(--fleck) 0 0/64px repeat;-webkit-mask-composite:source-in;mask:url(assets/brand/native-logo-trim.png) left center/auto 100% no-repeat, var(--fleck) 0 0/64px repeat;mask-composite:intersect;clip-path:inset(2px);transform-origin:${(0.5 - box[0]) / (box[2] - box[0]) * 100}% ${(0.5 - box[1]) / (box[3] - box[1]) * 100}%`;
+    heroTile.d.style.position = 'absolute'; heroTile.d.append(logo);
+    // The end: the wordmark under the tree, on the paper.
+    const word = document.createElement('div');
+    word.style.cssText = `position:absolute;left:50%;top:${W * 0.7}px;width:${W * 0.46}px;height:${W * 0.12}px;translate:-50% 0;background:${INKC};-webkit-mask:url(assets/brand/native-wordmark-foot.png) center/contain no-repeat;mask:url(assets/brand/native-wordmark-foot.png) center/contain no-repeat;opacity:0`;
+    stage.append(word);
+    document.body.append(stage);
+    const ease = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+    const io = (x) => { x = Math.min(1, Math.max(0, x)); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+    const seg = (t, a, b) => (t - a) / (b - a);
+    // The camera: scale s about the hero tile so that, at its closest, the
+    // tile fills the frame.
+    const hx = PAD + spots[HERO][0] * (CELL + GAP), hy = spots[HERO][1] ? ROW2 : TOPY, FULL = W / CELL;
+    // The hero tile's centre slides from the middle of the frame (z = 1) to
+    // its place in the wall (z = 0) as the scale eases between them.
+    const camera = (z) => { const s2 = 1 + (FULL - 1) * z, cx = hx + CELL / 2, cy = hy + CELL / 2; const tx = cx + (W / 2 - cx) * z - s2 * cx, ty = cy + (W / 2 - cy) * z - s2 * cy; wall.style.transform = `translate(${tx}px,${ty}px) scale(${s2})`; };
+    const HOLD = 1.6, TURN = 1.0, STEP = 2.6, R0 = 4.8;
+    const END_T = R0 + (RS.length - 1) * STEP + HOLD + 4.8;
+    window.promoLength = END_T;
+    let lastTitle = '';
+    const say = (a, b, u) => { const ta = `Glyphs native to ${REGIONS[RS[a]][0]}`, tb = `Glyphs native to ${REGIONS[RS[b]][0]}`; if (tA.textContent !== ta) tA.textContent = ta; if (tB.textContent !== tb) tB.textContent = tb; tA.style.opacity = 1 - ease(u / 0.5); tB.style.opacity = a === b ? 0 : ease((u - 0.42) / 0.5); };
+    window.promoFrame = (t) => {
+      // 1) the tree fills the frame, and turns into the trillium.
+      // 2) the camera pulls back from 3.0s to 4.8s.
+      // 3) region by region, each tile turns to the next region's glyph.
+      // 4) back to the tree, the camera goes in, the wordmark comes.
+      const lastStart = R0 + (RS.length - 1) * STEP, toTree0 = lastStart + HOLD, inStart = toTree0 + 1.3;
+      let zoom = t < 3.0 ? 1 : t < R0 ? 1 - io(seg(t, 3.0, R0)) : t < inStart ? 0 : io(seg(t, inStart, inStart + 1.8));
+      camera(zoom);
+      stage.style.background = INKC;
+      title.style.opacity = t < 3.4 ? 0 : t < inStart ? ease(seg(t, 3.4, 4.4)) : 1 - ease(seg(t, inStart, inStart + 0.6));
+      tiles.forEach((tl, k) => {
+        const d = tl.d, other = k !== HERO;
+        d.style.opacity = other ? (t < 3.0 ? 0 : t < inStart + 0.4 ? ease(seg(t, 3.0, 3.8)) : 1 - ease(seg(t, inStart + 0.4, inStart + 1.2))) : 1;
+        let a, b, u;
+        if (t < R0) { if (k === HERO) { a = TREE; b = sets[0][k]; u = io(seg(t, 1.5, 3.0)); } else { a = b = sets[0][k]; u = 0; } }
+        else if (t < toTree0) {
+          const r = Math.min(RS.length - 1, Math.floor((t - R0) / STEP)), local = t - R0 - r * STEP;
+          a = sets[r][k];
+          if (r < RS.length - 1 && local > HOLD) { b = sets[r + 1][k]; u = io(seg(local - HOLD - k * 0.05, 0, TURN - 0.1)); } else { b = a; u = 0; }
+        } else { a = sets[RS.length - 1][k]; b = TREE; u = io(seg(t - toTree0 - k * 0.04, 0, 1.0)); }
+        const key = a + ':' + b + ':' + u.toFixed(3) + ':' + tl.ink;
+        if (tl.key !== key) { tl.key = key; drawMorphHi(tl.cv, a, b, u, tl.ink, tl.S); }
+      });
+      // The hero tile is paper at the start and the end, its glyph in ink.
+      const hero = tiles[HERO];
+      hero.d.style.background = PAPER; hero.ink = INKC;
+      // The title text, crossing from region to region.
+      if (t >= R0 && t < toTree0) { const r = Math.min(RS.length - 1, Math.floor((t - R0) / STEP)), local = t - R0 - r * STEP; say(r, r < RS.length - 1 && local > HOLD ? r + 1 : r, r < RS.length - 1 && local > HOLD ? seg(local, HOLD, HOLD + TURN) : 0); }
+      else say(t < R0 ? 0 : RS.length - 1, t < R0 ? 0 : RS.length - 1, 0);
+      // The opening: everything but the hero tile is out of frame anyway; the
+      // tree fades up from the paper.
+      const treeOut = ease(seg(t, 1.45, 1.75)), treeBack = ease(seg(t, toTree0 + 1.05, toTree0 + 1.35));
+      const logoOn = t < 3 ? (1 - treeOut) * ease(t / 0.9) : treeBack;
+      logo.style.opacity = logoOn;
+      hero.cv.style.opacity = t < 3 ? treeOut : 1 - treeBack;
+      // The close: the wordmark under the tree, the tree drawn a little higher.
+      const wordIn = ease(seg(t, inStart + 1.6, inStart + 2.4));
+      word.style.opacity = wordIn;
+      hero.cv.style.transform = logo.style.transform = `translateY(${-wordIn * CELL * 0.1}px) scale(${1 - wordIn * 0.18})`;
+    };
+    window.promoFrame(0);
+    if (new URLSearchParams(location.search).get('promo') !== 'record') { const t0 = performance.now(); const go = (now) => { window.promoFrame(((now - t0) / 1000) % END_T); requestAnimationFrame(go); }; requestAnimationFrame(go); }
+    window.promoReady = true;
+  });
   // Preview only (?glyphsheet=tree,mapleLeaf,...): the named glyphs side by
   // side at the vagueness asked for, to compare.
   const sheetOf = new URLSearchParams(location.search).get('glyphsheet');

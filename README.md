@@ -197,3 +197,6 @@ node tools/check/flows.mjs 390 844 1     # phone: card, menu, View, gallery, ess
 - **Footer glyph morph:** drawn at a size matched to how large it shows and the screen's sharpness (not the full 728px), so it morphs at a steady 60fps on a phone.
 - **Phone menu:** everything a little higher.
 - **Location card, Allow:** the question fades out (0.2s) while the place is looked up, then the card eases to the list's size as the title and glyphs come in with it (overlapping, about 0.75s in all, never empty).
+- **`?promo` (preview only):** a film of the location feature for posting (the tree becomes a white trillium, the camera pulls back to a region's ten tiles under "Glyphs native to …", the tiles turn region by region through eight regions, then back to the tree and the wordmark); `?promo=record` with `window.promoFrame(t)` steps it for recording. The marketing films are in ~/Documents/Native Files/marketing.
+- **Footer:** its top fades from clear into its ground, so it melts into whatever page sits above it; "Inquire" and "Send" share one line above the email line (`.lp-ask-top`), the fish at the line's end.
+- **Article navigation:** long section labels shortened to their opening words in the nav only (Apps Like Songs, The Age of Agency); the headings in the articles keep their full titles. The banner photo is out of A Philosophy of Business.
