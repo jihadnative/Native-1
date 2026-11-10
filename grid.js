@@ -368,15 +368,24 @@
   // study enters the bottom of the screen, 1 once it reaches the top, and
   // back down as the last one leaves. Eased toward each frame so a wheel
   // jump still reads as a glide.
-  let riseAt = 0, riseTo = 0, riseRaf = 0, leaveAt = 0, leaveTo = 0;
+  let riseAt = 0, riseTo = 0, riseRaf = 0, leaveAt = 0, leaveTo = 0, workIn = false;
   // Once the work has been reached, the opening sentences fold away behind
   // it, so scrolling back up stops at the work; the first sentence and a
   // "Read from the start" link sit above it to play them again. Skip, along
   // the bottom during the sentences, folds them and goes straight to the work.
+  // Case study pictures fade in as each one arrives (grid.css hides them until
+  // then); ones already loaded show at once.
+  const PIC_SEL = '.lp-gallery img, .lp-essay-figs img';
+  const picIn = (img) => { if (img.complete) img.classList.add('in'); };
+  const picDone = (e) => { if (e.target.tagName === 'IMG' && e.target.matches(PIC_SEL)) e.target.classList.add('in'); };
+  document.addEventListener('load', picDone, true); document.addEventListener('error', picDone, true);
+  new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1) (n.matches(PIC_SEL) ? [n] : n.querySelectorAll(PIC_SEL)).forEach(picIn); }))).observe(document.body, { childList: true, subtree: true });
+  document.querySelectorAll(PIC_SEL).forEach(picIn);
   let folded = false, markBelievers = null;
   function fold() {
     if (folded) return;
-    const fl = main.querySelector('.st-cols, .lp-float, .lp-index'), before = fl ? fl.getBoundingClientRect().top : 0;
+    // hold the first piece of work still, not its box (whose padding changes)
+    const box = main.querySelector('.st-cols, .lp-float, .lp-index'), fl = box ? box.querySelector('.lp-row, .st-item') || box : null, before = fl ? fl.getBoundingClientRect().top : 0;
     folded = true;
     root.classList.add('folded');
     requestAnimationFrame(() => markBelievers?.());
@@ -400,10 +409,13 @@
   }
   function rise() {
     const fl = main.querySelectorAll('.st-cols, .lp-float, .lp-index');
-    if (state.page || !fl.length) { riseTo = 0; } else {
+    if (state.page || !fl.length) { riseTo = 0; workIn = false; } else {
       const vh = innerHeight, a = fl[0].getBoundingClientRect();
       const c = (x) => Math.min(1, Math.max(0, x));
       const up = c((vh - a.top) / (vh * 0.75));
+      // Skip and its arrows go before the first piece of work comes up under them.
+      const first = fl[0].querySelector('.lp-row, .st-item');
+      workIn = !!first && first.getBoundingClientRect().top < vh * 1.15;
       if (!folded && a.top <= vh * 0.25 && !root.classList.contains('gliding')) { fold(); return rise(); }
       // Once the work has come, the opening wash stays gone to the end.
       const u = up;
@@ -429,6 +441,7 @@
     if (hx) { const r = hx.getBoundingClientRect(), off = 20 - r.top, fade = innerHeight; band = Math.max(0, Math.min(1, off / fade, (r.height - off) / fade)); navDark = band > 0.5; }
     root.style.setProperty('--band', band.toFixed(3));
     root.classList.toggle('nav-dark', navDark);
+    if (workIn) root.classList.remove('can-skip');
     if (!riseRaf) riseRaf = requestAnimationFrame(function go() {
       riseAt += (riseTo - riseAt) * 0.12;
       if (Math.abs(riseTo - riseAt) < 0.001) riseAt = riseTo;
@@ -437,7 +450,7 @@
       root.style.setProperty('--rise', riseAt.toFixed(4));
       root.style.setProperty('--leave', leaveAt.toFixed(4));
       root.classList.toggle('work-near', riseAt > 0.5 && leaveAt < 0.5);
-      root.classList.toggle('can-skip', !state.page && !folded && riseAt < 0.5);
+      root.classList.toggle('can-skip', !state.page && !folded && riseAt < 0.5 && !workIn);
       riseRaf = riseAt === riseTo && leaveAt === leaveTo ? 0 : requestAnimationFrame(go);
     });
   }
@@ -4441,7 +4454,7 @@
     if (state.page && main.querySelector('.lp-footer')) { watchFoot(); if (state.page !== 'contact') drawSeal(); }
     // On the home page the scroll comes to rest on each sentence in turn.
     root.classList.toggle('snap', !page);
-    root.classList.toggle('can-skip', !page && !folded && riseAt < 0.5);
+    root.classList.toggle('can-skip', !page && !folded && riseAt < 0.5 && !workIn);
     // emblem=fill: the morphing shape fills the whole first column, to compare.
     root.classList.toggle('emblem-fill', state.emblem === 'fill');
     // The shape and the words are held small at the top; hero=middle holds
@@ -5176,7 +5189,10 @@
   // white trillium; the camera pulls back to show it as one tile of a region's
   // ten, under "Glyphs native to …"; the tiles turn region by region; at the
   // end they return to the tree, the camera goes back in, and the wordmark.
-  if (new URLSearchParams(location.search).has('promo') && !/b|c/.test(new URLSearchParams(location.search).get('promo'))) makeFields().then(async () => {
+  // Which film (?promo=a..h, or record-a..h to step it for recording; ?promo alone is a).
+  const PROMO = (() => { const v = new URLSearchParams(location.search).get('promo'); return v === null ? null : (v.replace(/^record-?/, '') || 'a'); })();
+  const PROMO_REC = /record/.test(new URLSearchParams(location.search).get('promo') || '');
+  if (PROMO === 'a') makeFields().then(async () => {
     await document.fonts.ready;
     const RS = ['greatLakes', 'pacificNW', 'desert', 'southAmerica', 'mediterranean', 'eastAsia', 'africa', 'australia'];
     const sets = RS.map((r) => REGIONS[r][1].split(' ').map((n) => AT[n]));
@@ -5280,7 +5296,7 @@
       word.style.opacity = 0;   // (no wordmark: the film ends on the tree)
     };
     window.promoFrame(0);
-    if (new URLSearchParams(location.search).get('promo') !== 'record') { const t0 = performance.now(); const go = (now) => { window.promoFrame(((now - t0) / 1000) % END_T); requestAnimationFrame(go); }; requestAnimationFrame(go); }
+    if (!PROMO_REC) { const t0 = performance.now(); const go = (now) => { window.promoFrame(((now - t0) / 1000) % END_T); requestAnimationFrame(go); }; requestAnimationFrame(go); }
     window.promoReady = true;
   });
   // Preview only (?promo=b, ?promo=record-b): a second film, a field guide.
@@ -5288,7 +5304,7 @@
   // common and Latin names under it and the region above, three from each
   // region, with the region's ten in a strip along the foot; then the tree
   // and the wordmark.
-  if (/b/.test(new URLSearchParams(location.search).get('promo') || '')) makeFields().then(async () => {
+  if (PROMO === 'b') makeFields().then(async () => {
     await document.fonts.ready;
     const RS = ['greatLakes', 'pacificNW', 'desert', 'mediterranean', 'eastAsia', 'australia'];
     const sets = RS.map((r) => REGIONS[r][1].split(' ').map((n) => AT[n]));
@@ -5391,7 +5407,7 @@
   // page of paper and one glyph in its ink, changing slowly from the tree
   // through two of each region's species and back to the tree; the only
   // words, the region's name, small at the top in the middle.
-  if (/c/.test(new URLSearchParams(location.search).get('promo') || '')) makeFields().then(async () => {
+  if (PROMO === 'c') makeFields().then(async () => {
     await document.fonts.ready;
     const RS = ['greatLakes', 'pacificNW', 'desert', 'mediterranean', 'eastAsia', 'australia'];
     const PICK = [[0, 8], [0, 7], [0, 9], [5, 8], [3, 8], [2, 9]];
@@ -5487,6 +5503,168 @@
   // Preview only (?fields): a glyph's shape field by name, for tracing it
   // to a vector outline (window.nativeField(name) -> [size, values]).
   if (new URLSearchParams(location.search).has('fields')) makeFields().then(() => { window.nativeField = (n) => { const k = AT[n]; if (k === undefined) return null; ensureFields([k]); return [ER, Array.from(fields[k], (v) => Math.round(v * 100) / 100)]; }; window.nativeFieldsReady = true; });
+  // Preview only: five more films (?promo=d..h; record-d..h to step them).
+  // d: where are you (the sun round the world, each region's glyph and its
+  // time at one moment); e: one species and its specimen card (&species=);
+  // f: the tree becomes everything; g: an article's pull quote (&n=); h: the
+  // opening sentences under the tree.
+  if (PROMO && 'defghi'.includes(PROMO)) makeFields().then(async () => {
+    await document.fonts.ready;
+    const Q = new URLSearchParams(location.search);
+    const PAPER = '#e7eaf3', INKC = '#0c0e11', SOFTC = '#3a4353';
+    const SIZES = { d: [1080, 1350], e: [1080, 1080], f: [1080, 1080], g: [1080, 1350], h: [1920, 1080], i: [1920, 1080] };
+    const [W, H] = SIZES[PROMO];
+    const ease = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+    const io = (x) => { x = Math.min(1, Math.max(0, x)); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+    const seg = (t, a, b) => (t - a) / (b - a);
+    const stage = document.createElement('div');
+    stage.style.cssText = `position:fixed;left:0;top:0;width:${W}px;height:${H}px;z-index:9999;overflow:hidden;background:${PAPER};color:${INKC}`;
+    document.body.append(stage);
+    const el = (css, text = '') => { const d = document.createElement('div'); d.style.cssText = css; if (text) d.textContent = text; stage.append(d); return d; };
+    const canvas = (x, y, sz) => { const c = document.createElement('canvas'); c.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${sz}px;height:${sz}px`; stage.append(c); return c; };
+    // the exact logo laid over the drawn tree in a canvas
+    const logoOver = (cv, x, y, sz) => {
+      drawMorphHi(cv, AT.tree, AT.tree, 0, INKC, 2.6);
+      const c = cv.getContext('2d'), w = cv.width, d = c.getImageData(0, 0, w, w).data; let x0 = w, y0 = w, x1 = 0, y1 = 0;
+      for (let yy = 0; yy < w; yy++) for (let xx = 0; xx < w; xx++) if (d[(yy * w + xx) * 4 + 3] > 100) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
+      cv.key = '';
+      // the logo itself, laid exactly over the drawn tree
+      const ew = (x1 + 1 - x0) / w * sz, eh = (y1 + 1 - y0) / w * sz;
+      const box = el(`position:absolute;left:${x + x0 / w * sz}px;top:${y + y0 / w * sz}px;width:${ew}px;height:${eh}px;background:${INKC};opacity:0`);
+      box.style.cssText += `;-webkit-mask:url(assets/brand/native-logo-trim.png) left center/auto 100% no-repeat, var(--fleck) 0 0/64px repeat;-webkit-mask-composite:source-in;mask:url(assets/brand/native-logo-trim.png) left center/auto 100% no-repeat, var(--fleck) 0 0/64px repeat;mask-composite:intersect;clip-path:inset(2px)`;
+      return box;
+    };
+    const draw = (cv, a, b, u, S = 2.6) => { const k = a + ':' + b + ':' + u.toFixed(3); if (cv.key !== k) { cv.key = k; drawMorphHi(cv, a, b, u, INKC, S); } };
+    // letters written in one after another
+    const letters = (box, text) => { box.innerHTML = [...text].map((ch) => `<span>${ch === ' ' ? ' ' : esc(ch)}</span>`).join(''); return [...box.children]; };
+    const writeIn = (spans, t, start, per = 0.014, fade = 0.6) => spans.forEach((sp, i) => { sp.style.opacity = ease(seg(t, start + i * per, start + i * per + fade)); });
+    const cap = (n) => n.charAt(0).toUpperCase() + n.slice(1);
+    const TREE_IMG = Promise.resolve();
+    let frame = null, END = 10;
+
+    if (PROMO === 'd') {
+      // the sun round the world: east to west, one moment, each place's time
+      const STOPS = [['newZealand', 'Pacific/Auckland'], ['australia', 'Australia/Sydney'], ['eastAsia', 'Asia/Tokyo'], ['southeastAsia', 'Asia/Singapore'], ['southAsia', 'Asia/Kolkata'], ['middleEast', 'Asia/Dubai'], ['africa', 'Africa/Nairobi'], ['mediterranean', 'Europe/Rome'], ['northernEurope', 'Europe/London'], ['southAmerica', 'America/Sao_Paulo'], ['greatLakes', 'America/Toronto'], ['desert', 'America/Mexico_City'], ['california', 'America/Los_Angeles'], ['pacificNW', 'America/Vancouver'], ['pacific', 'Pacific/Honolulu']];
+      const ks = STOPS.map(([r]) => AT[REGIONS[r][1].split(' ')[0]]);
+      ensureFields([AT.tree, ...ks]);
+      const G = 600, gx = (W - G) / 2, gy = 300;
+      const cv = canvas(gx, gy, G);
+      const nA = el(`position:absolute;left:0;right:0;top:170px;text-align:center;font-family:var(--font-text);font-size:38px;color:${SOFTC}`), nB = el(nA.style.cssText);
+      const tA = el(`position:absolute;left:0;right:0;top:${gy + G + 70}px;text-align:center;font-family:var(--font-title);font-size:64px;font-variant-numeric:tabular-nums`), tB = el(tA.style.cssText);
+      const BASE = Date.UTC(2026, 10, 10, 18, 0, 0);
+      const fmt = (tz, t) => new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit' }).format(new Date(BASE + t * 60000));
+      const HOLD = 0.55, MORPH = 0.55, STEP = HOLD + MORPH, T0 = 0.6;
+      END = T0 + STOPS.length * STEP + 0.6;
+      frame = (t) => {
+        const i = Math.min(STOPS.length - 1, Math.max(0, Math.floor((t - T0) / STEP))), local = t - T0 - i * STEP, next = Math.min(STOPS.length - 1, i + 1);
+        const u = i < STOPS.length - 1 && local > HOLD ? io(seg(local, HOLD, STEP)) : 0;
+        draw(cv, ks[i], ks[next], u);
+        const showIn = ease(seg(t, 0, 0.5));
+        cv.style.opacity = showIn;
+        nA.textContent = cap(REGIONS[STOPS[i][0]][0]); nB.textContent = cap(REGIONS[STOPS[next][0]][0]);
+        tA.textContent = fmt(STOPS[i][1], t); tB.textContent = fmt(STOPS[next][1], t);
+        const outA = u > 0 ? ease(seg(u, 0.05, 0.45)) : 0, inB = u > 0 ? ease(seg(u, 0.55, 0.95)) : 0;
+        nA.style.opacity = tA.style.opacity = showIn * (1 - outA); nB.style.opacity = tB.style.opacity = showIn * inB;
+      };
+    } else if (PROMO === 'e') {
+      // one species: the glyph comes in, then its specimen card fills in
+      const key = Q.get('species') || 'whiteTrillium', k = AT[key];
+      ensureFields([k]);
+      const G = 470, cv = canvas((W - G) / 2, 80, G);
+      const note = NOTES[key] || '', m = /^([^:]+):/.exec(note);
+      const cells = [['Family', SPECIMEN[key]], ['Scientific name', SPECIMEN_SCI[key] || (m ? m[1].replace(/\s*\([^)]*\)\s*$/, '').trim() : '')], ['Common name', plantName(key)]];
+      if (SPECIMEN_LOCAL[key]) cells.push(['Local name', SPECIMEN_LOCAL[key]]);
+      const RW = 900, rx = (W - RW) / 2, cw = RW / cells.length, ry = 600;
+      el(`position:absolute;left:${rx}px;top:${ry}px;width:${RW}px;height:1px;background:color-mix(in srgb, ${INKC} 22%, transparent)`).classList.add('rule');
+      el(`position:absolute;left:${rx}px;top:${ry + 118}px;width:${RW}px;height:1px;background:color-mix(in srgb, ${INKC} 22%, transparent)`).classList.add('rule');
+      const parts = cells.map(([h, v], i) => { const box = el(`position:absolute;left:${rx + i * cw}px;top:${ry + 22}px;width:${cw}px;text-align:center;font-family:var(--font-title)`); box.innerHTML = `<div style="font-size:20px;color:${SOFTC}">${esc(h)}</div><div style="font-size:30px;margin-top:12px">${esc(v)}</div>`; return box; });
+      const desc = el(`position:absolute;left:${(W - 820) / 2}px;top:${ry + 160}px;width:820px;text-align:center;font-family:var(--font-text);font-size:25px;line-height:1.55;color:${SOFTC}`, SPECIMEN_DESC[key] || '');
+      const rules = [...stage.querySelectorAll('.rule')];
+      END = 10;
+      frame = (t) => {
+        draw(cv, k, k, 0);
+        const g = ease(seg(t, 0.2, 1.8));
+        cv.style.opacity = g; cv.style.transform = `translateY(${(1 - g) * 18}px) scale(${0.9 + g * 0.1})`;
+        rules.forEach((r) => { r.style.transform = `scaleX(${ease(seg(t, 2.0, 2.9))})`; });
+        parts.forEach((p, i) => { const u = ease(seg(t, 2.3 + i * 0.35, 3.0 + i * 0.35)); p.style.opacity = u; p.style.transform = `translateY(${(1 - u) * 8}px)`; });
+        const du = ease(seg(t, 4.2, 5.2)); desc.style.opacity = du; desc.style.transform = `translateY(${(1 - du) * 8}px)`;
+      };
+    } else if (PROMO === 'f') {
+      // the tree becomes everything: a glyph from every region, quickly, and back
+      const picks = Object.keys(REGIONS).map((r) => AT[REGIONS[r][1].split(' ')[0]]).concat([AT.sugarMapleKeys, AT.kookaburra]);
+      ensureFields([AT.tree, ...picks]);
+      const G = 480, x = (W - G) / 2, y = (H - G) / 2, cv = canvas(x, y, G), logo = logoOver(cv, x, y, G);
+      const seq = [AT.tree, ...picks, AT.tree], HOLD = 0.13, MORPH = 0.3, STEP = HOLD + MORPH, T0 = 1.3;
+      END = T0 + (seq.length - 1) * STEP + 1.6;
+      frame = (t) => {
+        const i = Math.min(seq.length - 1, Math.max(0, Math.floor((t - T0) / STEP))), local = t - T0 - i * STEP;
+        const a = seq[i], b = seq[Math.min(seq.length - 1, i + 1)], u = t < T0 || i >= seq.length - 1 ? 0 : io(seg(local, 0, MORPH));
+        draw(cv, t < T0 ? AT.tree : a, t < T0 ? AT.tree : b, u);
+        const endAt = T0 + (seq.length - 2) * STEP + MORPH;
+        const lo = Math.max(ease(t / 0.8) * (1 - ease(seg(t, T0 - 0.05, T0 + 0.1))), ease(seg(t, endAt, endAt + 0.25)));
+        logo.style.opacity = lo; cv.style.opacity = t < T0 ? 0 : 1 - ease(seg(t, endAt, endAt + 0.25));
+      };
+    } else if (PROMO === 'g') {
+      // an article's pull quote, written in under its glyph, then its title
+      const n = +(Q.get('n') || 0), P = WRITING.pieces.filter((w) => w.quote), w = P[n % P.length];
+      const WG = WRITING_GLYPHS.greatLakes.split(' ').map((x) => AT[x]), k = WG[WRITING.pieces.indexOf(w) % WG.length];
+      ensureFields([k]);
+      const G = 300, cv = canvas((W - G) / 2, 150, G);
+      const qb = el(`position:absolute;left:${(W - 880) / 2}px;top:520px;width:880px;text-align:center;font-family:var(--font-title);font-size:58px;line-height:1.16`);
+      const spans = letters(qb, `“${w.quote}”`);
+      const tb = el(`position:absolute;left:0;right:0;top:${520 + qb.offsetHeight + 70}px;text-align:center;font-family:var(--font-text);font-size:28px`, w.title);
+      const bb = el(`position:absolute;left:0;right:0;top:${520 + qb.offsetHeight + 116}px;text-align:center;font-family:var(--font-text);font-size:22px;color:${SOFTC}`, w.byline.replace(/^by /, ''));
+      END = 2.4 + spans.length * 0.022 + 3.6;
+      frame = (t) => {
+        draw(cv, k, k, 0); const g = ease(seg(t, 0.1, 1.2)); cv.style.opacity = g; cv.style.transform = `scale(${0.92 + g * 0.08})`;
+        writeIn(spans, t, 1.0, 0.022, 0.55);
+        const e = 1.0 + spans.length * 0.022 + 0.4;
+        tb.style.opacity = ease(seg(t, e, e + 0.6)); bb.style.opacity = ease(seg(t, e + 0.2, e + 0.8));
+      };
+    } else if (PROMO === 'h') {
+      // the opening: each sentence written in under the tree, read, and away
+      const G = 190, x = (W - G) / 2, y = 250, cv = canvas(x, y, G), logo = logoOver(cv, x, y, G);
+      const lines = LINES.map((ln) => { const b = el(`position:absolute;left:${(W - 1180) / 2}px;top:520px;width:1180px;text-align:center;font-family:var(--font-title);font-size:46px;line-height:1.3`); return { b, spans: letters(b, ln), len: ln.length }; });
+      const times = []; let at = 1.4;
+      lines.forEach((L) => { const write = L.len * 0.011 + 0.75, read = 1.1 + L.len * 0.026; times.push([at, at + write + read]); at += write + read + 0.55; });
+      END = at + 1.2;
+      frame = (t) => {
+        logo.style.opacity = ease(t / 1.0); cv.style.opacity = 0;
+        lines.forEach((L, i) => { const [s0, s1] = times[i]; const on = t >= s0 - 0.01 && t < s1 + 0.6; L.b.style.display = on ? 'block' : 'none'; if (!on) return; writeIn(L.spans, t, s0, 0.011, 0.75); L.b.style.opacity = 1 - ease(seg(t, s1, s1 + 0.5)); });
+      };
+    } else if (PROMO === 'i') {
+      // the opening at its own pace, the tree morphing into a new glyph at
+      // each sentence and back to the tree for the last
+      const G = 190, x = (W - G) / 2, y = 250, cv = canvas(x, y, G), logo = logoOver(cv, x, y, G);
+      const names = ['whiteTrillium', 'sugarMaple', 'monarch', 'whitePine', 'lakeTroutTrue'];
+      const seq = LINES.map((_, i) => (i === 0 || i === LINES.length - 1 ? AT.tree : AT[names[(i - 1) % names.length]]));
+      ensureFields([AT.tree, ...seq]);
+      const lines = LINES.map((ln) => { const b = el(`position:absolute;left:${(W - 1180) / 2}px;top:520px;width:1180px;text-align:center;font-family:var(--font-title);font-size:46px;line-height:1.3`); return { b, spans: letters(b, ln), len: ln.length }; });
+      const times = []; let at = 1.4;
+      lines.forEach((L) => { const write = L.len * 0.0085 + 0.55, read = 1.1 + L.len * 0.026; times.push([at, at + write + read]); at += write + read + 0.55; });
+      END = at + 1.2;
+      const MORPH = 0.4;
+      frame = (t) => {
+        // which glyph, and the morph to the next as one sentence hands to the next
+        let a = seq[0], b = seq[0], u = 0;
+        for (let i = 0; i < lines.length; i++) {
+          const m0 = times[i][1] + 0.1;
+          if (t >= times[i][0] - 0.01) { a = b = seq[i]; u = 0; }
+          if (i < lines.length - 1 && t >= m0 && t < m0 + MORPH) { a = seq[i]; b = seq[i + 1]; u = io(seg(t, m0, m0 + MORPH)); }
+        }
+        draw(cv, a, b, u);
+        const isTree = a === AT.tree && b === AT.tree;
+        logo.style.opacity = isTree ? ease(t / 1.0) : 0; cv.style.opacity = isTree ? 0 : 1;
+        lines.forEach((L, i) => { const [s0, s1] = times[i]; const on = t >= s0 - 0.01 && t < s1 + 0.6; L.b.style.display = on ? 'block' : 'none'; if (!on) return; writeIn(L.spans, t, s0, 0.0085, 0.55); L.b.style.opacity = 1 - ease(seg(t, s1, s1 + 0.5)); });
+      };
+    }
+    window.promoLength = END;
+    window.promoFrame = frame;
+    await TREE_IMG; await new Promise((r) => setTimeout(r, 200));
+    frame(0);
+    if (!PROMO_REC) { const t0 = performance.now(); const go = (now) => { frame(((now - t0) / 1000) % END); requestAnimationFrame(go); }; requestAnimationFrame(go); }
+    window.promoReady = true;
+  });
   // Preview only (?glyphsheet=tree,mapleLeaf,...): the named glyphs side by
   // side at the vagueness asked for, to compare.
   const sheetOf = new URLSearchParams(location.search).get('glyphsheet');

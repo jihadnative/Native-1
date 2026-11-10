@@ -2226,3 +2226,13 @@ html.snap.work-stagger { scroll-snap-type: none; }
 .lp-place-ghost.out { opacity: 0; }
 .lp-place-in.shown > .lp-place-say, .lp-place-in.shown > .lp-place-go, .lp-place-in.shown > button { animation: lp-place-fade 0.45s ease 0.15s both; }
 .lp-place-in.shown .lp-place-set li { animation-delay: calc(var(--i) * 50ms + 120ms); }
+
+/* Case study pictures fade in as they arrive rather than popping in. */
+.lp-gallery img, .lp-essay-figs img { transition: opacity 0.5s ease; }
+.lp-gallery img:not(.in), .lp-essay-figs img:not(.in) { opacity: 0; }
+
+/* Where the opening folds away, the tree and first sentence above the work
+   fade in rather than appearing at once. */
+.folded .lp-fold { animation: fold-in 0.8s ease both; }
+@keyframes fold-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .folded .lp-fold { animation: none; } }

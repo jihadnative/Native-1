@@ -50,7 +50,8 @@ All in `grid.js` unless noted.
 - **Opening sentences:** `LINES` near the top. The About page shows the same sentences in three paragraphs, set from the left in a narrow column.
   - **Skip** sits along the bottom while they play and goes straight to the work.
   - **The arrows** just above Skip go to the sentence before and the next one without scrolling (`.lp-stepper` in `grid.js`); down from the last sentence goes on to the work.
-  - Once the work is reached (or skipped to), the sentences **fold away** (`fold()` in `grid.js`): scrolling back up stops at the work, with the first sentence and a "Read from the start" link above it (`unfold()`).
+  - Once the work is reached (or skipped to), the sentences **fold away** (`fold()` in `grid.js`): scrolling back up stops at the work, with the first sentence and a "Read from the start" link above it (`unfold()`). The fold holds the first piece of work exactly where it was on screen, and the tree and first sentence above it fade in. Skip and its arrows leave before the first piece of work comes up under them (`workIn`).
+  - **Case study pictures** fade in as each one loads instead of popping in (`.in`, set in `grid.js`).
 - **Case studies:** on the home page in three columns from the same top: each picture centred in its column, under it the company's logo (for the picture cases), its name on a line of its own and the description under that, the written ones as their covers, with no card or border, the mark, line and title glowing softly and a Read at the foot (`st-cols` in `grid.js`; on a phone, the index). The `work` JSON in `grid.html`. Each entry has `slug`, `name`, `line`, `pics` (`src`, `w`, `h`, `alt`), and optionally `url` and `urlLabel`. `"hidden": true` hides one (Behold is hidden).
   - Cover picture on the home page: `COVER` (the index into `pics`).
   - Case colours, only used with `#bg=change`: `CASE_COLOURS`.
