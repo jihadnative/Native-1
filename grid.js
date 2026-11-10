@@ -3379,6 +3379,9 @@
         for (let i = 0; i < ER * ER; i++) sd[i] = Math.sqrt(out[i]) - Math.sqrt(inn[i]);
         return sd;
       };
+      // Preview only (?fields): a glyph drawn straight from its strokes at any
+      // size, in solid ink on clear, for exporting (window.nativeDrawHi).
+      if (new URLSearchParams(location.search).has('fields')) window.nativeDrawHi = (n, size = 2048) => { const k = AT[n]; if (k === undefined) return null; const cv = document.createElement('canvas'); cv.width = cv.height = size; const g = cv.getContext('2d'); g.setTransform(size / 100, 0, 0, size / 100, 0, 0); g.fillStyle = '#000'; EMBLEMS[k](g, logo); return cv.toDataURL('image/png'); };
       // Worked out only for the shapes in use: the site's own, and the
       // viewer's own plants once they have chosen to see them.
       fields = [];
@@ -3532,6 +3535,7 @@
   }
   let dBuf = null, tBuf = null;
   function drawMorph(cv, i, j, t, g = 1) {
+    cv.lastDraw = ['m', [cv, i, j, t, g]];
     const e = t * t * (3 - 2 * t);
     if (cv.width !== ER) { cv.width = cv.height = ER; }
     const c = cv.getContext('2d');
@@ -3576,6 +3580,7 @@
   // a more wavering outline and more of the ink broken by speckle.
   const VAGUE = Math.max(0, Math.min(6, +(new URLSearchParams(location.search).get('vague') || 0)));
   function drawMorphHi(cv, i, j, t, colour, S = 2.6) {
+    if (!cv.redrawing) cv.lastDraw = ['h', [cv, i, j, t, colour, S]];
     const W = Math.round(ER * S), e = t * t * (3 - 2 * t);
     if (cv.width !== W) { cv.width = cv.height = W; cv.img = null; }
     const c = cv.getContext('2d');
@@ -3896,6 +3901,7 @@
     return entry.ready;
   }
   function drawMark(cv, F, p) {
+    cv.lastDraw = ['k', [cv, F, p]];
     if (cv.width !== MW) { cv.width = MW; cv.height = MH; }
     const c = cv.getContext('2d'), img = buffer(c, MW, MH), px = img.data, rest = 1 - p, carry = rest * 10;
     for (let y = 0, n = 0, q = 3; y < MH; y++) for (let x = 0; x < MW; x++, n++, q += 4) {
@@ -5061,6 +5067,8 @@
     paint();
     // The tree drawn once where the opening folded away takes the new colours too.
     if (typeof folded !== 'undefined' && folded) drawFoldTree();
+    // So does the large tree on the About page, drawn once as the page opens.
+    { const pe = main.querySelector('.pg-emblem'); if (pe) makeFields().then(() => { if (pe.isConnected) drawMorph(pe, 0, 0, 0, 1); }); }
     // The home page's client logos in the band's own ink (cream over the dark
     // band in light mode, dark over the light band in dark mode).
     document.querySelectorAll('.lp-client-morph[data-slot]').forEach((cv) => { cv.dataset.ink = CREAM; });
@@ -5097,7 +5105,23 @@
   modeBtn.innerHTML = '<span class="nav-mode" aria-hidden="true"></span>'; markMode();
   // The switch is instant, the whole page at once: colour fades are held off
   // for the moment of the change.
-  modeBtn.addEventListener('click', () => { root.classList.add('mode-snap'); MODE = MODE === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('native-mode', MODE); } catch {} markMode(); applyMode(); markGlyph(); requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('mode-snap'))); });
+  // Every glyph drawn once and left (a tree, a mark, a place, a card) is
+  // drawn again at once in the new mode: the same shape, its colour swapped
+  // for the new mode's matching one, so nothing keeps the old mode's ink.
+  const NAMED_INKS = () => { const cs = getComputedStyle(root); return { ink: ink(), glyph: GLYPH_GREEN, cream: CREAM, inkc: INK, nav: (cs.getPropertyValue('--e-nav') || '').trim(), text: (root.style.getPropertyValue('--text') || '').trim() }; };
+  function redrawAll(before) {
+    inkAt = -1;
+    const after = NAMED_INKS();
+    document.querySelectorAll('canvas').forEach((cv) => {
+      const d = cv.lastDraw; if (!d || !cv.isConnected) return;
+      try {
+        if (d[0] === 'm') drawMorph(...d[1]);
+        else if (d[0] === 'k') drawMark(...d[1]);
+        else { const a = d[1].slice(); const k = Object.keys(before).find((n) => before[n] && before[n] === a[4]); if (k) a[4] = after[k]; cv.key = ''; cv.redrawing = true; drawMorphHi(...a); cv.redrawing = false; cv.lastDraw = ['h', a]; }
+      } catch {}
+    });
+  }
+  modeBtn.addEventListener('click', () => { root.classList.add('mode-snap'); const before = NAMED_INKS(); MODE = MODE === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('native-mode', MODE); } catch {} markMode(); applyMode(); markGlyph(); redrawAll(before); requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('mode-snap'))); });
   // It sits at the top, just before where the visitor is and the time.
   topNav.querySelector('.lp-mid').prepend(modeBtn);
   // The button shows the sun in light mode and a crescent moon in dark.
@@ -5454,6 +5478,9 @@
     if (!/record/.test(new URLSearchParams(location.search).get('promo'))) { const t0 = performance.now(); const go = (now) => { window.promoFrame(((now - t0) / 1000) % END_T); requestAnimationFrame(go); }; requestAnimationFrame(go); }
     window.promoReady = true;
   });
+  // Preview only (?fields): a glyph's shape field by name, for tracing it
+  // to a vector outline (window.nativeField(name) -> [size, values]).
+  if (new URLSearchParams(location.search).has('fields')) makeFields().then(() => { window.nativeField = (n) => { const k = AT[n]; if (k === undefined) return null; ensureFields([k]); return [ER, Array.from(fields[k], (v) => Math.round(v * 100) / 100)]; }; window.nativeFieldsReady = true; });
   // Preview only (?glyphsheet=tree,mapleLeaf,...): the named glyphs side by
   // side at the vagueness asked for, to compare.
   const sheetOf = new URLSearchParams(location.search).get('glyphsheet');
@@ -5462,7 +5489,9 @@
     ensureFields(ks);
     const box = document.createElement('div');
     box.style.cssText = 'position:fixed;inset:0;z-index:999;display:flex;gap:2vw;align-items:center;justify-content:center;background:var(--e-paper)';
-    ks.forEach((k) => { const cv = document.createElement('canvas'); cv.style.width = '15vw'; box.append(cv); drawMorphHi(cv, k, k, 0, GLYPH_GREEN, 2.6); });
+    // (?glyphsize= draws them larger, for exporting.)
+    const gs = +new URLSearchParams(location.search).get('glyphsize') || 2.6;
+    ks.forEach((k) => { const cv = document.createElement('canvas'); cv.style.width = '15vw'; cv.dataset.key = Object.keys(AT).find((n) => AT[n] === k) || ''; box.append(cv); drawMorphHi(cv, k, k, 0, GLYPH_GREEN, gs); });
     document.body.append(box);
   });
 })();

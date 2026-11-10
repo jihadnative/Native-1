@@ -207,3 +207,5 @@ node tools/check/flows.mjs 390 844 1     # phone: card, menu, View, gallery, ess
 - **`?promo=b` (preview only):** a second film, a field guide: the location pop-up and Allow, then one glyph at a time with its common and Latin names, three from each of six regions, the region's ten in a strip. Both films end on the tree.
 - **Footer glyph name (web):** a little higher, clear of the tallest glyphs.
 - **`?promo=c` (preview only):** a third film, quiet: a tall page, one glyph changing slowly from the tree through two of each of six regions' species and back; halfway the camera pulls back to the whole sheet of every region's ten, then goes back in; the region's name alone at the top.
+- **Glyph switching:** every glyph drawn once and left (trees, marks, place glyphs, cards) remembers how it was drawn and is redrawn at once when the mode changes, its colour swapped for the new mode's (`lastDraw`, `redrawAll`), so nothing keeps the old mode's ink anywhere.
+- **Exporting glyphs (preview only):** `?fields` gives `window.nativeDrawHi(name, size)` (a glyph from its own strokes, any size) and `window.nativeField(name)`; `?glyphsheet=…&glyphsize=` draws a sheet larger.
