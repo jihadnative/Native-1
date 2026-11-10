@@ -172,3 +172,13 @@ node tools/check/flows.mjs 390 844 1     # phone: card, menu, View, gallery, ess
 - **Contact:** a link to Jihad's booking page, https://cal.com/jihadesmail (`CONTACT_URL`), opening in a new tab; there is no Contact page any more (`#page=contact` goes there too). The footer keeps its one-line email.
 - **Arrows above Skip (Jihad's stepper):** drawn as glyphs, the leaf of broadleaf arrowhead (Sagittaria latifolia), up and turned down, speckled like the other glyphs, worn as a mask in the button's colour (`arrowLeaf`).
 - **Footer glyph:** each glyph, once settled, is slid so the foot of its ink meets the foot of the wordmark (`--sit`, set from the canvas's lowest ink).
+- **Footer glyph, steady:** the canvas never moves; each frame its ink is shifted within it so its foot stays on the wordmark's foot through every change (`cv.afterDraw` in the footer, called by `cycleGlyph` after each draw). Replaces the slide.
+- **X:** the X logo links to https://x.com/nativestudio_ (`X_URL`), at the right of the footer's last row (fonts in the middle) and under Contact in the phone menu.
+- **Find your believers (phone):** a bordered rectangle the width of the screen at the bottom, shown on the home page only once the opening is passed or skipped (on other pages once the visitor scrolls), linking to `CONTACT_URL`; hidden while the menu, a case or a card is open; cream over the dark client band.
+- **Clients (phone):** dispersed in four staggered rows of 3, 2, 3, 2, evenly spaced inside the screen (`SCATTER`'s phone positions).
+- **Phone glyphs:** no glow filter on any canvas on phones, in either mode (iPhone Safari can leave a filtered canvas blank, such as the tree at the top).
+- **Footer glyph name (phone):** a little smaller.
+- **Opening:** seven stops; the last is "We believe that philosophy is the final moat. Our goal is to help you bring that philosophy to life, and help your believers find you." ("Our goal is to help you find your believers." is gone, from About's last paragraph too).
+- **Footer glyph:** its lowest ink found each frame from thin strips at the bottom of the canvas, the canvas set by a transform so the foot stays on the wordmark (no pixels redrawn, smooth on phones).
+- **Client logos:** each slot held by its top so a longer name grows down; phones keep room for three lines.
+- **Phone footer:** room under it for "Find your believers", which stays on to the very bottom.

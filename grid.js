@@ -14,10 +14,8 @@
     // The design form says what design can mean in the same breath.
     'We also help teams bring that culture to life through design. That can mean a new brand identity, making a magazine, developing a new creative campaign, or coordinating storytelling across video and events.',
     'We only work with companies with strong convictions on what the future should become.',
-    'We believe that philosophy is the final moat.',
-    'Our goal is to help you bring that philosophy to life, and help your believers find you.',
     // The last, held in the middle while the case studies pass.
-    'Our goal is to help you find your believers.',
+    'We believe that philosophy is the final moat. Our goal is to help you bring that philosophy to life, and help your believers find you.',
   ];
   // The two forms the work takes: under "Our work takes two forms." (which
   // stays, with its shape), writing comes in below on the left and then
@@ -261,7 +259,8 @@
       if (!cv.isConnected || !seen || !fields) { raf = 0; return; }
       const C = list || cycle(), per = GLYPH_HOLD + GLYPH_MORPH, u = Math.max(0, now - t0), n = start + Math.floor(u / per), k = C[n % C.length], w = (u % per) - GLYPH_HOLD;
       const t = w > 0 ? w / GLYPH_MORPH : 0;
-      if (t > 0 || cv.k !== k) { if (!fields[k] || !fields[C[(n + 1) % C.length]]) ensureFields([k, C[(n + 1) % C.length]]); drawMorphHi(cv, k, C[(n + 1) % C.length], t, typeof colour === 'function' ? colour() : colour, S); cv.k = t > 0 ? -1 : k; }
+      if (t > 0 || cv.k !== k) { if (!fields[k] || !fields[C[(n + 1) % C.length]]) ensureFields([k, C[(n + 1) % C.length]]); drawMorphHi(cv, k, C[(n + 1) % C.length], t, typeof colour === 'function' ? colour() : colour, S); cv.k = t > 0 ? -1 : k; cv.afterDraw?.(); }
+      if (cv.pinAgain) { cv.pinAgain = false; cv.afterDraw?.(); }
       const cur = t > 0 ? -1 : k;
       if (cur !== cv.lastShown) { cv.lastShown = cur; cv.onShape?.(cur, C[(n + 1) % C.length]); }
       raf = requestAnimationFrame(tick);
@@ -302,24 +301,33 @@
         label.classList.remove('on'); void label.offsetWidth; label.classList.add('on');
       };
       // Each glyph's ink ends at a different height (a stem, a seed, a leaf
-      // tip), so once it has settled it is slid up or down until the foot of
-      // its ink sits on the foot of the wordmark beside it.
+      // tip). As each frame is drawn, its lowest ink is found (reading thin
+      // strips up from the bottom, so only a sliver of the canvas is read) and
+      // the canvas is set, by a transform, so that point sits on the foot of
+      // the wordmark beside it: the glyph's foot never moves, through every
+      // change, and nothing is redrawn to do it.
       const word = main.querySelector('.lp-foot-word');
-      const settle = () => {
-        if (!cv.isConnected || !word || !cv.width) return;
-        let d; try { d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; } catch { return; }
-        let last = -1;
-        for (let y = cv.height - 1; y >= 0 && last < 0; y--) { let n = 0; for (let x = 0; x < cv.width; x++) if (d[(y * cv.width + x) * 4 + 3] > 50 && ++n > 1) { last = y; break; } }
-        if (last < 0) return;
-        const r = cv.getBoundingClientRect(), now = parseFloat(cv.style.getPropertyValue('--sit')) || 0;
-        const inkFoot = r.top - now + (last + 1) / cv.height * r.height;
-        // (The wordmark's image has a thin clear strip under its letters.)
-        const w = word.getBoundingClientRect();
-        cv.style.setProperty('--sit', (w.bottom - w.height * 0.028 - inkFoot).toFixed(1) + 'px');
+      const lowestInk = () => {
+        const c = cv.getContext('2d', { willReadFrequently: true }), W = cv.width, B = 12;
+        for (let y0 = cv.height - B; y0 > -B; y0 -= B) {
+          const y = Math.max(0, y0), h = Math.min(B, cv.height - y); let d; try { d = c.getImageData(0, y, W, h).data; } catch { return -1; }
+          for (let r = h - 1; r >= 0; r--) { let n = 0; for (let x = 0; x < W; x++) if (d[(r * W + x) * 4 + 3] > 50 && ++n > 1) return y + r; }
+        }
+        return -1;
       };
+      let lift = 0;
+      cv.afterDraw = () => {
+        if (!word || !cv.isConnected || !cv.width) return;
+        const low = lowestInk(); if (low < 0) return;
+        const r = cv.getBoundingClientRect(), w = word.getBoundingClientRect();
+        // (The wordmark's image has a thin clear strip under its letters.)
+        const top = r.top - lift, want = w.bottom - w.height * 0.028;
+        lift = Math.round((want - (top + (low + 1) / cv.height * r.height)) * 10) / 10;
+        cv.style.translate = `0 ${lift}px`;
+      };
+      addEventListener('resize', () => { cv.pinAgain = true; });
       cv.onShape = (k, next) => {
         held = k === -1 ? next : k;
-        if (k !== -1) requestAnimationFrame(() => requestAnimationFrame(settle));
         if (!label) return;
         if (k === -1) write(next);
         else write(k);
@@ -373,12 +381,13 @@
   // it, so scrolling back up stops at the work; the first sentence and a
   // "Read from the start" link sit above it to play them again. Skip, along
   // the bottom during the sentences, folds them and goes straight to the work.
-  let folded = false;
+  let folded = false, markBelievers = null;
   function fold() {
     if (folded) return;
     const fl = main.querySelector('.st-cols, .lp-float, .lp-index'), before = fl ? fl.getBoundingClientRect().top : 0;
     folded = true;
     root.classList.add('folded');
+    requestAnimationFrame(() => markBelievers?.());
     drawFoldTree();
     step = `line:${LINES.length - 1}`;
     if (fl) window.scrollTo(0, window.scrollY + fl.getBoundingClientRect().top - before);
@@ -3831,7 +3840,8 @@
   };
   // Where the client logos sit, loosely scattered: [x, y] on a wide screen
   // and [x, y] on a phone, in percent of their field.
-  const SCATTER = [[17, 9, 20, 6], [48, 2, 64, 9], [79, 10, 86, 25], [3, 45, 38, 25], [33, 40, 14, 45], [63, 49, 62, 43], [94, 42, 88, 61], [19, 82, 36, 64], [49, 92, 16, 85], [80, 80, 64, 87]];
+  // [x, y] on wide screens; [mx, my] on a phone: four staggered rows of 3, 2, 3, 2, evenly spaced.
+  const SCATTER = [[17, 9, 18, 7], [48, 2, 50, 7], [79, 10, 82, 7], [3, 45, 34, 32], [33, 40, 66, 32], [63, 49, 18, 57], [94, 42, 50, 57], [19, 82, 82, 57], [49, 92, 34, 82], [80, 80, 66, 82]];
   // Everyone in "Companies we've worked with", in the studio's own order
   // (any without a mark above are drawn as their names).
   const CLIENTS = [
@@ -4238,7 +4248,10 @@
   // The footer, on every page: the studio's line, the one-line email (left out
   // on Contact, whose whole page is the inquiry form), the glyph and the
   // wordmark, and the fonts used.
-  const footerHTML = (email = true) => `<footer class="lp-footer">${email ? `<form class="lp-ask" novalidate><label class="lp-ask-h" for="lp-ask-email">Inquire</label><div class="lp-ask-line"><input id="lp-ask-email" type="email" name="email" autocomplete="email" placeholder="Your email" required spellcheck="false"><button type="submit" class="lp-seal lp-send" aria-label="Send"><span class="lp-send-w" aria-hidden="true">Send</span><canvas class="lp-seal-g" aria-hidden="true"></canvas></button></div></form>` : ''}<div class="lp-foot-logo" role="img" aria-label="Native"><div class="lp-glyph-info" role="tooltip" hidden></div><span class="lp-foot-name" aria-live="polite"></span><canvas class="lp-foot-tree" aria-hidden="true"></canvas><span class="lp-foot-word"></span></div><p class="lp-foot-fonts">Fonts: Items Text, Times New Roman</p></footer>`;
+  const footerHTML = (email = true) => `<footer class="lp-footer">${email ? `<form class="lp-ask" novalidate><label class="lp-ask-h" for="lp-ask-email">Inquire</label><div class="lp-ask-line"><input id="lp-ask-email" type="email" name="email" autocomplete="email" placeholder="Your email" required spellcheck="false"><button type="submit" class="lp-seal lp-send" aria-label="Send"><span class="lp-send-w" aria-hidden="true">Send</span><canvas class="lp-seal-g" aria-hidden="true"></canvas></button></div></form>` : ''}<div class="lp-foot-logo" role="img" aria-label="Native"><div class="lp-glyph-info" role="tooltip" hidden></div><span class="lp-foot-name" aria-live="polite"></span><canvas class="lp-foot-tree" aria-hidden="true"></canvas><span class="lp-foot-word"></span></div><div class="lp-foot-base"><span></span><p class="lp-foot-fonts">Fonts: Items Text, Times New Roman</p><a class="lp-foot-x" href="${X_URL}" target="_blank" rel="noopener" aria-label="Native on X">${X_MARK}</a></div></footer>`;
+  // The studio on X: its logo links there, in the footer and in the phone menu.
+  const X_URL = 'https://x.com/nativestudio_';
+  const X_MARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>';
   // Contact: Jihad's booking page (no Contact page of its own).
   const CONTACT_URL = 'https://cal.com/jihadesmail';
   // The inquiry form: the whole of the Contact page (the home footer keeps the one-line email).
@@ -4708,7 +4721,7 @@
   // branch, the fern (as on About), the dandelion (as on Writing), maple
   // seeds, river stones.
   const g = (k) => `<span class="nav-g" data-g="${k}" aria-hidden="true"></span>`;
-  topNav.innerHTML = `<span class="lp-side"><a href="grid.html" data-page="" class="lp-home" aria-label="Native, home"><span class="nav-home" aria-hidden="true"></span></a><a href="#" data-to-work>${g(1)}Work</a><a href="#" data-page="about">${g(2)}About</a></span><span class="lp-side"><a href="writing.html" data-page="writing">${g(6)}Writing</a><a class="nav-soon" role="link" aria-disabled="true" tabindex="0" aria-describedby="nav-soon-media">${g(4)}Media<span class="soon-w" id="nav-soon-media">Coming soon</span></a><a href="${CONTACT_URL}" target="_blank" rel="noopener" class="lp-contact-web">${g(7)}Contact</a></span>`;
+  topNav.innerHTML = `<span class="lp-side"><a href="grid.html" data-page="" class="lp-home" aria-label="Native, home"><span class="nav-home" aria-hidden="true"></span></a><a href="#" data-to-work>${g(1)}Work</a><a href="#" data-page="about">${g(2)}About</a></span><span class="lp-side"><a href="writing.html" data-page="writing">${g(6)}Writing</a><a class="nav-soon" role="link" aria-disabled="true" tabindex="0" aria-describedby="nav-soon-media">${g(4)}Media<span class="soon-w" id="nav-soon-media">Coming soon</span></a><a href="${CONTACT_URL}" target="_blank" rel="noopener" class="lp-contact-web">${g(7)}Contact</a><a href="${X_URL}" target="_blank" rel="noopener" class="lp-x-m" aria-label="Native on X">${X_MARK}</a></span>`;
   // On a phone the pages fold away behind one small glyph at the top right:
   // three lines, as a menu's mark, that keep turning into three reeds, three
   // twigs, three pods, three flat stones, three ripples, three willow leaves.
@@ -4787,6 +4800,16 @@
     else if (dir > 0 && !stepping) toWork();
   });
   document.body.append(stepper);
+  // On a phone, a small square floating at the bottom right once the visitor
+  // scrolls: "Find your believers", to Jihad's booking page.
+  const believers = document.createElement('a');
+  believers.className = 'lp-believers'; believers.href = CONTACT_URL; believers.target = '_blank'; believers.rel = 'noopener';
+  believers.textContent = 'Find your believers';
+  document.body.append(believers);
+  // On the home page only once the opening is behind the visitor (scrolled
+  // past or skipped, when it folds away); on the other pages once they scroll.
+  markBelievers = () => root.classList.toggle('show-believers', scrollY > innerHeight * 0.4 && (!!state.page || folded));
+  addEventListener('scroll', markBelievers, { passive: true }); markBelievers();
   markStepper();
   const markView = () => viewSwitch.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === (state.work === 'index' ? 'index' : ''))));
   viewSwitch.addEventListener('click', (e) => {
