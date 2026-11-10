@@ -185,3 +185,9 @@ node tools/check/flows.mjs 390 844 1     # phone: card, menu, View, gallery, ess
 - **Loading:** grid.html sets the visitor's light or dark mode and the Glacier colours in its head, before anything is drawn, so a slow load shows the right ground from the first frame (no white, black or green, no fade into the palette); the colour tool panel starts hidden.
 - **Footer glyph:** set in one place (placed once, so where most glyphs end meets the wordmark's foot); it never moves as the glyphs change.
 - **Find your believers (phone):** steps away once the footer comes into view; the X logo is only in the phone menu.
+- **Light / dark switch:** instant and whole-page (`mode-snap` holds the colour fades off for the moment of the change); a return visit's dark mode is set as a class only, so switching back to light clears it everywhere at once.
+- **Client band:** in both modes (light: the page shades into a dark band, cream logos; dark: into a light band, dark logos).
+- **Find your believers (phone):** filled in the contrasting colour of where it sits (dark on light ground, light on dark, the band included).
+- **About:** the client logos a little further below their title.
+- **Written cases:** text still to come waits faintly in place (20% of the text colour) and fills in as it is reached.
+- **Opening:** letters write in a little quicker (11ms apart, 0.75s each). Footer glyph names a touch smaller. Skip hides while a case or the menu is open.

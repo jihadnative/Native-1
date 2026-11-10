@@ -1953,8 +1953,7 @@ html.snap.work-stagger { scroll-snap-type: none; }
 /* Client logos: in light mode the page shades into the dark band and the logos
    are cream over it; in dark mode there is no band, the logos sit on the page's
    own ground in its light ink. */
-.dark .lp-hex, .dark.bg-still .lp-hex { background: none; --text: inherit; --soft: inherit; }
-.dark .lp-scatter .lp-hex .lp-slot-name, .dark .lp-scattered .lp-slot-name { color: var(--soft); }
+/* (Dark mode now has its band too: the page shades into a light band, logos dark over it.) */
 
 /* The studio's line, back in the footer above Inquire. */
 .lp-foot-about { max-width: 33.6rem; margin: 0 0 clamp(2.4rem, 7vh, 4.4rem); font-family: var(--font-title); font-size: clamp(1.15rem, 1rem + 0.45vw, 1.45rem); line-height: 1.35; color: var(--text); text-wrap: pretty; }
@@ -2117,3 +2116,29 @@ html.snap.work-stagger { scroll-snap-type: none; }
 }
 /* The X logo lives only in the phone menu now. */
 .lp-foot-x { display: none; }
+
+/* The name over the footer glyph a touch smaller, web and phone. */
+.lp-foot-name { font-size: 0.78rem; }
+@media (max-width: 700px) { body .lp-foot-name { font-size: 0.56rem !important; } }
+
+/* The opening's words write in a little quicker. */
+.lp-line.writing span { animation-duration: 0.75s; animation-delay: calc(var(--c, 0) * 11ms); }
+
+/* Switching light / dark: everything changes at once, no fades. */
+:root.mode-snap, .mode-snap *, .mode-snap *::before, .mode-snap *::after { transition: none !important; }
+
+/* About: the group of client logos sits a little further below its title, web and phone. */
+.ab-clients .ab-row { margin-top: clamp(1.6rem, 4vh, 2.6rem); }
+
+/* "Find your believers" (phone) in the contrasting colour of where it sits:
+   dark on a light ground, light on a dark ground (the client band included). */
+@media (max-width: 700px) {
+  .lp-believers { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .nav-dark .lp-believers { background: var(--e-cream); color: var(--e-clay); border-color: var(--e-cream); }
+}
+
+/* Written cases: the text still to come waits faintly in place, so it is
+   clear there is more, and fills in as it is reached. */
+.lp-essay p:not(.in), .lp-essay h3:not(.in), .lp-essay .lp-essay-source:not(.in) a { color: color-mix(in srgb, var(--text) 20%, var(--bg)); }
+/* Skip steps away while a case or the menu is open. */
+.opened .lp-skip, .menu-open .lp-skip { opacity: 0; pointer-events: none; }

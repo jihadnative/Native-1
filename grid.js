@@ -215,7 +215,7 @@
       // the paragraph changes instead, as the tree did.
       el.innerHTML = state.flow === 'para-tree' ? `${chars(LINES[i], true)} ` : `${chars(LINES[i], true)} <canvas class="pl-mark" aria-hidden="true"></canvas> `;
       p.append(el);
-      if (state.flow !== 'para-tree') growIn(el.querySelector('canvas'), mainShape(i, LINES.length), LINES[i].length * 14);
+      if (state.flow !== 'para-tree') growIn(el.querySelector('canvas'), mainShape(i, LINES.length), LINES[i].length * 11);
     }
     requestAnimationFrame(() => [...p.children].forEach((el, i) => el.classList.toggle('now', i === v)));
     // At the very end the earlier sentences fade away and the last one glides
@@ -416,7 +416,7 @@
     root.classList.toggle('at-foot', !!ft && !state.page && (ft.getBoundingClientRect().top < 40 || ft.getBoundingClientRect().bottom < innerHeight + 4));
     // Over the dark of the client band (light mode only; dark mode has no
     // band), the pages along the top turn a glowing white.
-    const hx = !state.page && !root.classList.contains('dark') && main.querySelector('.lp-hex');
+    const hx = !state.page && main.querySelector('.lp-hex');
     let navDark = false;
     if (hx) { const r = hx.getBoundingClientRect(), off = 20 - r.top, fade = innerHeight; navDark = off > fade * 0.5 && off < r.height - fade * 0.5; }
     root.classList.toggle('nav-dark', navDark);
@@ -4086,7 +4086,7 @@
       // Ten places scattered loosely over the dark, not in rows: each changing
       // from one company into another. Each place has a spot on a wide screen
       // (x, y) and one on a phone (mx, my), in percent of the field.
-      SCATTER.map(([x, y, mx, my], k) => `<div class="lp-slot" style="--x:${x};--y:${y};--mx:${mx};--my:${my}"><canvas class="lp-client-morph" data-slot="${k}"${root.classList.contains('dark') ? '' : ` data-ink="${CREAM}"`} aria-hidden="true"></canvas><span class="lp-slot-name">${esc(CLIENTS[k].name)}</span></div>`).join('')
+      SCATTER.map(([x, y, mx, my], k) => `<div class="lp-slot" style="--x:${x};--y:${y};--mx:${mx};--my:${my}"><canvas class="lp-client-morph" data-slot="${k}" data-ink="${CREAM}" aria-hidden="true"></canvas><span class="lp-slot-name">${esc(CLIENTS[k].name)}</span></div>`).join('')
     }</div></section>` + footerHTML();
   }
 
@@ -4645,7 +4645,7 @@
     // An essay's paragraphs come up out of the page colour as they scroll in.
     const essay = o.querySelector('.lp-essay');
     if (essay) {
-      const seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { root: essay.closest('.lp-shown'), rootMargin: '0px 0px -12% 0px' });
+      const seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { root: essay.closest('.lp-shown'), rootMargin: '0px 0px -6% 0px' });
       essay.querySelectorAll('p, h3, figure').forEach((el) => seen.observe(el));
     }
   }
@@ -5023,7 +5023,6 @@
   let lightPal = null;
   function applyMode() {
     root.classList.toggle('dark', MODE === 'dark');
-    if (MODE === 'dark') root.classList.remove('nav-dark');   // no band to turn over in dark mode
     applyPalette(MODE === 'dark' ? darkOf(lightPal) : lightPal, MODE === 'dark');
   }
   function applyPalette(pal, dark) {
@@ -5033,9 +5032,9 @@
     [, STILL_BG, INK, INK_SOFT, , GLYPH_GREEN, , CREAM] = pal; COPPER = pal[11] ? (pal[11] === 'glaze' || pal[11] === 'wing' ? pal[11] : 'copper') : false;
     inkAt = -1;
     paint();
-    // The home page's client logos: cream over the dark band in light mode;
-    // in dark mode no band, so the page's light ink (ink()).
-    document.querySelectorAll('.lp-client-morph[data-slot]').forEach((cv) => { if (dark) delete cv.dataset.ink; else cv.dataset.ink = CREAM; });
+    // The home page's client logos in the band's own ink (cream over the dark
+    // band in light mode, dark over the light band in dark mode).
+    document.querySelectorAll('.lp-client-morph[data-slot]').forEach((cv) => { cv.dataset.ink = CREAM; });
     if (typeof repaintPlace === 'function') repaintPlace();
     if (!dark) try { localStorage.setItem('native-palette', JSON.stringify(lightPal)); } catch {}
   }
@@ -5067,7 +5066,9 @@
   modeBtn.type = 'button'; modeBtn.className = 'lp-mode';
   const markMode = () => { modeBtn.setAttribute('aria-label', MODE === 'dark' ? 'Light mode' : 'Dark mode'); modeBtn.setAttribute('aria-pressed', String(MODE === 'dark')); };
   modeBtn.innerHTML = '<span class="nav-mode" aria-hidden="true"></span>'; markMode();
-  modeBtn.addEventListener('click', () => { MODE = MODE === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('native-mode', MODE); } catch {} markMode(); applyMode(); markGlyph(); });
+  // The switch is instant, the whole page at once: colour fades are held off
+  // for the moment of the change.
+  modeBtn.addEventListener('click', () => { root.classList.add('mode-snap'); MODE = MODE === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('native-mode', MODE); } catch {} markMode(); applyMode(); markGlyph(); requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('mode-snap'))); });
   // It sits at the top, just before where the visitor is and the time.
   topNav.querySelector('.lp-mid').prepend(modeBtn);
   // The button shows the sun in light mode and a crescent moon in dark.
