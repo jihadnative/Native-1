@@ -301,8 +301,25 @@
         label.innerHTML = `<span class="lp-foot-name-in">${chars(plantName(key), true)}</span>`;
         label.classList.remove('on'); void label.offsetWidth; label.classList.add('on');
       };
+      // Each glyph's ink ends at a different height (a stem, a seed, a leaf
+      // tip), so once it has settled it is slid up or down until the foot of
+      // its ink sits on the foot of the wordmark beside it.
+      const word = main.querySelector('.lp-foot-word');
+      const settle = () => {
+        if (!cv.isConnected || !word || !cv.width) return;
+        let d; try { d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; } catch { return; }
+        let last = -1;
+        for (let y = cv.height - 1; y >= 0 && last < 0; y--) { let n = 0; for (let x = 0; x < cv.width; x++) if (d[(y * cv.width + x) * 4 + 3] > 50 && ++n > 1) { last = y; break; } }
+        if (last < 0) return;
+        const r = cv.getBoundingClientRect(), now = parseFloat(cv.style.getPropertyValue('--sit')) || 0;
+        const inkFoot = r.top - now + (last + 1) / cv.height * r.height;
+        // (The wordmark's image has a thin clear strip under its letters.)
+        const w = word.getBoundingClientRect();
+        cv.style.setProperty('--sit', (w.bottom - w.height * 0.028 - inkFoot).toFixed(1) + 'px');
+      };
       cv.onShape = (k, next) => {
         held = k === -1 ? next : k;
+        if (k !== -1) requestAnimationFrame(() => requestAnimationFrame(settle));
         if (!label) return;
         if (k === -1) write(next);
         else write(k);
@@ -4742,8 +4759,26 @@
   // sentence goes on to the work.
   const stepper = document.createElement('div');
   stepper.className = 'lp-stepper'; stepper.setAttribute('role', 'group'); stepper.setAttribute('aria-label', 'Sentences');
-  const stepArrow = (d) => `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>`;
-  stepper.innerHTML = `<button type="button" data-dir="-1" aria-label="Previous">${stepArrow('M8 14V2M3.5 6.5 8 2l4.5 4.5')}</button><button type="button" data-dir="1" aria-label="Next">${stepArrow('M8 2v12M3.5 9.5 8 14l4.5-4.5')}</button>`;
+  // Each arrow is a glyph: the leaf of broadleaf arrowhead, Sagittaria
+  // latifolia, a Great Lakes wetland plant whose leaf is an arrow, its blade
+  // pointed, two lobes swept back at the base, on a long stalk; its veins run
+  // from the stalk into the tip and each lobe. Drawn once, worn as a mask so
+  // it takes the button's colour.
+  const arrowLeaf = (() => {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 200; const c = cv.getContext('2d'); c.scale(2, 2); c.fillStyle = '#000';
+    c.beginPath(); c.moveTo(50, 4);
+    c.bezierCurveTo(58, 14, 67, 30, 68, 46); c.bezierCurveTo(70, 58, 75, 67, 81, 75); c.bezierCurveTo(72, 70, 62, 62, 53, 57);
+    c.lineTo(47, 57); c.bezierCurveTo(38, 62, 28, 70, 19, 75); c.bezierCurveTo(25, 67, 30, 58, 32, 46); c.bezierCurveTo(33, 30, 42, 14, 50, 4);
+    c.closePath(); c.fill();
+    stem(c, [[50, 54], [50.6, 76], [50, 97]], 3.4);
+    cut(c, () => {
+      sline(c, [[50, 54], [50, 9]], 1.1);
+      for (const s of [-1, 1]) { sline(c, [[50, 55], [50 + s * 14, 61], [50 + s * 26, 70]], 0.9); sline(c, [[50, 52], [50 + s * 10, 34], [50 + s * 4, 12]], 0.6); sline(c, [[50, 53], [50 + s * 15, 46], [50 + s * 16, 30]], 0.55); }
+    });
+    return cv.toDataURL();
+  })();
+  const stepArrow = (dir) => `<span class="step-g${dir > 0 ? ' down' : ''}" aria-hidden="true" style="--leaf: url(${arrowLeaf})"></span>`;
+  stepper.innerHTML = `<button type="button" data-dir="-1" aria-label="Previous">${stepArrow(-1)}</button><button type="button" data-dir="1" aria-label="Next">${stepArrow(1)}</button>`;
   stepper.addEventListener('click', (e) => {
     const b = e.target.closest('[data-dir]');
     if (!b) return;

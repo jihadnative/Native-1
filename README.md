@@ -170,3 +170,5 @@ node tools/check/flows.mjs 390 844 1     # phone: card, menu, View, gallery, ess
 - **Phone Writing index:** the list fills the page column, so each card's lines reach the same margin on both sides and the cards sit centred.
 - **Open case on a phone:** a Back link at its foot, and a tap anywhere but its pictures, words and links goes back too.
 - **Contact:** a link to Jihad's booking page, https://cal.com/jihadesmail (`CONTACT_URL`), opening in a new tab; there is no Contact page any more (`#page=contact` goes there too). The footer keeps its one-line email.
+- **Arrows above Skip (Jihad's stepper):** drawn as glyphs, the leaf of broadleaf arrowhead (Sagittaria latifolia), up and turned down, speckled like the other glyphs, worn as a mask in the button's colour (`arrowLeaf`).
+- **Footer glyph:** each glyph, once settled, is slid so the foot of its ink meets the foot of the wordmark (`--sit`, set from the canvas's lowest ink).

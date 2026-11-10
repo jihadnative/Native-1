@@ -2039,3 +2039,14 @@ html.snap.work-stagger { scroll-snap-type: none; }
 .lp-stepper svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; transition: translate 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
 .lp-stepper [data-dir="-1"]:not([aria-disabled="true"]):hover svg { translate: 0 -2px; }
 .lp-stepper [data-dir="1"]:hover svg { translate: 0 2px; }
+
+/* The arrows above Skip as glyphs: an arrowhead leaf (Sagittaria latifolia),
+   up for the sentence before, turned down for the next, in the button's colour. */
+.lp-stepper .step-g { display: block; width: 1.25rem; height: 1.25rem; background: currentColor; -webkit-mask: var(--leaf) center / contain no-repeat; mask: var(--leaf) center / contain no-repeat; transition: translate 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+.lp-stepper .step-g.down { rotate: 180deg; }
+.lp-stepper [data-dir="-1"]:not([aria-disabled="true"]):hover .step-g { translate: 0 -2px; }
+.lp-stepper [data-dir="1"]:hover .step-g { translate: 0 2px; }
+.lp-stepper .step-g { -webkit-mask: var(--leaf) center / contain no-repeat, var(--fleck) 0 0 / 256px repeat; -webkit-mask-composite: source-in; mask: var(--leaf) center / contain no-repeat, var(--fleck) 0 0 / 256px repeat; mask-composite: intersect; }
+
+/* The footer glyph slid so the foot of its ink meets the foot of the wordmark (set per glyph in grid.js). */
+.lp-foot-tree { translate: 0 var(--sit, 0px); transition: translate 0.9s cubic-bezier(0.4, 0, 0.2, 1); }
