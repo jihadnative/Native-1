@@ -210,3 +210,4 @@ node tools/check/flows.mjs 390 844 1     # phone: card, menu, View, gallery, ess
 - **Glyph switching:** every glyph drawn once and left (trees, marks, place glyphs, cards) remembers how it was drawn and is redrawn at once when the mode changes, its colour swapped for the new mode's (`lastDraw`, `redrawAll`), so nothing keeps the old mode's ink anywhere.
 - **Exporting glyphs (preview only):** `?fields` gives `window.nativeDrawHi(name, size)` (a glyph from its own strokes, any size) and `window.nativeField(name)`; `?glyphsheet=…&glyphsize=` draws a sheet larger.
 - **Headings:** article section headings in one Title Case style (Is capitalised, short words such as for lower case), in the articles and their navigation. On a phone every page's main title is one size (24px).
+- **Location card, Allow:** one 650ms motion; the place table is fetched when the card appears, the question fades over the top as the card grows to the list's size, and the list comes in.

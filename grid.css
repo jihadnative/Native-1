@@ -2218,3 +2218,11 @@ html.snap.work-stagger { scroll-snap-type: none; }
 
 /* Phone: every page's main title one size (About, Writing, articles, written cases). */
 @media (max-width: 700px) { body .ab-page .wr-head h1, body .wr-mast h1, body .wr-head h1 { font-size: 1.5rem !important; } }
+
+/* After Allow, one motion: the card grows over 0.8s while the question fades
+   over the top and the list comes in. */
+.lp-place-in.growing { transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1), height 0.65s cubic-bezier(0.22, 1, 0.36, 1); }
+.lp-place-ghost { opacity: 1; transition: opacity 0.28s ease; }
+.lp-place-ghost.out { opacity: 0; }
+.lp-place-in.shown > .lp-place-say, .lp-place-in.shown > .lp-place-go, .lp-place-in.shown > button { animation: lp-place-fade 0.45s ease 0.15s both; }
+.lp-place-in.shown .lp-place-set li { animation-delay: calc(var(--i) * 50ms + 120ms); }

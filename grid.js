@@ -4910,6 +4910,8 @@
     // It fades in three seconds after the page opens.
     setTimeout(() => { ask.classList.add('on'); root.classList.add('asking'); ask.querySelector('[data-place="yes"]')?.focus({ preventScroll: true }); }, wait || 30);
     cycleGlyph(ask.querySelector('.lp-place-g'), () => GLYPH_GREEN);
+    // The place table is fetched as soon as the card is made, so Allow answers at once.
+    const zonesP = fetch('assets/places.json').then((r) => r.json()).catch(() => ({}));
     const keep = (v) => { try { localStorage.setItem(PLACE_KEY, JSON.stringify(v)); } catch {} };
     const bye = (ms) => setTimeout(() => { ask.classList.remove('on'); root.classList.remove('asking'); setTimeout(() => ask.remove(), 900); }, ms);
     ask.addEventListener('keydown', (e) => { if (e.key === 'Escape') ask.querySelector('[data-place="no"], [data-place="go"]')?.click(); });
@@ -4921,26 +4923,30 @@
       // Allowed: the question fades out while the place is looked up, then the
       // card grows from its size to the list's, and the list comes in.
       const card = ask.querySelector('.lp-place-in');
-      card.classList.add('fading');
-      const faded = new Promise((r) => setTimeout(r, 200));
       let hit = '';
-      try { const zones = await (await fetch('assets/places.json')).json(); hit = zones[Intl.DateTimeFormat().resolvedOptions().timeZone] || ''; } catch {}
+      try { const zones = await zonesP; hit = zones[Intl.DateTimeFormat().resolvedOptions().timeZone] || ''; } catch {}
       const [cc = '', region = ''] = hit.split(' ');
       keep({ region, cc });
       if (!REGIONS[region]) { bye(0); return; }
       setPlace(region); await makeFields(); repaintPlace(); showWhere(); queueCyano(); drawSeal();
-      await faded;
       // The ten they will be seeing, each named under it, then on to the site.
+      // One motion: the question stays where it was and fades as the card
+      // grows to the list's size and the list comes in.
       const from = card.getBoundingClientRect();
+      const ghost = document.createElement('div'); ghost.className = 'lp-place-ghost';
+      ghost.style.cssText = `position:absolute;left:0;top:0;width:${from.width}px;height:${from.height}px;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none`;
+      while (card.firstChild) ghost.append(card.firstChild);
       card.classList.add('shown');
       card.innerHTML = `<p class="lp-place-say" id="lp-place-say">Glyphs native to ${esc(REGIONS[region][0])}</p><ul class="lp-place-set">${REGIONS[region][1].split(' ').map((n, i) => `<li style="--i:${i}"><canvas aria-hidden="true"></canvas><span>${esc(plantName(n))}</span></li>`).join('')}</ul><div class="lp-place-do"><button type="button" data-place="go">Continue</button></div>`;
-      // The card eases from its old size to its new one.
+      // The card eases from its old size to its new one, the question fading
+      // over the top as it goes.
       const to = card.getBoundingClientRect();
+      card.style.position = 'relative'; card.append(ghost);
       card.style.width = from.width + 'px'; card.style.height = from.height + 'px'; card.style.overflow = 'hidden';
       void card.offsetWidth;
-      card.classList.remove('fading'); card.classList.add('growing');
+      card.classList.add('growing'); ghost.classList.add('out');
       card.style.width = to.width + 'px'; card.style.height = to.height + 'px';
-      setTimeout(() => { card.classList.remove('growing'); card.style.width = card.style.height = card.style.overflow = ''; }, 640);
+      setTimeout(() => { ghost.remove(); card.classList.remove('growing'); card.style.width = card.style.height = card.style.overflow = card.style.position = ''; }, 700);
       // Each grows in out of its core, one after another.
       const t0 = performance.now() + 80, cvs = [...card.querySelectorAll('.lp-place-set canvas')];
       const grow = (now) => {
