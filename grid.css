@@ -2160,3 +2160,6 @@ html.snap.work-stagger { scroll-snap-type: none; }
 .lp-top, .nav-dark .lp-top { background: color-mix(in srgb, color-mix(in srgb, var(--e-clay) calc(var(--band, 0) * 100%), var(--e-paper)) 72%, transparent); transition: none; }
 .lp-top a, .lp-top .lp-soon, .lp-where, .lp-top .lp-menu, .lp-top .lp-mode { transition: none !important; }
 .menu-open .lp-top, .nav-dark.menu-open .lp-top { background: var(--bg); }
+
+/* Phone menu: everything in it a little higher. */
+@media (max-width: 700px) { .menu-open .lp-top .lp-side:first-of-type { margin-top: calc(50vh - 13.5rem); } }

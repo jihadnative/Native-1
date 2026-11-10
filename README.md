@@ -194,3 +194,5 @@ node tools/check/flows.mjs 390 844 1     # phone: card, menu, View, gallery, ess
 - **Top bar over the client band:** its ground mixes toward the band by exactly as much as the page under it (`--band`, from the scroll in `rise()`), and its words turn at the midpoint, with no fade, so it keeps pace with the page.
 - **Titles:** on a phone, each main title (articles, written cases) a step larger than its section headings and lines (24 / 19.5 / 14.4px); the Writing card's title above its byline.
 - **Clients (phone):** a loose scatter in four bands, each logo a little off the line, slightly smaller (23vw).
+- **Footer glyph morph:** drawn at a size matched to how large it shows and the screen's sharpness (not the full 728px), so it morphs at a steady 60fps on a phone.
+- **Phone menu:** everything a little higher.

@@ -331,7 +331,11 @@
     // word's colour (its speckle comes from the same --fleck print as the word).
     const footCv = main.querySelector('.lp-foot-tree');
     if (footCv) footCv.dataset.plain = '1';
-    cycleGlyph(footCv, () => getComputedStyle(root).getPropertyValue('--e-nav').trim() || INK);
+    // Drawn at a size matched to how large it shows (and the screen's
+    // sharpness), not larger: every pixel is redrawn through each change, so a
+    // canvas bigger than it needs makes the morph slow and stuttery on a phone.
+    const footS = footCv ? Math.min(2.6, Math.max(1, (footCv.getBoundingClientRect().width || 120) * Math.min(2, devicePixelRatio || 1) / ER)) : 2.6;
+    cycleGlyph(footCv, () => getComputedStyle(root).getPropertyValue('--e-nav').trim() || INK, 0, null, footS);
   }
   // The specimen card: the glyph large in the wordmark's ink, then its family,
   // scientific, common and local names in a row, and its note.
