@@ -4222,6 +4222,8 @@
   // on Contact, whose whole page is the inquiry form), the glyph and the
   // wordmark, and the fonts used.
   const footerHTML = (email = true) => `<footer class="lp-footer">${email ? `<form class="lp-ask" novalidate><label class="lp-ask-h" for="lp-ask-email">Inquire</label><div class="lp-ask-line"><input id="lp-ask-email" type="email" name="email" autocomplete="email" placeholder="Your email" required spellcheck="false"><button type="submit" class="lp-seal lp-send" aria-label="Send"><span class="lp-send-w" aria-hidden="true">Send</span><canvas class="lp-seal-g" aria-hidden="true"></canvas></button></div></form>` : ''}<div class="lp-foot-logo" role="img" aria-label="Native"><div class="lp-glyph-info" role="tooltip" hidden></div><span class="lp-foot-name" aria-live="polite"></span><canvas class="lp-foot-tree" aria-hidden="true"></canvas><span class="lp-foot-word"></span></div><p class="lp-foot-fonts">Fonts: Items Text, Times New Roman</p></footer>`;
+  // Contact: Jihad's booking page (no Contact page of its own).
+  const CONTACT_URL = 'https://cal.com/jihadesmail';
   // The inquiry form: the whole of the Contact page (the home footer keeps the one-line email).
   const inquiryForm = () => `<form class="lp-ask lp-inq" novalidate><p class="lp-ask-h">Inquire</p><div class="inq-grid"><fieldset class="inq-areas"><legend>Area of interest</legend>${INQ_AREAS.map((x) => `<label class="inq-area"><input type="checkbox" name="area" value="${esc(x)}"><span>${esc(x)}</span></label>`).join('')}</fieldset><div class="inq-fields"><label class="inq-f"><span class="inq-l">Name</span><input name="name" autocomplete="name" placeholder="Name"></label><label class="inq-f"><span class="inq-l">Company</span><input name="company" autocomplete="organization" placeholder="Company"></label><label class="inq-f"><span class="inq-l">Email</span><input id="lp-ask-email" type="email" name="email" autocomplete="email" placeholder="Email" required spellcheck="false"></label><label class="inq-f inq-notes"><span class="inq-l">Notes</span><textarea name="notes" rows="1" placeholder="Notes (optional)"></textarea></label></div><button type="submit" class="lp-seal lp-send" aria-label="Submit"><span class="lp-send-w" aria-hidden="true">Submit</span><canvas class="lp-seal-g" aria-hidden="true"></canvas></button></div></form>`;
   // Contact: the inquiry form on its own (socials to come).
@@ -4383,7 +4385,7 @@
     if (page === 'writing') { main.innerHTML = topBar() + writingList() + footerHTML(); readingRoom(); }
     else if (page === 'about') { main.innerHTML = topBar() + aboutView() + footerHTML(); pageEmblem(0); makeFields().then(() => watchClients(main, true)); watchPlaces(); }
     else if (page === 'media') { state.page = ''; return render(); }
-    else if (page === 'contact') { main.innerHTML = topBar() + contactView() + footerHTML(false); drawSeal(); }
+    else if (page === 'contact') { state.page = ''; location.href = CONTACT_URL; return render(); }
     else if (page.startsWith('writing:')) { main.innerHTML = topBar() + writingPiece(page.slice(8)) + footerHTML(); markK = -1; requestAnimationFrame(followSections); }
     else {
       const opening = arrived;
@@ -4689,7 +4691,7 @@
   // branch, the fern (as on About), the dandelion (as on Writing), maple
   // seeds, river stones.
   const g = (k) => `<span class="nav-g" data-g="${k}" aria-hidden="true"></span>`;
-  topNav.innerHTML = `<span class="lp-side"><a href="grid.html" data-page="" class="lp-home" aria-label="Native, home"><span class="nav-home" aria-hidden="true"></span></a><a href="#" data-to-work>${g(1)}Work</a><a href="#" data-page="about">${g(2)}About</a></span><span class="lp-side"><a href="writing.html" data-page="writing">${g(6)}Writing</a><a class="nav-soon" role="link" aria-disabled="true" tabindex="0" aria-describedby="nav-soon-media">${g(4)}Media<span class="soon-w" id="nav-soon-media">Coming soon</span></a><a href="#" data-page="contact" class="lp-contact-web">${g(7)}Contact</a></span>`;
+  topNav.innerHTML = `<span class="lp-side"><a href="grid.html" data-page="" class="lp-home" aria-label="Native, home"><span class="nav-home" aria-hidden="true"></span></a><a href="#" data-to-work>${g(1)}Work</a><a href="#" data-page="about">${g(2)}About</a></span><span class="lp-side"><a href="writing.html" data-page="writing">${g(6)}Writing</a><a class="nav-soon" role="link" aria-disabled="true" tabindex="0" aria-describedby="nav-soon-media">${g(4)}Media<span class="soon-w" id="nav-soon-media">Coming soon</span></a><a href="${CONTACT_URL}" target="_blank" rel="noopener" class="lp-contact-web">${g(7)}Contact</a></span>`;
   // On a phone the pages fold away behind one small glyph at the top right:
   // three lines, as a menu's mark, that keep turning into three reeds, three
   // twigs, three pods, three flat stones, three ripples, three willow leaves.

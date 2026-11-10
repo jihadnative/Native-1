@@ -169,3 +169,4 @@ node tools/check/flows.mjs 390 844 1     # phone: card, menu, View, gallery, ess
 - **Phone footer:** Inquire and its line closer to the wordmark.
 - **Phone Writing index:** the list fills the page column, so each card's lines reach the same margin on both sides and the cards sit centred.
 - **Open case on a phone:** a Back link at its foot, and a tap anywhere but its pictures, words and links goes back too.
+- **Contact:** a link to Jihad's booking page, https://cal.com/jihadesmail (`CONTACT_URL`), opening in a new tab; there is no Contact page any more (`#page=contact` goes there too). The footer keeps its one-line email.
