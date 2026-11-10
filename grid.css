@@ -2236,3 +2236,12 @@ html.snap.work-stagger { scroll-snap-type: none; }
 .folded .lp-fold { animation: fold-in 0.8s ease both; }
 @keyframes fold-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .folded .lp-fold { animation: none; } }
+
+/* After Allow: one slower, even motion. The question fades, the card grows
+   (easing in and out) round the list held at its final width, then the title
+   and each glyph with its name come in together. */
+.lp-place-in.growing { transition: width 0.9s cubic-bezier(0.65, 0, 0.35, 1), height 0.9s cubic-bezier(0.65, 0, 0.35, 1); }
+.lp-place-ghost { transition: opacity 0.35s ease; }
+.lp-place-in.shown > .lp-place-say, .lp-place-in.shown > .lp-place-go, .lp-place-in.shown > button { animation: lp-place-fade 0.6s ease 0.4s both; }
+.lp-place-in.shown > .lp-place-do { animation: lp-place-fade 0.6s ease 1.1s both; }
+.lp-place-in.shown .lp-place-set li { animation-duration: 0.8s; animation-delay: calc(var(--i) * 80ms + 450ms); }

@@ -4925,6 +4925,14 @@
     cycleGlyph(ask.querySelector('.lp-place-g'), () => GLYPH_GREEN);
     // The place table is fetched as soon as the card is made, so Allow answers at once.
     const zonesP = fetch('assets/places.json').then((r) => r.json()).catch(() => ({}));
+    // While the question is read, the region's glyphs are worked out in a quiet
+    // moment, so Allow has nothing heavy left to do when it's pressed.
+    zonesP.then((zones) => {
+      const r = (zones[Intl.DateTimeFormat().resolvedOptions().timeZone] || '').split(' ')[1];
+      if (!REGIONS[r]) return;
+      const idle = window.requestIdleCallback || ((f) => setTimeout(f, 300));
+      idle(() => makeFields().then(() => ensureFields(REGIONS[r][1].split(' ').map((x) => AT[x]))));
+    });
     const keep = (v) => { try { localStorage.setItem(PLACE_KEY, JSON.stringify(v)); } catch {} };
     const bye = (ms) => setTimeout(() => { ask.classList.remove('on'); root.classList.remove('asking'); setTimeout(() => ask.remove(), 900); }, ms);
     ask.addEventListener('keydown', (e) => { if (e.key === 'Escape') ask.querySelector('[data-place="no"], [data-place="go"]')?.click(); });
@@ -4941,7 +4949,9 @@
       const [cc = '', region = ''] = hit.split(' ');
       keep({ region, cc });
       if (!REGIONS[region]) { bye(0); return; }
-      setPlace(region); await makeFields(); repaintPlace(); showWhere(); queueCyano(); drawSeal();
+      setPlace(region); await makeFields(); showWhere();
+      // The rest of the page takes the new glyphs once the card has finished moving.
+      setTimeout(() => { repaintPlace(); queueCyano(); drawSeal(); }, 1500);
       // The ten they will be seeing, each named under it, then on to the site.
       // One motion: the question stays where it was and fades as the card
       // grows to the list's size and the list comes in.
@@ -4955,17 +4965,21 @@
       // over the top as it goes.
       const to = card.getBoundingClientRect();
       card.style.position = 'relative'; card.append(ghost);
+      // The list and its title keep their final width while the card grows
+      // round them, so nothing rewraps as it widens.
+      const held = [...card.querySelectorAll(':scope > .lp-place-say, :scope > .lp-place-set')];
+      held.forEach((el) => { el.style.width = el.getBoundingClientRect().width + 'px'; el.style.flex = 'none'; });
       card.style.width = from.width + 'px'; card.style.height = from.height + 'px'; card.style.overflow = 'hidden';
       void card.offsetWidth;
       card.classList.add('growing'); ghost.classList.add('out');
       card.style.width = to.width + 'px'; card.style.height = to.height + 'px';
-      setTimeout(() => { ghost.remove(); card.classList.remove('growing'); card.style.width = card.style.height = card.style.overflow = card.style.position = ''; }, 700);
+      setTimeout(() => { ghost.remove(); card.classList.remove('growing'); card.style.width = card.style.height = card.style.overflow = card.style.position = ''; held.forEach((el) => { el.style.width = el.style.flex = ''; }); }, 950);
       // Each grows in out of its core, one after another.
-      const t0 = performance.now() + 80, cvs = [...card.querySelectorAll('.lp-place-set canvas')];
+      const t0 = performance.now() + 350, cvs = [...card.querySelectorAll('.lp-place-set canvas')];
       const grow = (now) => {
         if (!card.isConnected) return;
         let more = false;
-        cvs.forEach((cv, i) => { const u = Math.min(1, Math.max(0, (now - t0 - i * 160) / 1500)); if (u < 1) more = true; if (cv.u !== u) { cv.u = u; drawMorph(cv, PLACE[i], PLACE[i], 0, u * u * (3 - 2 * u)); } });
+        cvs.forEach((cv, i) => { const u = Math.min(1, Math.max(0, (now - t0 - i * 80) / 1000)); if (u < 1) more = true; if (cv.u !== u) { cv.u = u; drawMorph(cv, PLACE[i], PLACE[i], 0, 1 - Math.pow(1 - u, 3)); } });
         if (more) requestAnimationFrame(grow);
       };
       requestAnimationFrame(grow);
