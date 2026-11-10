@@ -2193,3 +2193,22 @@ html.snap.work-stagger { scroll-snap-type: none; }
 .lp-ask .lp-send-t { font-size: 0.85rem; color: var(--soft); }
 .lp-ask .lp-send-t:hover, .lp-ask-ready .lp-send-t { color: var(--text); }
 @media (max-width: 700px) { body .lp-ask .lp-send-t { font-size: 0.95rem !important; } }
+
+/* The work's last, uneven row centred under the three columns, each case the
+   width of one column. */
+.st-tail { grid-column: 1 / -1; display: flex; justify-content: center; gap: 0 clamp(1.6rem, 3vw, 3.4rem); }
+.st-tail .st-col { width: calc((100% - 2 * clamp(1.6rem, 3vw, 3.4rem)) / 3); }
+.st-tail .st-item { align-items: stretch; }
+.st-tail { margin-top: clamp(2.4rem, 6vh, 4.4rem); }
+
+/* Writing on wide screens: the description under the title, close beneath it. */
+@media (min-width: 861px) {
+  .wr-mast { display: block; }
+  .wr-mast h1 { margin: 0; }
+  .wr-mast p { margin: 0.7rem 0 0; max-width: 40rem; }
+}
+
+/* Footer: "Send" back over the fish, close to it ("Inquire" stays at the left). */
+.lp-ask .lp-seal.lp-send { gap: 0.05rem; }
+.lp-ask .lp-send .lp-send-w { margin: 0; line-height: 1; font-size: 0.85rem; color: var(--soft); }
+@media (max-width: 700px) { body .lp-ask .lp-send .lp-send-w { font-size: 0.95rem !important; } }

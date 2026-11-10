@@ -4076,8 +4076,13 @@
     // the old one-at-a-time view).
     if (state.work === 'stagger' || state.work === '') {
       const item = (p, i) => `<button type="button" class="st-item" data-show="${p.slug}" style="--w: ${[78, 66, 80, 72, 76, 70][i % 6]}%"><span class="st-pic">${ESSAYS[p.slug] ? essaySnap(ESSAYS[p.slug], p.slug) : p.pics.length ? media(p.pics[COVER[p.slug] || 0]) : `<span class="lp-pic-name">${esc(p.name)}</span>`}</span><span class="st-cap">${ESSAYS[p.slug] ? '' : `<canvas class="lp-mark st-mark" data-mark="${p.slug}" aria-hidden="true"></canvas>`}<span class="st-name">${esc(p.name)}</span>${p.line ? `<span class="st-line">${esc(p.line)}</span>` : ''}</span></button>`;
-      const col = (r) => `<div class="st-col">${WORK.map((p, i) => (i % 3 === r ? item(p, i) : '')).join('')}</div>`;
-      return `<div class="st-cols" aria-label="Work">${col(0)}${col(1)}${col(2)}</div>`;
+      // An uneven last row (one or two left over) is set on its own line,
+      // centred under the three columns, so the end of the work sits in the
+      // middle rather than to the left.
+      const tail = WORK.length % 3, cut = WORK.length - tail;
+      const col = (r) => `<div class="st-col">${WORK.map((p, i) => (i < cut && i % 3 === r ? item(p, i) : '')).join('')}</div>`;
+      const end = tail ? `<div class="st-tail">${WORK.slice(cut).map((p, j) => `<div class="st-col">${item(p, cut + j)}</div>`).join('')}</div>` : '';
+      return `<div class="st-cols" aria-label="Work">${col(0)}${col(1)}${col(2)}${end}</div>`;
     }
     if (state.work !== 'columns') return `<div class="lp-floats">${WORK.map(floatHTML).join('')}</div>`;
     const col = (r) => `<div class="lp-col">${WORK.map((p, i) => (i % 2 === r ? floatHTML(p, i) : '')).join('')}</div>`;
@@ -4246,7 +4251,7 @@
   // The footer, on every page: the studio's line, the one-line email (left out
   // on Contact, whose whole page is the inquiry form), the glyph and the
   // wordmark, and the fonts used.
-  const footerHTML = (email = true) => `<footer class="lp-footer">${email ? `<form class="lp-ask" novalidate><div class="lp-ask-top"><label class="lp-ask-h" for="lp-ask-email">Inquire</label><button type="submit" class="lp-send-t">Send</button></div><div class="lp-ask-line"><input id="lp-ask-email" type="email" name="email" autocomplete="email" placeholder="Your email" required spellcheck="false"><button type="submit" class="lp-seal lp-send" aria-label="Send"><canvas class="lp-seal-g" aria-hidden="true"></canvas></button></div></form>` : ''}<div class="lp-foot-logo" role="img" aria-label="Native"><div class="lp-glyph-info" role="tooltip" hidden></div><span class="lp-foot-name" aria-live="polite"></span><canvas class="lp-foot-tree" aria-hidden="true"></canvas><span class="lp-foot-word"></span></div><div class="lp-foot-base"><span></span><p class="lp-foot-fonts">Fonts: Items Text, Times New Roman</p><span></span></div></footer>`;
+  const footerHTML = (email = true) => `<footer class="lp-footer">${email ? `<form class="lp-ask" novalidate><div class="lp-ask-top"><label class="lp-ask-h" for="lp-ask-email">Inquire</label></div><div class="lp-ask-line"><input id="lp-ask-email" type="email" name="email" autocomplete="email" placeholder="Your email" required spellcheck="false"><button type="submit" class="lp-seal lp-send" aria-label="Send"><span class="lp-send-w" aria-hidden="true">Send</span><canvas class="lp-seal-g" aria-hidden="true"></canvas></button></div></form>` : ''}<div class="lp-foot-logo" role="img" aria-label="Native"><div class="lp-glyph-info" role="tooltip" hidden></div><span class="lp-foot-name" aria-live="polite"></span><canvas class="lp-foot-tree" aria-hidden="true"></canvas><span class="lp-foot-word"></span></div><div class="lp-foot-base"><span></span><p class="lp-foot-fonts">Fonts: Items Text, Times New Roman</p><span></span></div></footer>`;
   // The studio on X: its logo links there from the phone menu.
   const X_URL = 'https://x.com/nativestudio_';
   const X_MARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>';
@@ -5054,6 +5059,8 @@
     [, STILL_BG, INK, INK_SOFT, , GLYPH_GREEN, , CREAM] = pal; COPPER = pal[11] ? (pal[11] === 'glaze' || pal[11] === 'wing' ? pal[11] : 'copper') : false;
     inkAt = -1;
     paint();
+    // The tree drawn once where the opening folded away takes the new colours too.
+    if (typeof folded !== 'undefined' && folded) drawFoldTree();
     // The home page's client logos in the band's own ink (cream over the dark
     // band in light mode, dark over the light band in dark mode).
     document.querySelectorAll('.lp-client-morph[data-slot]').forEach((cv) => { cv.dataset.ink = CREAM; });
@@ -5139,7 +5146,7 @@
   // white trillium; the camera pulls back to show it as one tile of a region's
   // ten, under "Glyphs native to …"; the tiles turn region by region; at the
   // end they return to the tree, the camera goes back in, and the wordmark.
-  if (new URLSearchParams(location.search).has('promo')) makeFields().then(async () => {
+  if (new URLSearchParams(location.search).has('promo') && !/b/.test(new URLSearchParams(location.search).get('promo'))) makeFields().then(async () => {
     await document.fonts.ready;
     const RS = ['greatLakes', 'pacificNW', 'desert', 'southAmerica', 'mediterranean', 'eastAsia', 'africa', 'australia'];
     const sets = RS.map((r) => REGIONS[r][1].split(' ').map((n) => AT[n]));
@@ -5240,11 +5247,114 @@
       hero.cv.style.opacity = t < 3 ? treeOut : 1 - treeBack;
       // The close: the wordmark under the tree, the tree drawn a little higher.
       const wordIn = ease(seg(t, inStart + 1.6, inStart + 2.4));
-      word.style.opacity = wordIn;
-      hero.cv.style.transform = logo.style.transform = `translateY(${-wordIn * CELL * 0.1}px) scale(${1 - wordIn * 0.18})`;
+      word.style.opacity = 0;   // (no wordmark: the film ends on the tree)
     };
     window.promoFrame(0);
     if (new URLSearchParams(location.search).get('promo') !== 'record') { const t0 = performance.now(); const go = (now) => { window.promoFrame(((now - t0) / 1000) % END_T); requestAnimationFrame(go); }; requestAnimationFrame(go); }
+    window.promoReady = true;
+  });
+  // Preview only (?promo=b, ?promo=record-b): a second film, a field guide.
+  // The tree becomes a white trillium; then one large glyph at a time, its
+  // common and Latin names under it and the region above, three from each
+  // region, with the region's ten in a strip along the foot; then the tree
+  // and the wordmark.
+  if (/b/.test(new URLSearchParams(location.search).get('promo') || '')) makeFields().then(async () => {
+    await document.fonts.ready;
+    const RS = ['greatLakes', 'pacificNW', 'desert', 'mediterranean', 'eastAsia', 'australia'];
+    const sets = RS.map((r) => REGIONS[r][1].split(' ').map((n) => AT[n]));
+    const keys = RS.map((r) => REGIONS[r][1].split(' '));
+    const PICK = [0, 1, 7];   // a flower or leaf, a tree, a creature from each
+    const TREE = AT.tree;
+    ensureFields([TREE, ...sets.flat()]);
+    const W = 1080, PAPER = '#e7eaf3', INKC = '#0c0e11', SOFTC = '#3a4353', FAINT = '#a9b1c6';
+    const latin = (k) => { const n = NOTES[k] || ''; const m = /^([^:]+):/.exec(n); return SPECIMEN_SCI[k] || (m ? m[1].replace(/\s*\([^)]*\)\s*$/, '').trim() : ''); };
+    const stage = document.createElement('div');
+    stage.style.cssText = `position:fixed;left:0;top:0;width:${W}px;height:${W}px;z-index:9999;overflow:hidden;background:${PAPER};color:${INKC}`;
+    const big = document.createElement('canvas'); big.style.cssText = `position:absolute;left:${(W - 500) / 2}px;top:150px;width:500px;height:500px`;
+    const region = document.createElement('div'); region.style.cssText = `position:absolute;left:0;right:0;top:78px;text-align:center;font-family:var(--font-text);font-size:30px;color:${SOFTC}`;
+    const nameA = document.createElement('div'), nameB = document.createElement('div');
+    for (const d of [nameA, nameB]) d.style.cssText = `position:absolute;left:0;right:0;top:690px;text-align:center;font-family:var(--font-title);font-size:50px;line-height:1.1`;
+    const latA = document.createElement('div'), latB = document.createElement('div');
+    for (const d of [latA, latB]) d.style.cssText = `position:absolute;left:0;right:0;top:756px;text-align:center;font-family:var(--font-text);font-size:26px;color:${SOFTC}`;
+    const strip = document.createElement('div'); strip.style.cssText = `position:absolute;left:0;right:0;top:880px;display:flex;justify-content:center;gap:22px`;
+    const cells = [...Array(10)].map(() => { const c = document.createElement('canvas'); c.style.cssText = 'width:72px;height:72px;display:block'; strip.append(c); return c; });
+    const logo = document.createElement('div');
+    const word = document.createElement('div');
+    // The pop-up as visitors see it: its glyph, the question, Allow / No thanks.
+    const card = document.createElement('div');
+    card.style.cssText = `position:absolute;left:${(W - 560) / 2}px;top:${(W - 560) / 2}px;width:560px;height:560px;box-sizing:border-box;background:#f4f6fa;border:1px solid color-mix(in srgb, #0a0d12 30%, transparent);box-shadow:0 0 30px color-mix(in srgb, #9aa6c4 45%, transparent);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-title);color:${INKC}`;
+    const cg = document.createElement('canvas'); cg.style.cssText = 'width:170px;height:170px;display:block;margin-bottom:34px';
+    const cq = document.createElement('p'); cq.textContent = 'See glyphs native to where you are'; cq.style.cssText = 'margin:0;font-size:34px';
+    const cdo = document.createElement('div'); cdo.style.cssText = 'display:flex;gap:56px;margin-top:30px;font-size:28px';
+    const allow = document.createElement('span'); allow.textContent = 'Allow'; allow.style.cssText = 'text-decoration:underline transparent;text-underline-offset:0.25em;text-decoration-thickness:1px;display:inline-block';
+    const nope = document.createElement('span'); nope.textContent = 'No thanks';
+    cdo.append(allow, nope); card.append(cg, cq, cdo);
+    stage.append(region, big, nameA, nameB, latA, latB, strip, logo, word, card);
+    document.body.append(stage);
+    // The exact logo for the tree at rest, laid over the drawn tree.
+    drawMorphHi(big, TREE, TREE, 0, INKC, 2.6);
+    const bx = (() => { const c = big.getContext('2d'), w = big.width, d = c.getImageData(0, 0, w, w).data; let x0 = w, y0 = w, x1 = 0, y1 = 0; for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 100) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } return [x0 / w, y0 / w, (x1 + 1) / w, (y1 + 1) / w]; })();
+    logo.style.cssText = `position:absolute;left:${(W - 500) / 2 + bx[0] * 500}px;top:${150 + bx[1] * 500}px;width:${(bx[2] - bx[0]) * 500}px;height:${(bx[3] - bx[1]) * 500}px;background:${INKC};-webkit-mask:url(assets/brand/native-logo-trim.png) left center/auto 100% no-repeat, var(--fleck) 0 0/64px repeat;-webkit-mask-composite:source-in;mask:url(assets/brand/native-logo-trim.png) left center/auto 100% no-repeat, var(--fleck) 0 0/64px repeat;mask-composite:intersect;clip-path:inset(2px)`;
+    word.style.cssText = `position:absolute;left:50%;top:700px;width:${W * 0.42}px;height:${W * 0.11}px;translate:-50% 0;background:${INKC};-webkit-mask:url(assets/brand/native-wordmark-foot.png) center/contain no-repeat;mask:url(assets/brand/native-wordmark-foot.png) center/contain no-repeat;opacity:0`;
+    const ease = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+    const io = (x) => { x = Math.min(1, Math.max(0, x)); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+    const seg = (t, a, b) => (t - a) / (b - a);
+    // The order of glyphs shown: three from each region.
+    const seq = []; RS.forEach((r, ri) => PICK.forEach((p) => seq.push({ ri, k: sets[ri][p], key: keys[ri][p], at: p })));
+    const HOLD = 1.0, MORPH = 0.7, STEP = HOLD + MORPH, T0 = 4.4;
+    const tour = T0 + seq.length * STEP, END_T = tour + MORPH + 2.8;
+    window.promoLength = END_T;
+    const setText = (el, v) => { if (el.textContent !== v) el.textContent = v; };
+    window.promoFrame = (t) => {
+      // which glyph, and how far into the change to the next
+      let i = Math.floor((t - T0) / STEP), local = t - T0 - i * STEP;
+      let a, b, u, cur, next;
+      if (t < T0) { a = b = seq[0].k; u = 0; cur = next = seq[0]; }
+      else if (i < seq.length) { cur = seq[i]; next = seq[i + 1]; a = cur.k; if (next && local > HOLD) { b = next.k; u = io(seg(local, HOLD, STEP)); } else if (!next && local > HOLD) { b = TREE; u = io(seg(local, HOLD, STEP)); } else { b = a; u = 0; } }
+      else { a = b = TREE; u = 0; cur = next = seq[seq.length - 1]; }
+      const key = a + ':' + b + ':' + u.toFixed(3);
+      if (big.key !== key) { big.key = key; drawMorphHi(big, a, b, u, INKC, 2.6); }
+      // the logo at rest at the start and end
+      const startLogo = 0;
+      // the pop-up: in, its glyph turns from the tree to the trillium, Allow
+      // is pointed at and pressed, then it gives way to the large glyph
+      const cIn = ease(seg(t, 0.1, 0.8)), cOut = ease(seg(t, 3.2, 3.8));
+      card.style.opacity = cIn * (1 - cOut);
+      card.style.transform = `translateY(${(1 - cIn) * 14}px) scale(${1 - cOut * 0.04})`;
+      const ck = 'c' + io(seg(t, 1.0, 2.2)).toFixed(3);
+      if (cg.key !== ck) { cg.key = ck; drawMorphHi(cg, TREE, seq[0].k, io(seg(t, 1.0, 2.2)), INKC, 1); }
+      allow.style.textDecorationColor = t > 2.5 ? INKC : 'transparent';
+      allow.style.transform = t > 2.95 && t < 3.15 ? 'scale(0.94)' : 'none';
+      const endLogo = t > tour + MORPH ? ease(seg(t, tour + MORPH - 0.05, tour + MORPH + 0.3)) : 0;
+      logo.style.opacity = Math.max(startLogo, endLogo);
+      big.style.opacity = t < 3.3 ? 0 : t < T0 ? ease(seg(t, 3.3, 4.0)) : 1 - endLogo;
+      // texts: region above, names below, crossing at each change
+      const inT = ease(seg(t, 3.7, 4.3)), outT = 1 - ease(seg(t, tour - 0.2, tour + 0.4));
+      const show = Math.min(inT, outT);
+      const swap = next && local > HOLD ? ease(seg(local, HOLD + 0.15, STEP - 0.05)) : 0;
+      setText(nameA, NAMES[cur.key] || ''); setText(latA, latin(cur.key));
+      setText(nameB, next ? NAMES[next.key] || '' : ''); setText(latB, next ? latin(next.key) : '');
+      nameA.style.opacity = latA.style.opacity = show * (1 - Math.min(1, swap * 2));
+      nameB.style.opacity = latB.style.opacity = show * Math.max(0, swap * 2 - 1);
+      const regChange = next && next.ri !== cur.ri ? swap : 0;
+      setText(region, `Glyphs native to ${REGIONS[RS[regChange > 0.5 ? next.ri : cur.ri]][0]}`);
+      region.style.opacity = show * (regChange ? Math.abs(1 - regChange * 2) : 1);
+      // the strip: the region's ten, the one showing in ink, the rest soft;
+      // it turns to the next region's ten with the change
+      strip.style.opacity = show;
+      cells.forEach((c, j) => {
+        const ra = cur.ri, rb = regChange ? next.ri : ra, uu = regChange ? io(seg(local, HOLD + j * 0.03, STEP)) : 0;
+        const lit = (regChange > 0.5 ? next.at : (swap > 0.5 && next ? next.at : cur.at)) === j && !(regChange > 0.5 && false);
+        const col = lit ? INKC : FAINT;
+        const kk = sets[ra][j] + ':' + sets[rb][j] + ':' + uu.toFixed(3) + ':' + col;
+        if (c.key !== kk) { c.key = kk; drawMorphHi(c, sets[ra][j], sets[rb][j], uu, col, 0.75); }
+      });
+      // the close: the wordmark under the tree, the tree a little higher
+      const w = ease(seg(t, tour + MORPH + 0.6, tour + MORPH + 1.4));
+      word.style.opacity = 0;   // (no wordmark: the film ends on the tree)
+    };
+    window.promoFrame(0);
+    if (!/record/.test(new URLSearchParams(location.search).get('promo'))) { const t0 = performance.now(); const go = (now) => { window.promoFrame(((now - t0) / 1000) % END_T); requestAnimationFrame(go); }; requestAnimationFrame(go); }
     window.promoReady = true;
   });
   // Preview only (?glyphsheet=tree,mapleLeaf,...): the named glyphs side by

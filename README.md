@@ -200,3 +200,8 @@ node tools/check/flows.mjs 390 844 1     # phone: card, menu, View, gallery, ess
 - **`?promo` (preview only):** a film of the location feature for posting (the tree becomes a white trillium, the camera pulls back to a region's ten tiles under "Glyphs native to …", the tiles turn region by region through eight regions, then back to the tree and the wordmark); `?promo=record` with `window.promoFrame(t)` steps it for recording. The marketing films are in ~/Documents/Native Files/marketing.
 - **Footer:** its top fades from clear into its ground, so it melts into whatever page sits above it; "Inquire" and "Send" share one line above the email line (`.lp-ask-top`), the fish at the line's end.
 - **Article navigation:** long section labels shortened to their opening words in the nav only (Apps Like Songs, The Age of Agency); the headings in the articles keep their full titles. The banner photo is out of A Philosophy of Business.
+- **Work (web):** an uneven last row of cases is set on its own line, centred under the three columns (`.st-tail`).
+- **Writing (web):** the description sits close under the title.
+- **Footer:** "Send" back over the fish, close to it; "Inquire" at the left above the line.
+- **Dark mode:** the tree above the opening line (once it has folded away) redraws in the new colours when the mode changes.
+- **`?promo=b` (preview only):** a second film, a field guide: the location pop-up and Allow, then one glyph at a time with its common and Latin names, three from each of six regions, the region's ten in a strip. Both films end on the tree.
