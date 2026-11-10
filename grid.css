@@ -2212,3 +2212,6 @@ html.snap.work-stagger { scroll-snap-type: none; }
 .lp-ask .lp-seal.lp-send { gap: 0.05rem; }
 .lp-ask .lp-send .lp-send-w { margin: 0; line-height: 1; font-size: 0.85rem; color: var(--soft); }
 @media (max-width: 700px) { body .lp-ask .lp-send .lp-send-w { font-size: 0.95rem !important; } }
+
+/* The name over the footer glyph lifted a little, clear of the tallest glyphs. */
+@media (min-width: 701px) { .lp-foot-name { bottom: calc(100% - (100vw - 2 * var(--pad)) * 0.004 + 2.6rem) !important; } }

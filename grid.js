@@ -5146,7 +5146,7 @@
   // white trillium; the camera pulls back to show it as one tile of a region's
   // ten, under "Glyphs native to …"; the tiles turn region by region; at the
   // end they return to the tree, the camera goes back in, and the wordmark.
-  if (new URLSearchParams(location.search).has('promo') && !/b/.test(new URLSearchParams(location.search).get('promo'))) makeFields().then(async () => {
+  if (new URLSearchParams(location.search).has('promo') && !/b|c/.test(new URLSearchParams(location.search).get('promo'))) makeFields().then(async () => {
     await document.fonts.ready;
     const RS = ['greatLakes', 'pacificNW', 'desert', 'southAmerica', 'mediterranean', 'eastAsia', 'africa', 'australia'];
     const sets = RS.map((r) => REGIONS[r][1].split(' ').map((n) => AT[n]));
@@ -5352,6 +5352,103 @@
       // the close: the wordmark under the tree, the tree a little higher
       const w = ease(seg(t, tour + MORPH + 0.6, tour + MORPH + 1.4));
       word.style.opacity = 0;   // (no wordmark: the film ends on the tree)
+    };
+    window.promoFrame(0);
+    if (!/record/.test(new URLSearchParams(location.search).get('promo'))) { const t0 = performance.now(); const go = (now) => { window.promoFrame(((now - t0) / 1000) % END_T); requestAnimationFrame(go); }; requestAnimationFrame(go); }
+    window.promoReady = true;
+  });
+  // Preview only (?promo=c, ?promo=record-c): a third film, quiet. A tall
+  // page of paper and one glyph in its ink, changing slowly from the tree
+  // through two of each region's species and back to the tree; the only
+  // words, the region's name, small at the top in the middle.
+  if (/c/.test(new URLSearchParams(location.search).get('promo') || '')) makeFields().then(async () => {
+    await document.fonts.ready;
+    const RS = ['greatLakes', 'pacificNW', 'desert', 'mediterranean', 'eastAsia', 'australia'];
+    const PICK = [[0, 8], [0, 7], [0, 9], [5, 8], [3, 8], [2, 9]];
+    const TREE = AT.tree, ALL = Object.keys(REGIONS);
+    const seq = []; RS.forEach((r, ri) => { const ks = REGIONS[r][1].split(' '); PICK[ri].forEach((p) => seq.push({ ri, k: AT[ks[p]], r, p })); });
+    ensureFields([TREE, ...ALL.flatMap((r) => REGIONS[r][1].split(' ').map((n) => AT[n]))]);
+    const W = 1080, H = 1350, PAPER = '#e7eaf3', INKC = '#0c0e11', SOFTC = '#3a4353', G = 640, GY = (H - G) / 2 + 40;
+    const stage = document.createElement('div');
+    stage.style.cssText = `position:fixed;left:0;top:0;width:${W}px;height:${H}px;z-index:9999;overflow:hidden;background:${PAPER}`;
+    // Halfway, the whole sheet: every region's ten, in blocks three across,
+    // each region named under its block.
+    const sheet = document.createElement('div');
+    sheet.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H}px;transform-origin:0 0;opacity:0`;
+    const SX = 60, BG = 44, BW = (W - 2 * SX - 2 * BG) / 3, CELL = BW / 5, BH = 2 * CELL + 40, RG = (H - 120 - 6 * BH) / 5;
+    const cellAt = {};
+    ALL.forEach((r, ri) => {
+      const bx = SX + (ri % 3) * (BW + BG), by = 70 + Math.floor(ri / 3) * (BH + RG);
+      REGIONS[r][1].split(' ').forEach((n, k) => {
+        const cv = document.createElement('canvas'); const x = bx + (k % 5) * CELL, y = by + Math.floor(k / 5) * CELL;
+        cv.style.cssText = `position:absolute;left:${x + CELL * 0.08}px;top:${y + CELL * 0.08}px;width:${CELL * 0.84}px;height:${CELL * 0.84}px`;
+        sheet.append(cv); cellAt[r + ':' + k] = { cv, x: x + CELL * 0.08, y: y + CELL * 0.08, s: CELL * 0.84, k: AT[n] };
+      });
+      const lab = document.createElement('div'); lab.textContent = REGIONS[r][0].charAt(0).toUpperCase() + REGIONS[r][0].slice(1);
+      lab.style.cssText = `position:absolute;left:${bx}px;top:${by + 2 * CELL + 8}px;width:${BW}px;text-align:center;font-family:var(--font-text);font-size:17px;color:${SOFTC};white-space:nowrap;overflow:hidden;text-overflow:ellipsis`;
+      sheet.append(lab);
+    });
+    const glyph = document.createElement('canvas'); glyph.style.cssText = `position:absolute;left:${(W - G) / 2}px;top:${GY}px;width:${G}px;height:${G}px`;
+    const nA = document.createElement('div'), nB = document.createElement('div');
+    for (const d of [nA, nB]) d.style.cssText = `position:absolute;left:0;right:0;top:170px;text-align:center;font-family:var(--font-text);font-size:36px;letter-spacing:0.01em;color:${SOFTC}`;
+    const logo = document.createElement('div');
+    stage.append(sheet, glyph, nA, nB, logo);
+    document.body.append(stage);
+    // the sheet drawn once; the two glyphs the camera passes through drawn sharp
+    const OUT = seq[5], IN = seq[6];
+    Object.values(cellAt).forEach((c) => { const sharp = c === cellAt[OUT.r + ':' + OUT.p] || c === cellAt[IN.r + ':' + IN.p]; drawMorphHi(c.cv, c.k, c.k, 0, INKC, sharp ? 2.6 : 0.6); });
+    drawMorphHi(glyph, TREE, TREE, 0, INKC, 2.6);
+    const bx = (() => { const c = glyph.getContext('2d'), w = glyph.width, d = c.getImageData(0, 0, w, w).data; let x0 = w, y0 = w, x1 = 0, y1 = 0; for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 100) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } return [x0 / w, y0 / w, (x1 + 1) / w, (y1 + 1) / w]; })();
+    logo.style.cssText = `position:absolute;left:${(W - G) / 2 + bx[0] * G}px;top:${GY + bx[1] * G}px;width:${(bx[2] - bx[0]) * G}px;height:${(bx[3] - bx[1]) * G}px;background:${INKC};-webkit-mask:url(assets/brand/native-logo-trim.png) left center/auto 100% no-repeat, var(--fleck) 0 0/64px repeat;-webkit-mask-composite:source-in;mask:url(assets/brand/native-logo-trim.png) left center/auto 100% no-repeat, var(--fleck) 0 0/64px repeat;mask-composite:intersect;clip-path:inset(2px)`;
+    const ease = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+    const io = (x) => { x = Math.min(1, Math.max(0, x)); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+    const seg = (t, a, b) => (t - a) / (b - a);
+    const name = (ri) => { const n = REGIONS[RS[ri]][0]; return n.charAt(0).toUpperCase() + n.slice(1); };
+    // The camera: a sheet cell grows to the large glyph's size and place (z = 1).
+    const camera = (cell, z) => { const f = G / cell.s, s2 = 1 + (f - 1) * z, cx = cell.x + cell.s / 2, cy = cell.y + cell.s / 2, tx = W / 2, ty = GY + G / 2; sheet.style.transform = `translate(${cx + (tx - cx) * z - s2 * cx}px,${cy + (ty - cy) * z - s2 * cy}px) scale(${s2})`; };
+    const HOLD = 1.5, MORPH = 1.2, STEP = HOLD + MORPH, T0 = 2.2;
+    // part one: tree, then the first six; the pull-back; part two: from the
+    // seventh to the last, then the tree.
+    const one = [TREE, ...seq.slice(0, 6).map((x) => x.k)], two = [...seq.slice(6).map((x) => x.k), TREE];
+    const oneEnd = T0 + (one.length - 1) * STEP + HOLD, ZOUT = 2.4, SHEET = 3.6, ZIN = 2.4;
+    const twoStart = oneEnd + ZOUT + SHEET + ZIN, END_T = twoStart + (two.length - 1) * STEP + 1.6;
+    window.promoLength = END_T;
+    const shownOne = (j) => (j >= 1 ? seq[j - 1].ri : -1), shownTwo = (j) => (j < two.length - 1 ? seq[6 + j].ri : -1);
+    const setNames = (from, to, mid, fade) => {
+      if (mid && from !== to) { nA.textContent = from >= 0 ? name(from) : ''; nB.textContent = to >= 0 ? name(to) : ''; nA.style.opacity = from >= 0 ? 1 - ease(fade / 0.55) : 0; nB.style.opacity = to >= 0 ? ease((fade - 0.45) / 0.55) : 0; }
+      else { const r = mid ? from : to; nA.textContent = r >= 0 ? name(r) : ''; nA.style.opacity = r >= 0 ? 1 : 0; nB.style.opacity = 0; }
+    };
+    window.promoFrame = (t) => {
+      let a, b, u, z = 1, cell = null, titleK = 1;
+      if (t < T0) { a = b = TREE; u = 0; setNames(-1, -1, false, 0); }
+      else if (t < oneEnd) {
+        const i = Math.min(one.length - 1, Math.floor((t - T0) / STEP)), local = t - T0 - i * STEP;
+        if (i < one.length - 1 && local < MORPH) { a = one[i]; b = one[i + 1]; u = io(seg(local, 0, MORPH)); setNames(shownOne(i), shownOne(i + 1), true, seg(local, 0, MORPH)); }
+        else { a = b = one[i + (i < one.length - 1 ? 1 : 0)]; u = 0; setNames(-1, shownOne(Math.min(one.length - 1, i + (i < one.length - 1 && local >= MORPH ? 1 : 0))), false, 0); }
+      } else if (t < twoStart) {
+        // the pull-back to the sheet, the sheet, and the way back in
+        a = b = OUT.k; u = 0;
+        if (t < oneEnd + ZOUT) { z = 1 - io(seg(t, oneEnd, oneEnd + ZOUT)); cell = cellAt[OUT.r + ':' + OUT.p]; }
+        else if (t < oneEnd + ZOUT + SHEET) { z = 0; cell = cellAt[OUT.r + ':' + OUT.p]; }
+        else { z = io(seg(t, oneEnd + ZOUT + SHEET, twoStart)); cell = cellAt[IN.r + ':' + IN.p]; a = b = IN.k; }
+        titleK = Math.max(0, z * 2 - 1);
+        const r = t < oneEnd + ZOUT + SHEET ? OUT.ri : IN.ri; nA.textContent = name(r); nB.style.opacity = 0;
+      } else {
+        const i = Math.min(two.length - 1, Math.floor((t - twoStart) / STEP)), local = t - twoStart - i * STEP;
+        if (i < two.length - 1 && local > HOLD) { a = two[i]; b = two[i + 1]; u = io(seg(local, HOLD, STEP)); setNames(shownTwo(i), shownTwo(i + 1), true, seg(local, HOLD, STEP)); }
+        else { a = b = two[i]; u = 0; setNames(-1, shownTwo(i), false, 0); }
+      }
+      if (cell) { camera(cell, z); sheet.style.opacity = 1; } else sheet.style.opacity = 0;
+      // the large glyph hands to the sheet as the camera leaves it, and back
+      const big = cell ? ease((z - 0.94) / 0.06) : 1;
+      if (cell) { nA.style.opacity = titleK; }
+      const key = a + ':' + b + ':' + u.toFixed(3);
+      if (glyph.key !== key) { glyph.key = key; drawMorphHi(glyph, a, b, u, INKC, 2.6); }
+      const startLogo = ease(t / 1.0) * (1 - ease(seg(t, T0, T0 + 0.25)));
+      const endAt = twoStart + (two.length - 2) * STEP + STEP;
+      const endLogo = ease(seg(t, endAt - 0.05, endAt + 0.3));
+      logo.style.opacity = Math.max(startLogo, endLogo);
+      glyph.style.opacity = t < T0 ? 0 : (1 - endLogo) * big;
     };
     window.promoFrame(0);
     if (!/record/.test(new URLSearchParams(location.search).get('promo'))) { const t0 = performance.now(); const go = (now) => { window.promoFrame(((now - t0) / 1000) % END_T); requestAnimationFrame(go); }; requestAnimationFrame(go); }

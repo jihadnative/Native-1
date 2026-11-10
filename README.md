@@ -205,3 +205,5 @@ node tools/check/flows.mjs 390 844 1     # phone: card, menu, View, gallery, ess
 - **Footer:** "Send" back over the fish, close to it; "Inquire" at the left above the line.
 - **Dark mode:** the tree above the opening line (once it has folded away) redraws in the new colours when the mode changes.
 - **`?promo=b` (preview only):** a second film, a field guide: the location pop-up and Allow, then one glyph at a time with its common and Latin names, three from each of six regions, the region's ten in a strip. Both films end on the tree.
+- **Footer glyph name (web):** a little higher, clear of the tallest glyphs.
+- **`?promo=c` (preview only):** a third film, quiet: a tall page, one glyph changing slowly from the tree through two of each of six regions' species and back; halfway the camera pulls back to the whole sheet of every region's ten, then goes back in; the region's name alone at the top.
