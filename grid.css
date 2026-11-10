@@ -2142,3 +2142,21 @@ html.snap.work-stagger { scroll-snap-type: none; }
 .lp-essay p:not(.in), .lp-essay h3:not(.in), .lp-essay .lp-essay-source:not(.in) a { color: color-mix(in srgb, var(--text) 20%, var(--bg)); }
 /* Skip steps away while a case or the menu is open. */
 .opened .lp-skip, .menu-open .lp-skip { opacity: 0; pointer-events: none; }
+
+/* Writing and written cases on a phone: each main title a step larger than the
+   headings and lines under it (they had come out the same size). */
+@media (max-width: 700px) {
+  body .wr-article h1, body .lp-essay h2 { font-size: 1.5rem !important; line-height: 1.2; }
+  body .wr-body h2, body .lp-essay h3 { font-size: 1.22rem !important; }
+  body .wr-stage .wr-stage-t { font-size: 1.05rem !important; }
+}
+/* Phone: the client logos a touch smaller. */
+@media (max-width: 700px) { .lp-scattered .lp-slot { width: 23vw; } }
+
+/* The top bar keeps pace with the page: over the client band its ground is
+   mixed toward the band by exactly as much as the page under it (--band, set
+   from the scroll), and its words turn at the midpoint, with no fade lagging
+   behind. */
+.lp-top, .nav-dark .lp-top { background: color-mix(in srgb, color-mix(in srgb, var(--e-clay) calc(var(--band, 0) * 100%), var(--e-paper)) 72%, transparent); transition: none; }
+.lp-top a, .lp-top .lp-soon, .lp-where, .lp-top .lp-menu, .lp-top .lp-mode { transition: none !important; }
+.menu-open .lp-top, .nav-dark.menu-open .lp-top { background: var(--bg); }

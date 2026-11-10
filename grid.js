@@ -418,7 +418,12 @@
     // band), the pages along the top turn a glowing white.
     const hx = !state.page && main.querySelector('.lp-hex');
     let navDark = false;
-    if (hx) { const r = hx.getBoundingClientRect(), off = 20 - r.top, fade = innerHeight; navDark = off > fade * 0.5 && off < r.height - fade * 0.5; }
+    // How far into the band the ground under the top bar is, 0 to 1, following
+    // the band's own fade, so the bar's ground changes with the page as it
+    // scrolls rather than catching up after.
+    let band = 0;
+    if (hx) { const r = hx.getBoundingClientRect(), off = 20 - r.top, fade = innerHeight; band = Math.max(0, Math.min(1, off / fade, (r.height - off) / fade)); navDark = band > 0.5; }
+    root.style.setProperty('--band', band.toFixed(3));
     root.classList.toggle('nav-dark', navDark);
     if (!riseRaf) riseRaf = requestAnimationFrame(function go() {
       riseAt += (riseTo - riseAt) * 0.12;
@@ -3828,8 +3833,9 @@
   };
   // Where the client logos sit, loosely scattered: [x, y] on a wide screen
   // and [x, y] on a phone, in percent of their field.
-  // [x, y] on wide screens; [mx, my] on a phone: four staggered rows of 3, 2, 3, 2, evenly spaced.
-  const SCATTER = [[17, 9, 18, 7], [48, 2, 50, 7], [79, 10, 82, 7], [3, 45, 34, 32], [33, 40, 66, 32], [63, 49, 18, 57], [94, 42, 50, 57], [19, 82, 82, 57], [49, 92, 34, 82], [80, 80, 66, 82]];
+  // [x, y] on wide screens; [mx, my] on a phone: a loose scatter in four bands
+  // (3, 2, 3, 2), each logo a little off the line, the gaps between them even.
+  const SCATTER = [[17, 9, 17, 5], [48, 2, 51, 10], [79, 10, 83, 3], [3, 45, 31, 31], [33, 40, 70, 35], [63, 49, 15, 57], [94, 42, 49, 61], [19, 82, 84, 54], [49, 92, 30, 85], [80, 80, 68, 89]];
   // Everyone in "Companies we've worked with", in the studio's own order
   // (any without a mark above are drawn as their names).
   const CLIENTS = [

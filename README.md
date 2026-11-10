@@ -191,3 +191,6 @@ node tools/check/flows.mjs 390 844 1     # phone: card, menu, View, gallery, ess
 - **About:** the client logos a little further below their title.
 - **Written cases:** text still to come waits faintly in place (20% of the text colour) and fills in as it is reached.
 - **Opening:** letters write in a little quicker (11ms apart, 0.75s each). Footer glyph names a touch smaller. Skip hides while a case or the menu is open.
+- **Top bar over the client band:** its ground mixes toward the band by exactly as much as the page under it (`--band`, from the scroll in `rise()`), and its words turn at the midpoint, with no fade, so it keeps pace with the page.
+- **Titles:** on a phone, each main title (articles, written cases) a step larger than its section headings and lines (24 / 19.5 / 14.4px); the Writing card's title above its byline.
+- **Clients (phone):** a loose scatter in four bands, each logo a little off the line, slightly smaller (23vw).
