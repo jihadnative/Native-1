@@ -196,3 +196,4 @@ node tools/check/flows.mjs 390 844 1     # phone: card, menu, View, gallery, ess
 - **Clients (phone):** a loose scatter in four bands, each logo a little off the line, slightly smaller (23vw).
 - **Footer glyph morph:** drawn at a size matched to how large it shows and the screen's sharpness (not the full 728px), so it morphs at a steady 60fps on a phone.
 - **Phone menu:** everything a little higher.
+- **Location card, Allow:** the question fades out (0.2s) while the place is looked up, then the card eases to the list's size as the title and glyphs come in with it (overlapping, about 0.75s in all, never empty).

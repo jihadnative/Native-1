@@ -4906,20 +4906,32 @@
       const b = e.target.closest('[data-place]');
       if (!b) return;
       if (b.dataset.place === 'go') { bye(0); return; }
-      ask.querySelector('.lp-place-do').remove();
-      if (b.dataset.place === 'no') { keep({ region: '' }); bye(0); showWhere(); return; }
+      if (b.dataset.place === 'no') { ask.querySelector('.lp-place-do').remove(); keep({ region: '' }); bye(0); showWhere(); return; }
+      // Allowed: the question fades out while the place is looked up, then the
+      // card grows from its size to the list's, and the list comes in.
+      const card = ask.querySelector('.lp-place-in');
+      card.classList.add('fading');
+      const faded = new Promise((r) => setTimeout(r, 200));
       let hit = '';
       try { const zones = await (await fetch('assets/places.json')).json(); hit = zones[Intl.DateTimeFormat().resolvedOptions().timeZone] || ''; } catch {}
       const [cc = '', region = ''] = hit.split(' ');
       keep({ region, cc });
       if (!REGIONS[region]) { bye(0); return; }
       setPlace(region); await makeFields(); repaintPlace(); showWhere(); queueCyano(); drawSeal();
+      await faded;
       // The ten they will be seeing, each named under it, then on to the site.
-      const card = ask.querySelector('.lp-place-in');
+      const from = card.getBoundingClientRect();
       card.classList.add('shown');
       card.innerHTML = `<p class="lp-place-say" id="lp-place-say">Glyphs native to ${esc(REGIONS[region][0])}</p><ul class="lp-place-set">${REGIONS[region][1].split(' ').map((n, i) => `<li style="--i:${i}"><canvas aria-hidden="true"></canvas><span>${esc(plantName(n))}</span></li>`).join('')}</ul><div class="lp-place-do"><button type="button" data-place="go">Continue</button></div>`;
+      // The card eases from its old size to its new one.
+      const to = card.getBoundingClientRect();
+      card.style.width = from.width + 'px'; card.style.height = from.height + 'px'; card.style.overflow = 'hidden';
+      void card.offsetWidth;
+      card.classList.remove('fading'); card.classList.add('growing');
+      card.style.width = to.width + 'px'; card.style.height = to.height + 'px';
+      setTimeout(() => { card.classList.remove('growing'); card.style.width = card.style.height = card.style.overflow = ''; }, 640);
       // Each grows in out of its core, one after another.
-      const t0 = performance.now(), cvs = [...card.querySelectorAll('.lp-place-set canvas')];
+      const t0 = performance.now() + 80, cvs = [...card.querySelectorAll('.lp-place-set canvas')];
       const grow = (now) => {
         if (!card.isConnected) return;
         let more = false;

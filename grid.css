@@ -2163,3 +2163,18 @@ html.snap.work-stagger { scroll-snap-type: none; }
 
 /* Phone menu: everything in it a little higher. */
 @media (max-width: 700px) { .menu-open .lp-top .lp-side:first-of-type { margin-top: calc(50vh - 13.5rem); } }
+
+/* The location card after Allow: the question fades out, the card grows to
+   the list's size, and the list's title fades in as the glyphs grow. */
+.lp-place-in > * { transition: opacity 0.36s ease; }
+.lp-place-in.fading > * { opacity: 0; }
+.lp-place-in.growing { transition: width 0.7s cubic-bezier(0.4, 0, 0.2, 1), height 0.7s cubic-bezier(0.4, 0, 0.2, 1); }
+.lp-place-in.shown > .lp-place-say, .lp-place-in.shown > .lp-place-go, .lp-place-in.shown > button { animation: lp-place-fade 0.6s ease 0.25s both; }
+@keyframes lp-place-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .lp-place-in.growing { transition: none; } .lp-place-in.shown > * { animation: none; } }
+.lp-place-in.shown .lp-place-set li { animation-delay: calc(var(--i) * 110ms + 300ms); }
+/* (Smoother still: the steps overlap, so the card is never empty.) */
+.lp-place-in > * { transition: opacity 0.2s ease; }
+.lp-place-in.growing { transition: width 0.62s cubic-bezier(0.22, 1, 0.36, 1), height 0.62s cubic-bezier(0.22, 1, 0.36, 1); }
+.lp-place-in.shown > .lp-place-say, .lp-place-in.shown > .lp-place-go, .lp-place-in.shown > button { animation: lp-place-fade 0.5s ease 0.04s both; }
+.lp-place-in.shown .lp-place-set li { animation-delay: calc(var(--i) * 90ms + 100ms); }
