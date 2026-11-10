@@ -2114,5 +2114,6 @@ html.snap.work-stagger { scroll-snap-type: none; }
 @media (max-width: 700px) {
   .lp-believers { opacity: 1; }
   html:not(.show-believers) .lp-believers { opacity: 0; }
-  .lp-footer { padding-bottom: calc(var(--pad) * 1.2 + 3.1rem + 1.2rem + env(safe-area-inset-bottom, 0px)) !important; }
 }
+/* The X logo lives only in the phone menu now. */
+.lp-foot-x { display: none; }

@@ -6,7 +6,17 @@
   <title>Native</title>
   <meta name="robots" content="noindex">
   <link rel="icon" href="assets/brand/tree.webp">
-  <link rel="stylesheet" href="grid.css?v=500">
+  <!-- The visitor's light or dark mode, set before anything is drawn, so a
+       return visit never opens in the other mode first. -->
+  <script>try { if (localStorage.getItem('native-mode') === 'dark') { document.documentElement.classList.add('dark'); document.documentElement.style.background = '#06080b'; } } catch (e) {}</script>
+  <link rel="stylesheet" href="grid.css?v=502">
+  <!-- The site's own colours from the first frame (the Glacier palette, light
+       or dark as the visitor last chose), so nothing changes colour while the
+       script is still on its way. -->
+  <style>
+    :root { --bg: #e7eaf3; --bg-trail: #e7eaf3; --lo: #c8cfe4; --text: #0c0e11; --soft: #3a4353; --accent: #304991; --e-paper: #e7eaf3; --e-ink: #0c0e11; --e-ink-soft: #3a4353; --e-nav: #12151a; --e-glyph: #0a0d12; --e-clay: #0c1116; --e-cream: #e7eaf3; --e-cream-soft: #b5bccb; --e-haze: #9aa6c4; --e-card: #f4f6fa; background: #e7eaf3; }
+    :root.dark { --bg: #06080b; --bg-trail: #06080b; --lo: #010101; --text: #e0e3eb; --soft: #9da5be; --accent: #658ac3; --e-paper: #06080b; --e-ink: #e0e3eb; --e-ink-soft: #9da5be; --e-nav: #e0e3eb; --e-glyph: #e7eaf3; --e-clay: #e7eaf3; --e-cream: #0c1116; --e-cream-soft: #3c4148; --e-haze: #9aa6c4; --e-card: #0c1116; background: #06080b; }
+  </style>
 </head>
 <body>
   <!-- Native, the letterhead: the site in one colour from the cloth palette.
@@ -15,7 +25,7 @@
        what you see. -->
   <main class="main"></main>
 
-  <section class="controls" aria-label="Colour">
+  <section class="controls" aria-label="Colour" hidden>
     <button type="button" class="c-toggle" aria-expanded="true"><span class="c-title">Colour</span><span class="c-hide c-title">Hide</span><span class="c-show">Show colours</span></button>
     <div class="c-body">
       <div class="c-swatches"></div><p class="c-note"></p>
@@ -476,6 +486,6 @@
  ]
 }
 </script>
-  <script src="grid.js?v=438"></script>
+  <script src="grid.js?v=441"></script>
 </body>
 </html>

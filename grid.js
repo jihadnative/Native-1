@@ -260,7 +260,6 @@
       const C = list || cycle(), per = GLYPH_HOLD + GLYPH_MORPH, u = Math.max(0, now - t0), n = start + Math.floor(u / per), k = C[n % C.length], w = (u % per) - GLYPH_HOLD;
       const t = w > 0 ? w / GLYPH_MORPH : 0;
       if (t > 0 || cv.k !== k) { if (!fields[k] || !fields[C[(n + 1) % C.length]]) ensureFields([k, C[(n + 1) % C.length]]); drawMorphHi(cv, k, C[(n + 1) % C.length], t, typeof colour === 'function' ? colour() : colour, S); cv.k = t > 0 ? -1 : k; cv.afterDraw?.(); }
-      if (cv.pinAgain) { cv.pinAgain = false; cv.afterDraw?.(); }
       const cur = t > 0 ? -1 : k;
       if (cur !== cv.lastShown) { cv.lastShown = cur; cv.onShape?.(cur, C[(n + 1) % C.length]); }
       raf = requestAnimationFrame(tick);
@@ -300,32 +299,21 @@
         label.innerHTML = `<span class="lp-foot-name-in">${chars(plantName(key), true)}</span>`;
         label.classList.remove('on'); void label.offsetWidth; label.classList.add('on');
       };
-      // Each glyph's ink ends at a different height (a stem, a seed, a leaf
-      // tip). As each frame is drawn, its lowest ink is found (reading thin
-      // strips up from the bottom, so only a sliver of the canvas is read) and
-      // the canvas is set, by a transform, so that point sits on the foot of
-      // the wordmark beside it: the glyph's foot never moves, through every
-      // change, and nothing is redrawn to do it.
+      // The glyph stays in one place, always: the canvas is set once (and
+      // again only if the window is resized) so that where most glyphs end,
+      // near the foot of their frame, sits on the foot of the wordmark.
       const word = main.querySelector('.lp-foot-word');
-      const lowestInk = () => {
-        const c = cv.getContext('2d', { willReadFrequently: true }), W = cv.width, B = 12;
-        for (let y0 = cv.height - B; y0 > -B; y0 -= B) {
-          const y = Math.max(0, y0), h = Math.min(B, cv.height - y); let d; try { d = c.getImageData(0, y, W, h).data; } catch { return -1; }
-          for (let r = h - 1; r >= 0; r--) { let n = 0; for (let x = 0; x < W; x++) if (d[(r * W + x) * 4 + 3] > 50 && ++n > 1) return y + r; }
-        }
-        return -1;
-      };
-      let lift = 0;
-      cv.afterDraw = () => {
-        if (!word || !cv.isConnected || !cv.width) return;
-        const low = lowestInk(); if (low < 0) return;
-        const r = cv.getBoundingClientRect(), w = word.getBoundingClientRect();
+      let placed = false;
+      const place = () => {
+        if (!word || !cv.isConnected) return;
+        cv.style.translate = '0 0';
+        const r = cv.getBoundingClientRect(), w = word.getBoundingClientRect(); if (!r.height) return;
         // (The wordmark's image has a thin clear strip under its letters.)
-        const top = r.top - lift, want = w.bottom - w.height * 0.028;
-        lift = Math.round((want - (top + (low + 1) / cv.height * r.height)) * 10) / 10;
-        cv.style.translate = `0 ${lift}px`;
+        const lift = (w.bottom - w.height * 0.028) - (r.top + 0.965 * r.height);
+        cv.style.translate = `0 ${Math.round(lift)}px`; placed = true;
       };
-      addEventListener('resize', () => { cv.pinAgain = true; });
+      cv.afterDraw = () => { if (!placed) place(); };
+      addEventListener('resize', place);
       cv.onShape = (k, next) => {
         held = k === -1 ? next : k;
         if (!label) return;
@@ -4248,8 +4236,8 @@
   // The footer, on every page: the studio's line, the one-line email (left out
   // on Contact, whose whole page is the inquiry form), the glyph and the
   // wordmark, and the fonts used.
-  const footerHTML = (email = true) => `<footer class="lp-footer">${email ? `<form class="lp-ask" novalidate><label class="lp-ask-h" for="lp-ask-email">Inquire</label><div class="lp-ask-line"><input id="lp-ask-email" type="email" name="email" autocomplete="email" placeholder="Your email" required spellcheck="false"><button type="submit" class="lp-seal lp-send" aria-label="Send"><span class="lp-send-w" aria-hidden="true">Send</span><canvas class="lp-seal-g" aria-hidden="true"></canvas></button></div></form>` : ''}<div class="lp-foot-logo" role="img" aria-label="Native"><div class="lp-glyph-info" role="tooltip" hidden></div><span class="lp-foot-name" aria-live="polite"></span><canvas class="lp-foot-tree" aria-hidden="true"></canvas><span class="lp-foot-word"></span></div><div class="lp-foot-base"><span></span><p class="lp-foot-fonts">Fonts: Items Text, Times New Roman</p><a class="lp-foot-x" href="${X_URL}" target="_blank" rel="noopener" aria-label="Native on X">${X_MARK}</a></div></footer>`;
-  // The studio on X: its logo links there, in the footer and in the phone menu.
+  const footerHTML = (email = true) => `<footer class="lp-footer">${email ? `<form class="lp-ask" novalidate><label class="lp-ask-h" for="lp-ask-email">Inquire</label><div class="lp-ask-line"><input id="lp-ask-email" type="email" name="email" autocomplete="email" placeholder="Your email" required spellcheck="false"><button type="submit" class="lp-seal lp-send" aria-label="Send"><span class="lp-send-w" aria-hidden="true">Send</span><canvas class="lp-seal-g" aria-hidden="true"></canvas></button></div></form>` : ''}<div class="lp-foot-logo" role="img" aria-label="Native"><div class="lp-glyph-info" role="tooltip" hidden></div><span class="lp-foot-name" aria-live="polite"></span><canvas class="lp-foot-tree" aria-hidden="true"></canvas><span class="lp-foot-word"></span></div><div class="lp-foot-base"><span></span><p class="lp-foot-fonts">Fonts: Items Text, Times New Roman</p><span></span></div></footer>`;
+  // The studio on X: its logo links there from the phone menu.
   const X_URL = 'https://x.com/nativestudio_';
   const X_MARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>';
   // Contact: Jihad's booking page (no Contact page of its own).
@@ -4684,7 +4672,7 @@
   // Controls: the colour, and a link to it -------------------------------
   const panel = document.querySelector('.controls'), note = panel.querySelector('.c-note');
   // The colour panel is put away; tool=1 brings it back to work with.
-  if (state.tool !== '1') panel.hidden = true;
+  panel.hidden = state.tool !== '1';
   const swatches = panel.querySelector('.c-swatches');
   swatches.innerHTML = PALETTE.map(([n, hex], i) => `<button type="button" data-v="${i}" title="${n}" aria-label="${n}" style="background: ${hex}"></button>`).join('');
   swatches.addEventListener('click', (e) => {
@@ -4808,7 +4796,8 @@
   document.body.append(believers);
   // On the home page only once the opening is behind the visitor (scrolled
   // past or skipped, when it folds away); on the other pages once they scroll.
-  markBelievers = () => root.classList.toggle('show-believers', scrollY > innerHeight * 0.4 && (!!state.page || folded));
+  // It steps away once the footer comes into view (the footer has its own email line).
+  markBelievers = () => { const ft = main.querySelector('.lp-footer'), atFoot = !!ft && ft.getBoundingClientRect().top < innerHeight - 40; root.classList.toggle('show-believers', scrollY > innerHeight * 0.4 && (!!state.page || folded) && !atFoot); };
   addEventListener('scroll', markBelievers, { passive: true }); markBelievers();
   markStepper();
   const markView = () => viewSwitch.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === (state.work === 'index' ? 'index' : ''))));

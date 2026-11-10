@@ -182,3 +182,6 @@ node tools/check/flows.mjs 390 844 1     # phone: card, menu, View, gallery, ess
 - **Footer glyph:** its lowest ink found each frame from thin strips at the bottom of the canvas, the canvas set by a transform so the foot stays on the wordmark (no pixels redrawn, smooth on phones).
 - **Client logos:** each slot held by its top so a longer name grows down; phones keep room for three lines.
 - **Phone footer:** room under it for "Find your believers", which stays on to the very bottom.
+- **Loading:** grid.html sets the visitor's light or dark mode and the Glacier colours in its head, before anything is drawn, so a slow load shows the right ground from the first frame (no white, black or green, no fade into the palette); the colour tool panel starts hidden.
+- **Footer glyph:** set in one place (placed once, so where most glyphs end meets the wordmark's foot); it never moves as the glyphs change.
+- **Find your believers (phone):** steps away once the footer comes into view; the X logo is only in the phone menu.
