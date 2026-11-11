@@ -4098,20 +4098,21 @@
     fuser: 'Because the messy middle – the process of creativity – is where the magic happens.',
     falcon: 'The best designers have always known what should exist.',
   };
-  // Set as a cover in the case's own dark colour: its mark at the head, the
-  // pulled line in the middle (written in letter by letter as the case comes
-  // into view), the title at the foot.
-  const essaySnap = (e, slug) => `<span class="lp-snap lp-quote pl-cover" style="--case: ${CASE_COLOURS[slug]?.startsWith('#') ? CASE_COLOURS[slug] : 'var(--e-clay)'}" aria-hidden="true"><canvas class="lp-mark pl-cover-mark" data-mark="${slug}"></canvas><span class="pl-q${(QUOTES[slug] || e.title).length > 90 ? ' pl-q-long' : ''}">“${chars(QUOTES[slug] || e.title, true)}”</span><span class="pl-cover-t">${esc(e.title)}</span><span class="pl-read">Read <span aria-hidden="true">→</span></span></span>`;
+  // A written case shows only its pulled line, written in letter by letter
+  // as the case comes into view; its mark sits under it, as every case's does.
+  const essaySnap = (e, slug) => `<span class="lp-snap lp-quote pl-cover" style="--case: ${CASE_COLOURS[slug]?.startsWith('#') ? CASE_COLOURS[slug] : 'var(--e-clay)'}" aria-hidden="true"><span class="pl-q${(QUOTES[slug] || e.title).length > 90 ? ' pl-q-long' : ''}">“${chars(QUOTES[slug] || e.title, true)}”</span></span>`;
+  // Every case says one thing: a written case its quote, any other its line.
+  const caseText = (p) => (ESSAYS[p.slug] ? '' : p.line || '');
   // One case study floating up: its picture, its mark and its line.
   const floatHTML = (p, i) => `<div class="lp-float${i % 2 ? ' lp-flip' : ''}"${here(`case:${p.slug}`)} style="--x: ${SPOTS[i % SPOTS.length]}; --nudge: ${NUDGE[i % NUDGE.length]}"><button type="button" class="lp-block" data-show="${p.slug}" aria-pressed="${p.slug === state.sel}" aria-label="${esc(p.name)}">
         <span class="lp-ttl">${esc(p.name)}</span><span class="lp-pic">${ESSAYS[p.slug] ? essaySnap(ESSAYS[p.slug], p.slug) : p.pics.length ? media(p.pics[COVER[p.slug] || 0]) : `<span class="lp-pic-name">${esc(p.name)}</span>`}</span>
-        <span class="lp-cap"><canvas class="lp-mark" data-mark="${p.slug}" aria-hidden="true"></canvas>${p.line ? `<span class="line">${esc(p.line)}</span>` : ''}${p.url ? `<span class="lp-visit" role="link" tabindex="0" data-visit="${esc(p.url)}">${esc(p.urlLabel || 'Visit the site')}</span>` : ''}${ESSAYS[p.slug] ? `<span class="lp-visit lp-read">Read</span>` : ''}</span></button></div>`;
+        <span class="lp-cap"><canvas class="lp-mark" data-mark="${p.slug}" aria-hidden="true"></canvas><span class="lp-cap-name">${esc(p.name)}</span>${caseText(p) ? `<span class="line">${esc(caseText(p))}</span>` : ''}${p.url ? `<span class="lp-visit" role="link" tabindex="0" data-visit="${esc(p.url)}">${esc(p.urlLabel || 'Visit the site')}</span>` : ''}</span></button></div>`;
   // In a single run, or (work=columns) dealt into two columns, the right
   // one set lower, so the boxes fall unevenly side by side.
   // work=index: the case studies as a plain list, a name and its line on
   // each row, its picture coming up beside it when pointed at.
   const indexHTML = () => `<div class="lp-index" aria-label="Work">${WORK.map((p) => `<button type="button" class="lp-row" data-show="${p.slug}">
-        <span class="lp-row-name"><canvas class="lp-mark lp-row-mark" data-mark="${p.slug}" aria-hidden="true"></canvas><span>${esc(p.name)}</span></span><span class="lp-row-line">${QUOTES[p.slug] ? `<span class="lp-row-quote">“${esc(QUOTES[p.slug])}”</span>` : ''}${esc(p.line || '')}</span>
+        <span class="lp-row-name"><canvas class="lp-mark lp-row-mark" data-mark="${p.slug}" aria-hidden="true"></canvas><span>${esc(p.name)}</span></span><span class="lp-row-line">${ESSAYS[p.slug] && QUOTES[p.slug] ? `<span class="lp-row-quote">“${esc(QUOTES[p.slug])}”</span>` : esc(caseText(p))}</span>
         <span class="lp-row-view" aria-hidden="true">View</span></button>`).join('')}</div>`;
   function floatsHTML() {
     if (state.work === 'index') return indexHTML();
@@ -4120,7 +4121,7 @@
     // The way the work shows unless asked otherwise (work=float brings back
     // the old one-at-a-time view).
     if (state.work === 'stagger' || state.work === '') {
-      const item = (p, i) => `<button type="button" class="st-item" data-show="${p.slug}" style="--w: ${[78, 66, 80, 72, 76, 70][i % 6]}%"><span class="st-pic">${ESSAYS[p.slug] ? essaySnap(ESSAYS[p.slug], p.slug) : p.pics.length ? media(p.pics[COVER[p.slug] || 0]) : `<span class="lp-pic-name">${esc(p.name)}</span>`}</span><span class="st-cap">${ESSAYS[p.slug] ? '' : `<canvas class="lp-mark st-mark" data-mark="${p.slug}" aria-hidden="true"></canvas>`}<span class="st-name">${esc(p.name)}</span>${p.line ? `<span class="st-line">${esc(p.line)}</span>` : ''}</span></button>`;
+      const item = (p, i) => `<button type="button" class="st-item" data-show="${p.slug}" aria-label="${esc(p.name)}"><span class="st-pic">${ESSAYS[p.slug] ? essaySnap(ESSAYS[p.slug], p.slug) : p.pics.length ? media(p.pics[COVER[p.slug] || 0]) : `<span class="lp-pic-name">${esc(p.name)}</span>`}</span><span class="st-cap"><canvas class="lp-mark st-mark" data-mark="${p.slug}" aria-hidden="true"></canvas><span class="st-name">${esc(p.name)}</span>${caseText(p) ? `<span class="st-line">${esc(caseText(p))}</span>` : ''}</span></button>`;
       // An uneven last row (one or two left over) is set on its own line,
       // centred under the three columns, so the end of the work sits in the
       // middle rather than to the left.
@@ -4296,7 +4297,7 @@
   // The footer, on every page: the studio's line, the one-line email (left out
   // on Contact, whose whole page is the inquiry form), the glyph and the
   // wordmark, and the fonts used.
-  const footerHTML = (email = true) => `<footer class="lp-footer">${email ? `<form class="lp-ask" novalidate><div class="lp-ask-top"><label class="lp-ask-h" for="lp-ask-email">Inquire</label></div><div class="lp-ask-line"><input id="lp-ask-email" type="email" name="email" autocomplete="email" placeholder="Your email" required spellcheck="false"><button type="submit" class="lp-seal lp-send" aria-label="Send"><span class="lp-send-w" aria-hidden="true">Send</span><canvas class="lp-seal-g" aria-hidden="true"></canvas></button></div></form>` : ''}<div class="lp-foot-logo" role="img" aria-label="Native"><div class="lp-glyph-info" role="tooltip" hidden></div><span class="lp-foot-name" aria-live="polite"></span><canvas class="lp-foot-tree" aria-hidden="true"></canvas><span class="lp-foot-word"></span></div><div class="lp-foot-base"><span></span><p class="lp-foot-fonts">Fonts: Items Text, Times New Roman</p><span></span></div></footer>`;
+  const footerHTML = (email = true) => `<footer class="lp-footer">${email ? `<form class="lp-ask" novalidate><div class="lp-ask-top"><label class="lp-ask-h" for="lp-ask-email">Inquire</label></div><div class="lp-ask-line"><input id="lp-ask-email" type="email" name="email" autocomplete="email" placeholder="Your email" required spellcheck="false"><button type="submit" class="lp-seal lp-send" aria-label="Send"><span class="lp-send-w" aria-hidden="true">Send</span><canvas class="lp-seal-g" aria-hidden="true"></canvas></button></div></form>` : ''}<div class="lp-foot-logo" role="img" aria-label="Native"><div class="lp-glyph-info" role="tooltip" hidden></div><span class="lp-foot-name" aria-live="polite"></span><canvas class="lp-foot-tree" aria-hidden="true"></canvas><span class="lp-foot-word"></span></div><div class="lp-foot-base"><span></span><span></span></div></footer>`;
   // The studio on X: its logo links there from the phone menu.
   const X_URL = 'https://x.com/nativestudio_';
   const X_MARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>';
@@ -4313,7 +4314,8 @@
   // list of them ("Belief to come" where it isn't written yet).
   const TEAM = [
     ['Jihad Esmail', 'Founder', [
-      'I believe that articulation is the first product. Your work must be downstream of your philosophy, your worldview, your ability to communicate what should be. I do not believe that work is neutral, that it exists simply to serve demand in the market – and if you believe that, your business will not survive.',
+      'I believe that articulation is the first product. Your work must be downstream of your philosophy, your worldview, your ability to communicate what should be.',
+      'I do not believe that work is neutral, that it exists simply to serve demand in the market – and if you believe that, your business will not survive.',
     ]],
     ['Tahreem Rehman', 'Creative Director', [
       'I believe good design is opinionated, beautiful, good for growing businesses, and ultimately good for the world.',
@@ -4342,7 +4344,7 @@
   }
   // What the studio does, in its two forms.
   const SERVICES = [
-    ['Writing', ['Narrative Strategy & Positioning', 'Manifestos', 'Annual Report', 'Naming', 'Product Marketing']],
+    ['Writing', ['Narrative Strategy & Positioning', 'Manifestos', 'Annual Report', 'Pillar Essays', 'Product Marketing']],
     ['Design', ['Branding', 'Merchandise', 'Website Design', 'Book Design', 'Art Direction']],
   ];
   // The parts both the About page and the menu show, after the belief.
