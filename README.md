@@ -37,7 +37,8 @@ Either:
 | `grid.html` | The page. Holds the **case studies** (`<script id="work">`, JSON) and the **Writing list** (`<script id="writing">`, JSON). |
 | `grid.js` | Everything that moves: the opening sentences, glyphs, case studies, pages, menu, location glyphs, clients. |
 | `grid.css` | All styling. Later rules deliberately override earlier ones; the newest decisions are near the bottom. |
-| `writing-*.html`, `styles.css`, `article.js` | The Writing articles. `grid.js` loads each one's body into the site. |
+| `writing/*.html`, `styles.css`, `article.js` | The Writing articles, one page each at `/writing/<name>` (for example `/writing/the-age-of-agency`). `grid.js` loads each one's body into the site. |
+| `_redirects` | Netlify only: the articles' older addresses (`/the-age-of-agency`, `/writing-the-age-of-agency.html`) and `/writing.html` lead to the new ones. |
 | `assets/` | Images, logos, fonts, `places.json`. |
 | `tools/` | Build and check scripts (below). |
 
@@ -152,7 +153,7 @@ node tools/check/flows.mjs 390 844 1     # phone: card, menu, View, gallery, ess
 - **Copy marked "to come":** none in Team (Jihad's belief written in, 2026-11-09).
 - **The Behold case** is hidden until it's ready.
 - **Writing pieces** reproduce articles. Make sure each one's rights are cleared.
-- **Hosting:** any static host works (Netlify, Vercel, GitHub Pages, Cloudflare Pages). Upload this folder and point the domain's home page at `grid.html`, or rename it to `index.html`.
+- **Hosting:** any static host works (Netlify, Vercel, GitHub Pages, Cloudflare Pages). Upload this folder and point the domain's home page at `grid.html`, or rename it to `index.html`. native.works is on Netlify; the articles' `/writing/<name>` addresses without `.html` rely on its pretty URLs (locally, add `.html`). Links back to the site go to `grid.html` (Home) and `grid.html#page=writing` (Writing), so keep `grid.html` alongside any `index.html` copy.
 
 ### 2026-11-09 changes
 - **Writing glyphs:** the older simple Writing glyphs redrawn as exact species with their field marks (paper birch, black walnut, Canada goose and albatross feathers, giant reed, paper mulberry, papyrus, western hemlock, soap plant, red abalone, Ficus cotinifolia, cochineal on nopal, jagua, achiote, sea grape, Sea Island cotton, flax, beech, cuttlefish, gum arabic acacia, palmyra palm, candlenut, kauri, cottongrass, indigo, honeycomb, common reed, Masson's pine, ostrich egg, walrus, ochre, messmate stringybark, grass tree, toromiro, cudbear lichen); New Zealand uses the detailed harakeke. Helpers: `tleaf`, `wcone`, `wfeather`, `wumbel`.
