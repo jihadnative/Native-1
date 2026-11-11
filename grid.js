@@ -6,17 +6,20 @@
   const WORK = JSON.parse(document.getElementById('work').textContent).filter((p) => !p.hidden);
   const WRITING = JSON.parse(document.getElementById('writing').textContent);
   // The sentences written into the stage, one at a time, as the page scrolls.
+  // (A word between asterisks is set in italics.)
   const LINES = [
+    // The first, held at the top again as the case studies come up.
     'Native is a writing & design studio that helps technology companies articulate what they believe and find their believers.',
-    'A founder’s job is to clearly articulate what the world should look like and bring it to life in every medium they touch.',
+    'A founder’s job is to clearly articulate what the world should look like and bring it to life through every medium necessary.',
     'Our work takes two forms.',
-    'We work with teams to build a writing culture: asking better questions, sharpening ideas, and creating beautiful and effective published work.',
+    'We write with teams, helping them communicate what they believe and why it matters. This means cultivating great ideas, sharpening positioning and copy, and creating beautiful and effective published work.',
     // The design form says what design can mean in the same breath.
-    'We also help teams bring that culture to life through design. That can mean a new brand identity, making a magazine, developing a new creative campaign, or coordinating storytelling across video and events.',
-    'We only work with companies with strong convictions on what the future should become.',
-    // The last, held in the middle while the case studies pass.
-    'We believe that philosophy is the final moat. Our goal is to help you bring that philosophy to life, and help your believers find you.',
+    'We also help teams bring those beliefs to life through design. That can mean a new brand identity, websites and microsites, making a magazine, ongoing brand marketing, or developing a new creative campaign.',
+    'We only work with companies with strong convictions on what the future *should* become.',
+    'Philosophy is the final moat. We help you bring that philosophy to life.',
   ];
+  const plain = (t) => t.replace(/\*/g, '');
+  const emph = (html) => html.replace(/\*([^*]+)\*/g, '<em>$1</em>');
   // The two forms the work takes: under "Our work takes two forms." (which
   // stays, with its shape), writing comes in below on the left and then
   // design on the right, each a shape with its sentence, so the two sit side
@@ -159,10 +162,13 @@
   let step = 'line:0', arrived = true, steps, heading = '';
   // A sentence as letters, each fading in a moment after the one before, so
   // it reads as being written; or already there, after a redraw.
-  const chars = (t, write) => [...t].map((c, i) => `<span${write ? ` style="--c: ${i}"` : ''}>${c === ' ' ? ' ' : esc(c)}</span>`).join('');
+  const chars = (t, write) => { let em = false, i = 0; return [...t].map((c) => { if (c === '*') { em = !em; return ''; } return `<span${em ? ' class="em"' : ''}${write ? ` style="--c: ${i++}"` : ''}>${c === ' ' ? ' ' : esc(c)}</span>`; }).join(''); };
   const line = (t, write, extra = '') => `<p class="lp-line${extra}${write ? ' writing' : ''}">${chars(t, write)}</p>`;
-  // What the middle says on a step: the case studies keep the last sentence.
-  const heroKey = (key) => (key.startsWith('case:') ? `line:${LINES.length - 1}` : key);
+  // What the middle says on a step: once the sentences are done and the work
+  // comes up (workDone), and through the case studies, the first sentence.
+  const heroKey = (key) => (key.startsWith('case:') || (workDone && key === `line:${LINES.length - 1}`) ? 'line:0' : key);
+  // flow=para: the paragraph keeps every sentence through the case studies.
+  const paraKey = (key) => (key.startsWith('case:') ? LINES.length - 1 : +key.slice(5));
   const heroHTML = (key, write) => line(LINES[+key.slice(5)], write);
   // A case study opened: all its pictures together, or, for written work,
   // its title and text.
@@ -213,7 +219,7 @@
     main.querySelectorAll('[data-step]').forEach((el) => el.toggleAttribute('data-here', el.dataset.step === step));
     root.classList.toggle('at-work', step.startsWith('case:'));
     forms(formsIn(step));
-    if (paraFlow()) { para(+heroKey(step).slice(5)); return; }
+    if (paraFlow()) { para(paraKey(step)); return; }
     // From one case study to the next the sentence stays as it is, and so
     // does "two forms" while the forms come in under it.
     if (sayKey(step) === was && !again) return;
@@ -394,7 +400,7 @@
   // study enters the bottom of the screen, 1 once it reaches the top, and
   // back down as the last one leaves. Eased toward each frame so a wheel
   // jump still reads as a glide.
-  let riseAt = 0, riseTo = 0, riseRaf = 0, leaveAt = 0, leaveTo = 0, workIn = false;
+  let riseAt = 0, riseTo = 0, riseRaf = 0, leaveAt = 0, leaveTo = 0, workIn = false, workDone = false;
   // Once the work has been reached, the opening sentences fold away behind
   // it, so scrolling back up stops at the work; the first sentence and a
   // "Read from the start" link sit above it to play them again. Skip, along
@@ -446,6 +452,10 @@
       // Once the work has come, the opening wash stays gone to the end.
       const u = up;
       riseTo = u * u * (3 - 2 * u);
+      // With the first row of work up, the last sentence gives way to the
+      // first, held at the top over the case studies.
+      const done = !folded && riseTo > 0.5;
+      if (done !== workDone) { workDone = done; if (step === `line:${LINES.length - 1}`) show(step, true); }
       // The tree and the sentence fade out as "Companies we've worked with"
       // comes up through the lower half of the screen.
       const cl = main.querySelector('.lp-clients');
@@ -4364,7 +4374,7 @@
   // with, who it is, what it does and where.
   function aboutView() {
     return `<div class="wr-list ab-page"><canvas class="lp-emblem pg-emblem" aria-hidden="true"></canvas>
-      <header class="wr-head"><h1>About</h1>${[[0, 2], [2, 5], [5, LINES.length]].map(([a, b]) => `<p>${esc(LINES.slice(a, b).join(' '))}</p>`).join('')}</header>
+      <header class="wr-head"><h1>About</h1>${[[0, 2], [2, 5], [5, LINES.length]].map(([a, b]) => `<p>${emph(esc(LINES.slice(a, b).join(' ')))}</p>`).join('')}</header>
       <div class="ab ab-in">${studioParts('h2')}</div></div>`;
   }
   // A page's own shape at its top: it grows in from its core, then leans a
@@ -4483,7 +4493,7 @@
     else if (page.startsWith('writing:')) { main.innerHTML = topBar() + writingPiece(page.slice(8)) + footerHTML(); markK = -1; requestAnimationFrame(followSections); }
     else {
       const opening = arrived;
-      main.innerHTML = letterPage(); arrived = false; formOn.length = 0; if (paraFlow()) para(+heroKey(step).slice(5)); watchSteps(); watchFloats(); watchFoot(); maskData = null; morph(true); sproutAt = -1; sproutStart = 0; sprouting();
+      main.innerHTML = letterPage(); arrived = false; formOn.length = 0; if (paraFlow()) para(paraKey(step)); watchSteps(); watchFloats(); watchFoot(); maskData = null; morph(true); sproutAt = -1; sproutStart = 0; sprouting();
       if (fields) { watchMarks(); watchClients(); } footShown = 0; queueFoot(); drawSeal();
       if (folded) drawFoldTree();
       // A link to a case study opens on it.
@@ -5688,7 +5698,7 @@
     } else if (PROMO === 'h') {
       // the opening: each sentence written in under the tree, read, and away
       const G = 190, x = (W - G) / 2, y = 250, cv = canvas(x, y, G), logo = logoOver(cv, x, y, G);
-      const lines = LINES.map((ln) => { const b = el(`position:absolute;left:${(W - 1180) / 2}px;top:520px;width:1180px;text-align:center;font-family:var(--font-title);font-size:46px;line-height:1.3`); return { b, spans: letters(b, ln), len: ln.length }; });
+      const lines = LINES.map((ln) => { const b = el(`position:absolute;left:${(W - 1180) / 2}px;top:520px;width:1180px;text-align:center;font-family:var(--font-title);font-size:46px;line-height:1.3`); return { b, spans: letters(b, plain(ln)), len: plain(ln).length }; });
       const times = []; let at = 1.4;
       lines.forEach((L) => { const write = L.len * 0.011 + 0.75, read = 1.1 + L.len * 0.026; times.push([at, at + write + read]); at += write + read + 0.55; });
       END = at + 1.2;
@@ -5703,7 +5713,7 @@
       const names = ['whiteTrillium', 'sugarMaple', 'monarch', 'whitePine', 'lakeTroutTrue'];
       const seq = LINES.map((_, i) => (i === 0 || i === LINES.length - 1 ? AT.tree : AT[names[(i - 1) % names.length]]));
       ensureFields([AT.tree, ...seq]);
-      const lines = LINES.map((ln) => { const b = el(`position:absolute;left:${(W - 1180) / 2}px;top:520px;width:1180px;text-align:center;font-family:var(--font-title);font-size:46px;line-height:1.3`); return { b, spans: letters(b, ln), len: ln.length }; });
+      const lines = LINES.map((ln) => { const b = el(`position:absolute;left:${(W - 1180) / 2}px;top:520px;width:1180px;text-align:center;font-family:var(--font-title);font-size:46px;line-height:1.3`); return { b, spans: letters(b, plain(ln)), len: plain(ln).length }; });
       const times = []; let at = 1.4;
       lines.forEach((L) => { const write = L.len * 0.0085 + 0.55, read = 1.1 + L.len * 0.026; times.push([at, at + write + read]); at += write + read + 0.55; });
       END = at + 1.2;
