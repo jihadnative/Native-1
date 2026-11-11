@@ -32,6 +32,9 @@ Either:
   ```
   Open the printed `https://….trycloudflare.com` address. Stop it with Ctrl+C.
 
+### 2026-11-11 A Great Lakes Business
+- **New piece:** "A Great Lakes Business" by Jihad, from his Google Doc, at `/writing/a-great-lakes-business` (`articles/a-great-lakes-business.html`, first in the Writing list). Its parts are set apart by a short thin rule (`.wr-body hr`); it has no section headings, so the reader shows no section list beside it. The tweet it mentions (Masha Bucher, November 8, 2026) is set as a quote in the site's type, not a screenshot (`blockquote.tweet`).
+
 ### 2026-11-11 new opening copy
 - **Opening and About:** new copy in `LINES` (the same seven stops: the two forms still come in under "Our work takes two forms."; the last is now "Philosophy is the final moat. We help you bring that philosophy to life."). About reads it as three paragraphs (sentences 1–2, 3–5, 6–7). A word between asterisks in `LINES` is set in italics (*should*), written in with the rest.
 - **Over the case studies:** once the sentences are done and the first row of work comes up, the line held at the top changes from the last sentence to the first ("Native is a writing & design studio…", `heroKey()` with `workDone` in `rise()`), and stays through the case studies.

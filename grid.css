@@ -2268,3 +2268,10 @@ html.snap.work-stagger { scroll-snap-type: none; }
 
 /* A word set in italics in the opening and About (between asterisks in LINES). */
 .lp-line .em, .lp-form-say .em, .pl .em { font-style: italic; }
+
+/* A break between an essay's parts (A Great Lakes Business): a short thin
+   rule in the middle of the column, with room around it. */
+.wr-body hr { width: 2.5rem; height: 0; margin: 2.8em auto; border: 0; border-top: 1px solid var(--soft); }
+/* A tweet the essay quotes: its words as a quote, who and when under them. */
+.wr-body blockquote.tweet { font-size: 1.15rem; color: var(--text); }
+.wr-body blockquote.tweet .tweet-by { margin-top: 0.6em; font-size: 0.95rem; color: var(--soft); }
