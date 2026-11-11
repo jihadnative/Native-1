@@ -483,7 +483,7 @@
     // the band's own fade, so the bar's ground changes with the page as it
     // scrolls rather than catching up after.
     let band = 0;
-    if (hx) { const r = hx.getBoundingClientRect(), off = 20 - r.top, fade = innerHeight; band = Math.max(0, Math.min(1, off / fade, (r.height - off) / fade)); navDark = band > 0.5; }
+    if (hx) { const r = hx.getBoundingClientRect(), off = 20 - r.top, fade = innerHeight * (phone.matches ? 0.58 : 1); band = Math.max(0, Math.min(1, off / fade, (r.height - off) / fade)); navDark = band > 0.5; }
     root.style.setProperty('--band', band.toFixed(3));
     root.classList.toggle('nav-dark', navDark);
     if (workIn) root.classList.remove('can-skip');
@@ -3368,9 +3368,24 @@
   }
   const ER = 280;   // each field's size, in its own pixels
   let fieldOf = null;
+  // Each shape's field is worked out the first time it is drawn (fields is a
+  // Proxy over fieldStore), and the ones about to be needed are worked out
+  // ahead, one at a time in idle moments, so the page never stalls for the
+  // whole set at once (half a second on a phone).
+  let fieldStore = null;
+  const fieldQueue = new Set();
+  let fieldIdle = 0;
+  const workFields = (deadline) => {
+    fieldIdle = 0;
+    const room = () => (deadline && deadline.timeRemaining ? deadline.timeRemaining() > 10 : true);
+    let n = 0;
+    for (const k of fieldQueue) { if (!room() && n) break; fieldQueue.delete(k); if (fieldStore[k] === undefined) { void fields[k]; n++; } if (!deadline) break; }
+    if (fieldQueue.size) fieldIdle = window.requestIdleCallback ? requestIdleCallback(workFields, { timeout: 400 }) : setTimeout(workFields, 60);
+  };
   function ensureFields(extra = []) {
     if (!fields) return;
-    for (const k of [...DEFAULT_CYCLE, EMBLEMS.length - 1, ...(PLACE || []), ...extra]) if (!fields[k]) fields[k] = k === EMBLEMS.length - 1 && fields[0] ? fields[0] : fieldOf(k);
+    for (const k of [...DEFAULT_CYCLE, EMBLEMS.length - 1, ...(PLACE || []), ...extra]) if (k !== undefined && fieldStore[k] === undefined) fieldQueue.add(k);
+    if (fieldQueue.size && !fieldIdle) fieldIdle = window.requestIdleCallback ? requestIdleCallback(workFields, { timeout: 400 }) : setTimeout(workFields, 60);
   }
   let inkTex = null, inkClump = null;
   let fields = null, grain = null, flowX = null, flowY = null, logoField = null, logoSeed = null, logoFlowX = null, logoFlowY = null;
@@ -3442,7 +3457,12 @@
       if (new URLSearchParams(SEARCH).has('fields')) window.nativeDrawHi = (n, size = 2048) => { const k = AT[n]; if (k === undefined) return null; const cv = document.createElement('canvas'); cv.width = cv.height = size; const g = cv.getContext('2d'); g.setTransform(size / 100, 0, 0, size / 100, 0, 0); g.fillStyle = '#000'; EMBLEMS[k](g, logo); return cv.toDataURL('image/png'); };
       // Worked out only for the shapes in use: the site's own, and the
       // viewer's own plants once they have chosen to see them.
-      fields = [];
+      fieldStore = [];
+      const TREE_LAST = EMBLEMS.length - 1;
+      fields = new Proxy(fieldStore, { get(t, p) {
+        if (typeof p === 'string' && p !== '' && !isNaN(p) && t[p] === undefined && fieldOf) { const k = +p; t[k] = k === TREE_LAST ? (t[0] ?? (t[0] = fieldOf(0))) : fieldOf(k); }
+        return t[p];
+      } });
       ensureFields();
       // A fixed roughness along every edge, so each shape has the tree's leafy cut.
       let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -3912,11 +3932,16 @@
     ['spellbook', 'Spellbook'], ['clanker', 'Clanker'], ['boom', 'Boom'], ['hex', 'Hex'], ['rubric-labs', 'Rubric Labs'], ['hf0', 'HF0'], ['toronto-society', 'The Toronto Society'], ['aivc', 'AIVC'], ['basis', 'Basis'],
   ].map(([slug, name]) => ({ slug, name }));
   const marks = new Map();   // slug -> { field, grow, start }
+  // Logos are traced one at a time, each in an idle moment, so opening the
+  // page never waits on tracing them all at once.
+  let markTurn = Promise.resolve();
+  const idleSlot = () => new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 600 }) : setTimeout(r, 40)));
   function markField(slug) {
     if (marks.has(slug)) return marks.get(slug).ready;
     const entry = { grow: 0, start: 0, field: null };
     marks.set(slug, entry);
-    entry.ready = (async () => {
+    const turn = markTurn.then(idleSlot);
+    entry.ready = turn.then(async () => {
       const cv = document.createElement('canvas'); cv.width = MW; cv.height = MH;
       const c = cv.getContext('2d', { willReadFrequently: true });
       const p = CLIENTS.find((w) => w.slug === slug);
@@ -3955,7 +3980,8 @@
       const out = edt(inside, MW, MH), inn = edt(inside.map((x) => 1 - x), MW, MH), sd = new Float32Array(MW * MH);
       for (let i = 0; i < MW * MH; i++) sd[i] = Math.sqrt(out[i]) - Math.sqrt(inn[i]);
       entry.field = sd;
-    })();
+    });
+    markTurn = entry.ready.catch(() => {});
     return entry.ready;
   }
   function drawMark(cv, F, p) {
@@ -3991,6 +4017,8 @@
       const m = marks.get(cv.dataset.mark);
       if (!m?.field || !fields) return;
       // It catches up with the scroll a little each frame, so it grows in slowly.
+      // (one well below the screen waits to be drawn until it comes near)
+      if (!cv.dataset.drawn && cv.getBoundingClientRect().top > innerHeight * 2.2) { cv.dataset.far = 1; return; }
       const want = reach(cv, 1.45, 0.9), g = Math.abs(want - m.grow) < 0.003 ? want : m.grow + (want - m.grow) * (m.slow ? 0.035 : 0.09);
       if (g === want) m.slow = false;
       if (g === m.grow && cv.dataset.drawn) return;
@@ -4927,9 +4955,18 @@
   // colour, so they fade and change colour with it for free. Pointed at,
   // a glyph leans part way into the next shape and back.
   const navCv = document.createElement('canvas');
+  // (saved as a picture in the background, toBlob, rather than toDataURL,
+  // which holds the page up while it encodes)
   const navPaint = (el, k, t, gr) => {
     drawMorph(navCv, k, nextIn(k), t, gr);
-    el.style.setProperty('--g', `url(${navCv.toDataURL()})`);
+    const seq = (el.paintSeq = (el.paintSeq || 0) + 1);
+    navCv.toBlob((b) => {
+      if (!b || seq !== el.paintSeq) return;
+      const url = URL.createObjectURL(b);
+      el.style.setProperty('--g', `url(${url})`);
+      if (el.paintUrl) URL.revokeObjectURL(el.paintUrl);
+      el.paintUrl = url;
+    });
   };
   makeFields().then(() => {
     // Home, in the top left corner: the tree, small, in the links' colour.
@@ -4995,7 +5032,7 @@
     if (document.querySelector('.lp-place')) return;
     const ask = document.createElement('div');
     ask.className = 'lp-place'; ask.setAttribute('role', 'dialog'); ask.setAttribute('aria-modal', 'true'); ask.setAttribute('aria-labelledby', 'lp-place-say');
-    ask.innerHTML = '<div class="lp-place-in"><canvas class="lp-place-g" aria-hidden="true"></canvas><p class="lp-place-say" id="lp-place-say">See glyphs native to where you are</p><div class="lp-place-do"><button type="button" data-place="yes">Allow</button><button type="button" data-place="pick">Choose a region</button><button type="button" data-place="no">No thanks</button></div></div>';
+    ask.innerHTML = '<div class="lp-place-in"><canvas class="lp-place-g" aria-hidden="true"></canvas><p class="lp-place-say" id="lp-place-say">See glyphs native to where you are</p><div class="lp-place-do"><button type="button" data-place="yes">Allow</button><button type="button" data-place="no">No thanks</button></div></div>';
     document.body.append(ask);
     // It fades in three seconds after the page opens.
     setTimeout(() => { ask.classList.add('on'); root.classList.add('asking'); ask.querySelector('[data-place="yes"]')?.focus({ preventScroll: true }); }, wait || 30);
@@ -5069,7 +5106,7 @@
       setPlace(region); await makeFields(); showWhere();
       // The rest of the page takes the new glyphs once the card has finished moving.
       setTimeout(() => { repaintPlace(); queueCyano(); drawSeal(); }, 1500);
-      const card = morphCard(`<p class="lp-place-say" id="lp-place-say">Glyphs native to ${esc(placeName || REGIONS[region][0])}</p><ul class="lp-place-set">${REGIONS[region][1].split(' ').map((n, i) => `<li style="--i:${i}"><canvas aria-hidden="true"></canvas><span>${esc(plantName(n))}</span></li>`).join('')}</ul><div class="lp-place-do"><button type="button" data-place="go">Continue</button><button type="button" data-place="pick">Change region</button></div>`);
+      const card = morphCard(`<p class="lp-place-say" id="lp-place-say">Glyphs native to ${esc(placeName || REGIONS[region][0])}</p><ul class="lp-place-set">${REGIONS[region][1].split(' ').map((n, i) => `<li style="--i:${i}"><canvas aria-hidden="true"></canvas><span>${esc(plantName(n))}</span></li>`).join('')}</ul><div class="lp-place-do"><button type="button" data-place="go">Continue</button><button type="button" data-place="pick">Choose a different region</button></div>`);
       // Each grows in out of its core, one after another.
       const t0 = performance.now() + 350, cvs = [...card.querySelectorAll('.lp-place-set canvas')];
       const grow = (now) => {
