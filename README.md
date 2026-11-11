@@ -8,10 +8,12 @@ file server and it runs.
 
 ```bash
 cd ~/Documents/Native
-python3 -m http.server 5240
+python3 tools/serve.py
 ```
 
-Then open http://localhost:5240/grid.html.
+Then open http://localhost:5240/. (`tools/serve.py` opens `/about`, `/writing` and
+`/writing/<name>` as Netlify does; plain `python3 -m http.server` serves only
+`/grid.html` and loses the page on a reload.)
 
 The site must be served, not opened as a file, because it fetches its own files
 (the writing articles, `assets/places.json`).
@@ -20,15 +22,15 @@ The site must be served, not opened as a file, because it fetches its own files
 
 Either:
 
-- **Same Wi-Fi:** serve with `python3 -m http.server 5240 --bind 0.0.0.0`, then open
-  `http://<your Mac's IP>:5240/grid.html` on the phone. Find the IP with
+- **Same Wi-Fi:** serve with `python3 tools/serve.py` (it listens on every network), then open
+  `http://<your Mac's IP>:5240/` on the phone. Find the IP with
   `ipconfig getifaddr en0`. Guest networks usually block this.
 - **Any network (public link, anyone with it can see the site while it runs):**
   ```bash
   brew install cloudflared
   cloudflared tunnel --url http://localhost:5240
   ```
-  Open the printed `https://….trycloudflare.com` address with `/grid.html` added. Stop it with Ctrl+C.
+  Open the printed `https://….trycloudflare.com` address. Stop it with Ctrl+C.
 
 ## The files that matter
 
@@ -37,8 +39,9 @@ Either:
 | `grid.html` | The page. Holds the **case studies** (`<script id="work">`, JSON) and the **Writing list** (`<script id="writing">`, JSON). |
 | `grid.js` | Everything that moves: the opening sentences, glyphs, case studies, pages, menu, location glyphs, clients. |
 | `grid.css` | All styling. Later rules deliberately override earlier ones; the newest decisions are near the bottom. |
-| `writing/*.html`, `styles.css`, `article.js` | The Writing articles, one page each at `/writing/<name>` (for example `/writing/the-age-of-agency`). `grid.js` loads each one's body into the site. |
-| `_redirects` | Netlify only: the articles' older addresses (`/the-age-of-agency`, `/writing-the-age-of-agency.html`) and `/writing.html` lead to the new ones. |
+| `articles/*.html`, `styles.css`, `article.js` | The text of each Writing piece. `grid.js` reads each one's body into the site's reader, which shows it at `/writing/<name>` (for example `/writing/the-age-of-agency`). A visit to one of these files goes to that address. |
+| `_redirects` | Netlify: `/about`, `/writing` and `/writing/<name>` open `grid.html` on that page; older addresses (`/the-age-of-agency`, `/writing-the-age-of-agency.html`, `/writing.html`, `/work`) lead to the new ones. |
+| `tools/serve.py` | The local server, which opens those addresses as Netlify does: `python3 tools/serve.py` (port 5240). |
 | `assets/` | Images, logos, fonts, `places.json`. |
 | `tools/` | Build and check scripts (below). |
 
@@ -153,7 +156,7 @@ node tools/check/flows.mjs 390 844 1     # phone: card, menu, View, gallery, ess
 - **Copy marked "to come":** none in Team (Jihad's belief written in, 2026-11-09).
 - **The Behold case** is hidden until it's ready.
 - **Writing pieces** reproduce articles. Make sure each one's rights are cleared.
-- **Hosting:** any static host works (Netlify, Vercel, GitHub Pages, Cloudflare Pages). Upload this folder and point the domain's home page at `grid.html`, or rename it to `index.html`. native.works is on Netlify; the articles' `/writing/<name>` addresses without `.html` rely on its pretty URLs (locally, add `.html`). Links back to the site go to `grid.html` (Home) and `grid.html#page=writing` (Writing), so keep `grid.html` alongside any `index.html` copy.
+- **Hosting:** any static host works (Netlify, Vercel, GitHub Pages, Cloudflare Pages). Upload this folder and point the domain's home page at `grid.html`, or rename it to `index.html`. native.works is on Netlify. **Addresses:** the page is the path (`/`, `/about`, `/writing`, `/writing/<name>`, kept by `writeURL()` in `grid.js`, with Back and Forward between pages); a setting that differs from its default follows a `#` (for example `#sel=hf0`); an older `#page=` link still opens its page. Another host needs the same three rewrites to `grid.html` as `_redirects`. `grid.html` has `<base href="/">`, so the site must sit at the top of its domain.
 
 ### 2026-11-09 changes
 - **Writing glyphs:** the older simple Writing glyphs redrawn as exact species with their field marks (paper birch, black walnut, Canada goose and albatross feathers, giant reed, paper mulberry, papyrus, western hemlock, soap plant, red abalone, Ficus cotinifolia, cochineal on nopal, jagua, achiote, sea grape, Sea Island cotton, flax, beech, cuttlefish, gum arabic acacia, palmyra palm, candlenut, kauri, cottongrass, indigo, honeycomb, common reed, Masson's pine, ostrich egg, walrus, ochre, messmate stringybark, grass tree, toromiro, cudbear lichen); New Zealand uses the detailed harakeke. Helpers: `tleaf`, `wcone`, `wfeather`, `wumbel`.

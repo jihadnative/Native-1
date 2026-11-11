@@ -63,7 +63,33 @@
   const CASE_COLOURS = { hf0: '#1d1d1f', spellbook: '#121c26', 'toronto-society': '#2b1812', falcon: '#16261d', 'rubric-labs': '#0e2233', fuser: '#1d1c3a', aivc: '#1c1c1b', basis: '#1a1a18', behold: 'Dark plum' };
   const DEFAULTS = { color: '32', emblem: '', sel: '', page: '', hero: '', work: '', flow: '', bg: '' };
 
-  const state = { ...DEFAULTS, ...Object.fromEntries(new URLSearchParams(location.hash.slice(1))) };
+  // The page is the address's path: /about, /writing, /writing/<name> (the
+  // piece's text is read from articles/<name>.html); any setting that differs
+  // from the defaults follows a #. An older link's #page= still opens its page.
+  function pageFromPath(path) {
+    const m = path.match(/^\/(about|writing)(?:\/([a-z0-9-]+?)(?:\.html)?)?\/?$/);
+    if (!m) return '';
+    if (!m[2]) return m[1];
+    return m[1] === 'writing' ? `writing:articles/${m[2]}.html` : '';
+  }
+  const slugOf = (href) => href.replace(/^.*\//, '').replace(/\.html$/, '');
+  const pathOf = (page) => (page === 'about' || page === 'writing' ? '/' + page : page.startsWith('writing:') ? '/writing/' + slugOf(page.slice(8)) : '/');
+  function readURL() {
+    const h = new URLSearchParams(location.hash.slice(1));
+    const s = { ...DEFAULTS, ...Object.fromEntries([...h].filter(([k]) => k in DEFAULTS)) };
+    if (!h.has('page')) s.page = pageFromPath(location.pathname);
+    return s;
+  }
+  const state = readURL();
+  // Moving to another page is a step in the browser's history (so Back
+  // returns); a change on the same page only rewrites the address.
+  let urlReady = false;
+  function writeURL() {
+    const rest = new URLSearchParams(Object.entries(state).filter(([k, v]) => k !== 'page' && k in DEFAULTS && v !== DEFAULTS[k] && !(k === 'work' && phone.matches)));
+    const path = pathOf(state.page), url = path + (String(rest) ? '#' + rest : '');
+    if (url !== location.pathname + location.hash) history[urlReady && path !== location.pathname ? 'pushState' : 'replaceState'](null, '', url);
+    urlReady = true;
+  }
   // On a phone the work is only ever shown as the index.
   const phone = matchMedia('(max-width: 700px)');
   if (phone.matches) state.work = 'index';
@@ -528,7 +554,7 @@
   }
   function syncPicked() {
     main.querySelectorAll('[data-show]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.show === state.sel));
-    history.replaceState(null, '', '#' + new URLSearchParams(state));
+    writeURL();
   }
 
   // Emblems of nature, drawn as the tree in the logo is: solid silhouettes
@@ -4143,12 +4169,12 @@
     return `<div class="wr-room">
       <header class="wr-mast"><h1>Writing</h1><p>${WRITING.intro}</p></header>
       <div class="wr-split">
-        <a class="wr-stage" href="${w0.href}" data-piece="${w0.href}" tabindex="-1" aria-hidden="true">
+        <a class="wr-stage" href="/writing/${slugOf(w0.href)}" data-piece="${w0.href}" tabindex="-1" aria-hidden="true">
           <canvas class="wr-stage-g"></canvas>
           <span class="wr-stage-q">${quoteHTML(w0)}</span>
           <span class="wr-stage-src"><span class="wr-stage-t">${w0.title}</span><span class="wr-stage-by">${w0.byline.replace(/^by /, '')}</span></span>
         </a>
-        <div class="wr-toc-wrap"><div class="wr-toc">${P.map((w, i) => `<a class="wr-entry${i ? '' : ' on'}" href="${w.href}" data-piece="${w.href}" data-i="${i}">
+        <div class="wr-toc-wrap"><div class="wr-toc">${P.map((w, i) => `<a class="wr-entry${i ? '' : ' on'}" href="/writing/${slugOf(w.href)}" data-piece="${w.href}" data-i="${i}">
           <span class="wr-e-title">${w.title}</span><span class="wr-e-date">${w.date}</span>
           <span class="wr-e-dek">${w.dek}</span>
           <span class="wr-e-by">${w.byline.replace(/^by /, '')}</span>
@@ -4366,11 +4392,16 @@
     if (!a) fetch(href).then((r) => r.text()).then((html) => {
       const doc = new DOMParser().parseFromString(html, 'text/html');
       const body = doc.querySelector('.article-body');
-      // The article sits in writing/, so its pictures and links are read
-      // from there before its words come into this page.
-      const from = new URL(href, location.href);
+      // The text sits in articles/, so its pictures and links are read from
+      // there before its words come into this page; a link to another piece
+      // opens it here, at /writing/<name>.
+      const from = new URL(href, document.baseURI);
       body?.querySelectorAll('img[src]').forEach((img) => img.setAttribute('src', new URL(img.getAttribute('src'), from).href));
-      body?.querySelectorAll('a[href]:not([href^="#"])').forEach((a) => a.setAttribute('href', new URL(a.getAttribute('href'), from).href));
+      body?.querySelectorAll('a[href]:not([href^="#"])').forEach((a) => {
+        const u = new URL(a.getAttribute('href'), from);
+        const p = u.origin === location.origin && WRITING.pieces.find((x) => new URL(x.href, document.baseURI).pathname === u.pathname);
+        if (p) { a.setAttribute('href', '/writing/' + slugOf(p.href)); a.dataset.piece = p.href; } else a.setAttribute('href', u.href);
+      });
       // Each picture in a veil of the site's colour, lifted while it's pointed at.
       body?.querySelectorAll('img').forEach((img) => { const v = doc.createElement('span'); v.className = 'tint'; img.replaceWith(v); v.append(img); });
       articles.set(href, {
@@ -4383,7 +4414,7 @@
     // page's words are; the text in the reading column under it; the way
     // back and the sections held at the left.
     return `<div class="wr-piece">
-      <aside class="wr-nav"><div class="wr-nav-in"><a class="wr-back" href="grid.html#page=writing" data-page="writing">All writing</a><canvas class="wr-mark" aria-hidden="true"></canvas><ul>${secs}</ul></div></aside>
+      <aside class="wr-nav"><div class="wr-nav-in"><a class="wr-back" href="/writing" data-page="writing">All writing</a><canvas class="wr-mark" aria-hidden="true"></canvas><ul>${secs}</ul></div></aside>
       <article class="wr-article"><header class="wr-head"><h1>${w.title}</h1><p>${w.dek}</p><p class="wr-meta"><span>${w.date}</span><span>${w.byline}</span></p></header>
         <div class="wr-body">${a ? a.body : ''}</div></article>
     </div>`;
@@ -4436,6 +4467,8 @@
     root.classList.remove('opened', 'gliding', 'menu-open');
     stepping = false; heading = '';
     if (state.page) state.sel = '';
+    // An address for a piece that isn't there opens the list instead.
+    if (state.page.startsWith('writing:') && !WRITING.pieces.some((x) => x.href === state.page.slice(8))) state.page = 'writing';
     paint();
     const page = state.page;
     // Writing has its own shape, the dandelion; About grows the Native tree.
@@ -4485,8 +4518,16 @@
       if (l.dataset.page && page.split(':')[0] === l.dataset.page) l.setAttribute('aria-current', 'page');
       else l.removeAttribute('aria-current');
     });
-    history.replaceState(null, '', '#' + new URLSearchParams(state));
+    const piece = page.startsWith('writing:') && WRITING.pieces.find((x) => x.href === page.slice(8));
+    document.title = piece ? `${piece.title} — Native` : page === 'about' ? 'About — Native' : page === 'writing' ? 'Writing — Native' : 'Native';
+    writeURL();
   }
+  // Back and Forward between pages.
+  window.addEventListener('popstate', () => {
+    const was = state.page;
+    Object.assign(state, readURL());
+    if (state.page !== was) { render(); window.scrollTo(0, 0); }
+  });
 
   // The pages open in place; a piece's sections scroll within it.
   document.addEventListener('click', (e) => {
@@ -4748,7 +4789,7 @@
   // branch, the fern (as on About), the dandelion (as on Writing), maple
   // seeds, river stones.
   const g = (k) => `<span class="nav-g" data-g="${k}" aria-hidden="true"></span>`;
-  topNav.innerHTML = `<span class="lp-side"><a href="grid.html" data-page="" class="lp-home" aria-label="Native, home"><span class="nav-home" aria-hidden="true"></span></a><a href="#" data-to-work>${g(1)}Work</a><a href="#" data-page="about">${g(2)}About</a></span><span class="lp-side"><a href="grid.html#page=writing" data-page="writing">${g(6)}Writing</a><a class="nav-soon" role="link" aria-disabled="true" tabindex="0" aria-describedby="nav-soon-media">${g(4)}Media<span class="soon-w" id="nav-soon-media">Coming soon</span></a><a href="${CONTACT_URL}" target="_blank" rel="noopener" class="lp-contact-web">${g(7)}Contact</a><a href="${X_URL}" target="_blank" rel="noopener" class="lp-x-m" aria-label="Native on X">${X_MARK}</a></span>`;
+  topNav.innerHTML = `<span class="lp-side"><a href="/" data-page="" class="lp-home" aria-label="Native, home"><span class="nav-home" aria-hidden="true"></span></a><a href="#" data-to-work>${g(1)}Work</a><a href="/about" data-page="about">${g(2)}About</a></span><span class="lp-side"><a href="/writing" data-page="writing">${g(6)}Writing</a><a class="nav-soon" role="link" aria-disabled="true" tabindex="0" aria-describedby="nav-soon-media">${g(4)}Media<span class="soon-w" id="nav-soon-media">Coming soon</span></a><a href="${CONTACT_URL}" target="_blank" rel="noopener" class="lp-contact-web">${g(7)}Contact</a><a href="${X_URL}" target="_blank" rel="noopener" class="lp-x-m" aria-label="Native on X">${X_MARK}</a></span>`;
   // On a phone the pages fold away behind one small glyph at the top right:
   // three lines, as a menu's mark, that keep turning into three reeds, three
   // twigs, three pods, three flat stones, three ripples, three willow leaves.
