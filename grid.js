@@ -4399,7 +4399,9 @@
       body?.querySelectorAll('img[src]').forEach((img) => img.setAttribute('src', new URL(img.getAttribute('src'), from).href));
       body?.querySelectorAll('a[href]:not([href^="#"])').forEach((a) => {
         const u = new URL(a.getAttribute('href'), from);
-        const p = u.origin === location.origin && WRITING.pieces.find((x) => new URL(x.href, document.baseURI).pathname === u.pathname);
+        // (Netlify serves these links without .html, so either form is matched.)
+        const bare = (path) => path.replace(/\.html$/, '');
+        const p = u.origin === location.origin && WRITING.pieces.find((x) => bare(new URL(x.href, document.baseURI).pathname) === bare(u.pathname));
         if (p) { a.setAttribute('href', '/writing/' + slugOf(p.href)); a.dataset.piece = p.href; } else a.setAttribute('href', u.href);
       });
       // Each picture in a veil of the site's colour, lifted while it's pointed at.
