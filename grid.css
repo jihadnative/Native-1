@@ -2275,3 +2275,13 @@ html.snap.work-stagger { scroll-snap-type: none; }
 /* A tweet the essay quotes: its words as a quote, who and when under them. */
 .wr-body blockquote.tweet { font-size: 1.15rem; color: var(--text); }
 .wr-body blockquote.tweet .tweet-by { margin-top: 0.6em; font-size: 0.95rem; color: var(--soft); }
+
+/* Change region: every region by name, two columns, the current one marked
+   in the text colour; it comes in as the glyph list does. */
+.lp-place-regions { columns: 2; column-gap: clamp(1.5rem, 5vw, 3.5rem); margin: 1.4rem 0 0.2rem; padding: 0; list-style: none; text-align: left; }
+.lp-place-regions li { break-inside: avoid; }
+.lp-place .lp-place-regions button { display: block; padding: 0.32rem 0; font-size: 1rem; line-height: 1.3; text-align: left; color: var(--e-ink-soft); }
+.lp-place .lp-place-regions button:hover, .lp-place .lp-place-regions button:focus-visible, .lp-place .lp-place-regions button[aria-current] { color: inherit; }
+.lp-place-in.shown > .lp-place-regions { animation: lp-place-fade 0.6s ease 0.35s both; }
+@media (max-width: 700px) { .lp-place .lp-place-regions button { font-size: 0.9rem; padding: 0.28rem 0; } }
+@media (prefers-reduced-motion: reduce) { .lp-place-in.shown > .lp-place-regions { animation: none; } }

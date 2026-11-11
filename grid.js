@@ -5,6 +5,8 @@
   // The address's ?query as the page opened: the clean addresses rewrite the
   // address bar without it, so the preview settings (?promo, ?place, ...) are read from here.
   const SEARCH = location.search;
+  // The visitor's place by name when it's more specific than its region's (see PART_NAMES).
+  let placeName = '';
   // A case marked hidden is kept in the list but left off the site for now.
   const WORK = JSON.parse(document.getElementById('work').textContent).filter((p) => !p.hidden);
   const WRITING = JSON.parse(document.getElementById('writing').textContent);
@@ -144,9 +146,10 @@
 
   // Pieces --------------------------------------------------------------
   const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-  function media(x) {
+  // (lazy: a picture further along a case's row loads only as it nears the view)
+  function media(x, lazy = false) {
     if (x.video) return `<video src="${x.video}" poster="${x.poster}" width="${x.w}" height="${x.h}" muted loop playsinline autoplay preload="metadata" aria-label="${esc(x.alt)}"></video>`;
-    return `<img src="${x.src}" width="${x.w}" height="${x.h}" alt="${esc(x.alt)}" decoding="async">`;
+    return `<img src="${x.src}" width="${x.w}" height="${x.h}" alt="${esc(x.alt)}" decoding="async"${lazy ? ' loading="lazy"' : ''}>`;
   }
   function well(p, x) {
     if (x) return `<div class="well">${media(x)}</div>`;
@@ -182,7 +185,7 @@
     // The pictures in one row, large, side by side, to swipe or scroll
     // through; under them, in the middle, the name and its line.
     return `<div class="lp-shown lp-works" tabindex="0" aria-label="${esc(p.name)}">
-      <div class="lp-gallery">${p.pics.map((x) => `<figure style="--r: ${(x.w / x.h).toFixed(4)}">${media(x)}</figure>`).join('')}</div>
+      <div class="lp-gallery">${p.pics.map((x, i) => `<figure style="--r: ${(x.w / x.h).toFixed(4)}">${media(x, i >= 3)}</figure>`).join('')}</div>
       <div class="lp-works-info"><h2>${esc(p.name)}</h2>${p.line ? `<p>${esc(p.line)}</p>` : ''}${p.url ? `<p><a class="lp-visit" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.urlLabel || 'Visit the site')}</a></p>` : ''}</div></div>`;
   }
   // What the middle says: through the two forms it keeps "two forms".
@@ -318,9 +321,9 @@
         if (!PLACE) {
           info.innerHTML = '<h3>Glyphs from where you are</h3><p>Let the site read your time zone and this glyph becomes the plants and creatures native to your part of the world.</p><button type="button" class="lp-glyph-go" data-ask-place>See them</button>';
         } else if (held > 0 && NOTES[key]) {
-          info.innerHTML = `<h3>${esc(plantName(key))}</h3><p>${esc(NOTES[key])}</p><p class="lp-glyph-why">You’re seeing it because it’s native to ${esc(REGIONS[placeKey][0])}, where you are.</p>`;
+          info.innerHTML = `<h3>${esc(plantName(key))}</h3><p>${esc(NOTES[key])}</p><p class="lp-glyph-why">You’re seeing it because it’s native to ${esc(placeName || REGIONS[placeKey][0])}, where you are.</p>`;
         } else {
-          info.innerHTML = `<h3>The Native tree</h3><p>Between the glyphs native to ${esc(REGIONS[placeKey][0])}, where you are, the studio’s own tree comes round again.</p>`;
+          info.innerHTML = `<h3>The Native tree</h3><p>Between the glyphs native to ${esc(placeName || REGIONS[placeKey][0])}, where you are, the studio’s own tree comes round again.</p>`;
         }
       };
       // The name of each glyph, in one place centred above it: as the glyph
@@ -411,8 +414,11 @@
   // Case study pictures fade in as each one arrives (grid.css hides them until
   // then); ones already loaded show at once.
   const PIC_SEL = '.lp-gallery img, .lp-essay-figs img';
-  const picIn = (img) => { if (img.complete) img.classList.add('in'); };
-  const picDone = (e) => { if (e.target.tagName === 'IMG' && e.target.matches(PIC_SEL)) e.target.classList.add('in'); };
+  // (each is decoded before it fades, so the first frames of the fade never
+  // wait on decoding a large picture)
+  const picShow = (img) => { if (img.classList.contains('in') || img.dataset.showing) return; img.dataset.showing = 1; (img.decode ? img.decode() : Promise.resolve()).catch(() => {}).then(() => requestAnimationFrame(() => img.classList.add('in'))); };
+  const picIn = (img) => { if (img.complete && img.naturalWidth) picShow(img); };
+  const picDone = (e) => { if (e.target.tagName === 'IMG' && e.target.matches(PIC_SEL)) picShow(e.target); };
   document.addEventListener('load', picDone, true); document.addEventListener('error', picDone, true);
   new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1) (n.matches(PIC_SEL) ? [n] : n.querySelectorAll(PIC_SEL)).forEach(picIn); }))).observe(document.body, { childList: true, subtree: true });
   document.querySelectorAll(PIC_SEL).forEach(picIn);
@@ -3123,7 +3129,7 @@
     desert: ['the desert and Mexico', 'saguaro parrysAgave pricklyPear ocotillo dahlia cempasuchil joshuaTree desertPupfish gilaMonster roadrunner'],
     caribbean: ['the Caribbean and the tropical Americas', 'lobsterClaw frangipani monsteraTrue royalPalm passionflowerTrue pineappleTrue lignumVitae queenAngelfish hawksbill greenIguana'],
     southAmerica: ['South America', 'victoriaLily monkeyPuzzle cacaoPod ceibo cantuta quinoa lapacho redBelliedPiranha blueMorpho poisonDartFrog'],
-    northernEurope: ['Northern Europe', 'englishOak silverBirch heather bluebell scotsPine flyAgaric rowan atlanticHerring honeyBee hedgehog'],
+    northernEurope: ['Northern and Western Europe', 'englishOak silverBirch heather bluebell scotsPine flyAgaric rowan atlanticHerring honeyBee hedgehog'],
     alps: ['the Alps', 'edelweiss trumpetGentian alpenrose swissStonePine soldanella europeanLarch carlineThistle brownTrout alpineIbex apollo'],
     mediterranean: ['the Mediterranean', 'oliveBranch frenchLavender figTrue italianCypress stonePine caperFlower acanthus giltheadBream commonOctopus seahorse'],
     middleEast: ['the Middle East and Central Asia', 'datePalm pomegranate damaskRose greigTulip arabianJasmine saffronCrocus frankincense orangeSpottedGrouper arabianOryx hoopoe'],
@@ -4831,7 +4837,7 @@
     // Not allowed (yet): a plain "Location" stands in its place, to click and allow any time.
     if (!PLACE) { w.querySelector('.lp-where-name').textContent = 'Location'; w.querySelector('.lp-where-time').textContent = ''; w.classList.add('lp-where-unset'); w.hidden = false; return; }
     w.classList.remove('lp-where-unset');
-    const name = REGIONS[placeKey][0].replace(/^the /, '');
+    const name = (placeName || REGIONS[placeKey][0]).replace(/^the /, '');
     w.querySelector('.lp-where-name').textContent = name[0].toUpperCase() + name.slice(1);
     const t = w.querySelector('.lp-where-time'), fmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
     const tick = () => { t.textContent = fmt.format(new Date()); };
@@ -4963,10 +4969,16 @@
   // is kept for the next visit. ?place=eastAsia (or any region) previews
   // one, and ?place=ask asks again.
   const PLACE_KEY = 'native-place-3';
+  // A region that spans several parts of the world is named for the visitor's
+  // own part, by country (the same glyphs either way).
+  const PART_NAMES = {
+    northernEurope: [['Northern Europe', 'NO SE FI DK IS FO AX EE LV LT'], ['Western Europe', 'GB IE FR BE NL LU DE GG JE IM'], ['Central and Eastern Europe', 'PL CZ SK HU BY UA RU MD RO']],
+  };
+  const partName = (region, cc) => (PART_NAMES[region] || []).find(([, codes]) => cc && codes.split(' ').includes(cc))?.[0] || '';
   const keptPlace = (() => { try { return JSON.parse(localStorage.getItem(PLACE_KEY) || 'null'); } catch { return null; } })();
   const previewPlace = new URLSearchParams(SEARCH).get('place');
   if (REGIONS[previewPlace]) setPlace(previewPlace);
-  else if (keptPlace?.region && previewPlace !== 'ask') setPlace(keptPlace.region);
+  else if (keptPlace?.region && previewPlace !== 'ask') { setPlace(keptPlace.region); placeName = keptPlace.name || partName(keptPlace.region, keptPlace.cc); }
   showWhere();
   function repaintPlace() {
     if (!fields) return;
@@ -4983,7 +4995,7 @@
     if (document.querySelector('.lp-place')) return;
     const ask = document.createElement('div');
     ask.className = 'lp-place'; ask.setAttribute('role', 'dialog'); ask.setAttribute('aria-modal', 'true'); ask.setAttribute('aria-labelledby', 'lp-place-say');
-    ask.innerHTML = '<div class="lp-place-in"><canvas class="lp-place-g" aria-hidden="true"></canvas><p class="lp-place-say" id="lp-place-say">See glyphs native to where you are</p><div class="lp-place-do"><button type="button" data-place="yes">Allow</button><button type="button" data-place="no">No thanks</button></div></div>';
+    ask.innerHTML = '<div class="lp-place-in"><canvas class="lp-place-g" aria-hidden="true"></canvas><p class="lp-place-say" id="lp-place-say">See glyphs native to where you are</p><div class="lp-place-do"><button type="button" data-place="yes">Allow</button><button type="button" data-place="pick">Choose a region</button><button type="button" data-place="no">No thanks</button></div></div>';
     document.body.append(ask);
     // It fades in three seconds after the page opens.
     setTimeout(() => { ask.classList.add('on'); root.classList.add('asking'); ask.querySelector('[data-place="yes"]')?.focus({ preventScroll: true }); }, wait || 30);
@@ -5000,56 +5012,75 @@
     });
     const keep = (v) => { try { localStorage.setItem(PLACE_KEY, JSON.stringify(v)); } catch {} };
     const bye = (ms) => setTimeout(() => { ask.classList.remove('on'); root.classList.remove('asking'); setTimeout(() => ask.remove(), 900); }, ms);
-    ask.addEventListener('keydown', (e) => { if (e.key === 'Escape') ask.querySelector('[data-place="no"], [data-place="go"]')?.click(); });
+    ask.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const out = ask.querySelector('[data-place="no"], [data-place="go"]'); if (out) out.click(); else bye(0); } });
     ask.addEventListener('click', async (e) => {
-      const b = e.target.closest('[data-place]');
+      const b = e.target.closest('[data-place], [data-region]');
       if (!b) return;
       if (b.dataset.place === 'go') { bye(0); return; }
       if (b.dataset.place === 'no') { ask.querySelector('.lp-place-do').remove(); keep({ region: '' }); bye(0); showWhere(); return; }
+      // Choose another region (the time zone can't tell Seattle from
+      // California, or a VPN from home): every region, by name.
+      if (b.dataset.place === 'pick') { pickRegion(); return; }
+      if (b.dataset.region) { showRegion(b.dataset.region, '', b.dataset.name || ''); return; }
       // Allowed: the question fades out while the place is looked up, then the
       // card grows from its size to the list's, and the list comes in.
-      const card = ask.querySelector('.lp-place-in');
       let hit = '';
       try { const zones = await zonesP; hit = zones[Intl.DateTimeFormat().resolvedOptions().timeZone] || ''; } catch {}
       const [cc = '', region = ''] = hit.split(' ');
-      keep({ region, cc });
-      if (!REGIONS[region]) { bye(0); return; }
-      setPlace(region); await makeFields(); showWhere();
-      // The rest of the page takes the new glyphs once the card has finished moving.
-      setTimeout(() => { repaintPlace(); queueCyano(); drawSeal(); }, 1500);
-      // The ten they will be seeing, each named under it, then on to the site.
-      // One motion: the question stays where it was and fades as the card
-      // grows to the list's size and the list comes in.
+      if (!REGIONS[region]) { pickRegion(); return; }
+      showRegion(region, cc);
+    });
+    // The card's contents change in one motion: what was there stays where it
+    // was and fades as the card eases to the new contents' size, the new ones
+    // held at their final width so nothing rewraps as it grows.
+    function morphCard(html) {
+      const card = ask.querySelector('.lp-place-in');
       const from = card.getBoundingClientRect();
       const ghost = document.createElement('div'); ghost.className = 'lp-place-ghost';
       ghost.style.cssText = `position:absolute;left:0;top:0;width:${from.width}px;height:${from.height}px;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none`;
       while (card.firstChild) ghost.append(card.firstChild);
       card.classList.add('shown');
-      card.innerHTML = `<p class="lp-place-say" id="lp-place-say">Glyphs native to ${esc(REGIONS[region][0])}</p><ul class="lp-place-set">${REGIONS[region][1].split(' ').map((n, i) => `<li style="--i:${i}"><canvas aria-hidden="true"></canvas><span>${esc(plantName(n))}</span></li>`).join('')}</ul><div class="lp-place-do"><button type="button" data-place="go">Continue</button></div>`;
-      // The card eases from its old size to its new one, the question fading
-      // over the top as it goes.
+      card.innerHTML = html;
       const to = card.getBoundingClientRect();
       card.style.position = 'relative'; card.append(ghost);
-      // The list and its title keep their final width while the card grows
-      // round them, so nothing rewraps as it widens.
-      const held = [...card.querySelectorAll(':scope > .lp-place-say, :scope > .lp-place-set')];
+      const held = [...card.querySelectorAll(':scope > .lp-place-say, :scope > .lp-place-set, :scope > .lp-place-regions')];
       held.forEach((el) => { el.style.width = el.getBoundingClientRect().width + 'px'; el.style.flex = 'none'; });
       card.style.width = from.width + 'px'; card.style.height = from.height + 'px'; card.style.overflow = 'hidden';
       void card.offsetWidth;
+      card.classList.remove('growing'); void card.offsetWidth;
       card.classList.add('growing'); ghost.classList.add('out');
       card.style.width = to.width + 'px'; card.style.height = to.height + 'px';
-      setTimeout(() => { ghost.remove(); card.classList.remove('growing'); card.style.width = card.style.height = card.style.overflow = card.style.position = ''; held.forEach((el) => { el.style.width = el.style.flex = ''; }); }, 950);
+      clearTimeout(card.settle);
+      card.settle = setTimeout(() => { ghost.remove(); card.classList.remove('growing'); card.style.width = card.style.height = card.style.overflow = card.style.position = ''; held.forEach((el) => { el.style.width = el.style.flex = ''; }); }, 950);
+      return card;
+    }
+    function pickRegion() {
+      const name = (k) => { const n = REGIONS[k][0]; return n.charAt(0).toUpperCase() + n.slice(1); };
+      const choices = Object.keys(REGIONS).flatMap((k) => (PART_NAMES[k] ? PART_NAMES[k].map(([nm]) => [k, nm]) : [[k, '']]));
+      const current = (k, nm) => k === placeKey && (!nm || nm === placeName);
+      const card = morphCard(`<p class="lp-place-say" id="lp-place-say">Choose a region</p><ul class="lp-place-regions">${choices.map(([k, nm]) => `<li><button type="button" data-region="${k}"${nm ? ` data-name="${esc(nm)}"` : ''}${current(k, nm) ? ' aria-current="true"' : ''}>${esc(nm || name(k))}</button></li>`).join('')}</ul>`);
+      card.querySelector('[data-region]')?.focus({ preventScroll: true });
+    }
+    // The ten they will be seeing, each named under it, then on to the site
+    // (or to choose another region).
+    async function showRegion(region, cc, picked = '') {
+      placeName = picked || partName(region, cc);
+      keep({ region, cc, name: picked });
+      setPlace(region); await makeFields(); showWhere();
+      // The rest of the page takes the new glyphs once the card has finished moving.
+      setTimeout(() => { repaintPlace(); queueCyano(); drawSeal(); }, 1500);
+      const card = morphCard(`<p class="lp-place-say" id="lp-place-say">Glyphs native to ${esc(placeName || REGIONS[region][0])}</p><ul class="lp-place-set">${REGIONS[region][1].split(' ').map((n, i) => `<li style="--i:${i}"><canvas aria-hidden="true"></canvas><span>${esc(plantName(n))}</span></li>`).join('')}</ul><div class="lp-place-do"><button type="button" data-place="go">Continue</button><button type="button" data-place="pick">Change region</button></div>`);
       // Each grows in out of its core, one after another.
       const t0 = performance.now() + 350, cvs = [...card.querySelectorAll('.lp-place-set canvas')];
       const grow = (now) => {
-        if (!card.isConnected) return;
+        if (!card.isConnected || !cvs[0].isConnected) return;
         let more = false;
         cvs.forEach((cv, i) => { const u = Math.min(1, Math.max(0, (now - t0 - i * 80) / 1000)); if (u < 1) more = true; if (cv.u !== u) { cv.u = u; drawMorph(cv, PLACE[i], PLACE[i], 0, 1 - Math.pow(1 - u, 3)); } });
         if (more) requestAnimationFrame(grow);
       };
       requestAnimationFrame(grow);
       card.querySelector('[data-place="go"]').focus({ preventScroll: true });
-    });
+    }
   }
   // Palettes to try (the glyphs never green): each is paper, ink, soft ink, nav, glyph,
   // clay (the Trusted by ground), cream, soft cream, haze, card.
