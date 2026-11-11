@@ -141,6 +141,9 @@ def page(t, body, secs, ban):
   <!-- The text the site's reader shows at /writing/{t["slug"]}; a visit here goes there. -->
   <script>if (/^https?:$/.test(location.protocol)) location.replace('/writing/{t["slug"]}');</script>
   <title>{t["title"]} — Native</title>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="/assets/brand/favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
   <link rel="stylesheet" href="../styles.css?v={CSS_VERSION}">
 </head>
 <body class="scrolling article-page">
