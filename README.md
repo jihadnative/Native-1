@@ -32,6 +32,10 @@ Either:
   ```
   Open the printed `https://….trycloudflare.com` address. Stop it with Ctrl+C.
 
+### 2026-11-11 new opening copy
+- **Opening and About:** new copy in `LINES` (the same seven stops: the two forms still come in under "Our work takes two forms."; the last is now "Philosophy is the final moat. We help you bring that philosophy to life."). About reads it as three paragraphs (sentences 1–2, 3–5, 6–7). A word between asterisks in `LINES` is set in italics (*should*), written in with the rest.
+- **Over the case studies:** once the sentences are done and the first row of work comes up, the line held at the top changes from the last sentence to the first ("Native is a writing & design studio…", `heroKey()` with `workDone` in `rise()`), and stays through the case studies.
+
 ### 2026-11-11 case studies, one system
 - **Every case on the home page** is a visual, its mark, and at most one line. A picture is held whole in a square frame; a written case shows its quote alone (no essay title, no Read, no tagline). Every case shows its mark at one size with its name under it (`caseText()`, `essaySnap()` and the `st-item` markup in `grid.js`; the last block of `grid.css`). The Index list (and phones) follows the same rule: mark and name, then the quote or the line, then View.
 
@@ -186,7 +190,7 @@ node tools/check/flows.mjs 390 844 1     # phone: card, menu, View, gallery, ess
 - **Clients (phone):** dispersed in four staggered rows of 3, 2, 3, 2, evenly spaced inside the screen (`SCATTER`'s phone positions).
 - **Phone glyphs:** no glow filter on any canvas on phones, in either mode (iPhone Safari can leave a filtered canvas blank, such as the tree at the top).
 - **Footer glyph name (phone):** a little smaller.
-- **Opening:** seven stops; the last is "We believe that philosophy is the final moat. Our goal is to help you bring that philosophy to life, and help your believers find you." ("Our goal is to help you find your believers." is gone, from About's last paragraph too).
+- **Opening:** seven stops; the last is "We believe that philosophy is the final moat. Our goal is to help you bring that philosophy to life, and help your believers find you." ("Our goal is to help you find your believers." is gone, from About's last paragraph too). Replaced 2026-11-11 (below).
 - **Footer glyph:** its lowest ink found each frame from thin strips at the bottom of the canvas, the canvas set by a transform so the foot stays on the wordmark (no pixels redrawn, smooth on phones).
 - **Client logos:** each slot held by its top so a longer name grows down; phones keep room for three lines.
 - **Phone footer:** room under it for "Find your believers", which stays on to the very bottom.
