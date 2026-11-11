@@ -4366,6 +4366,11 @@
     if (!a) fetch(href).then((r) => r.text()).then((html) => {
       const doc = new DOMParser().parseFromString(html, 'text/html');
       const body = doc.querySelector('.article-body');
+      // The article sits in writing/, so its pictures and links are read
+      // from there before its words come into this page.
+      const from = new URL(href, location.href);
+      body?.querySelectorAll('img[src]').forEach((img) => img.setAttribute('src', new URL(img.getAttribute('src'), from).href));
+      body?.querySelectorAll('a[href]:not([href^="#"])').forEach((a) => a.setAttribute('href', new URL(a.getAttribute('href'), from).href));
       // Each picture in a veil of the site's colour, lifted while it's pointed at.
       body?.querySelectorAll('img').forEach((img) => { const v = doc.createElement('span'); v.className = 'tint'; img.replaceWith(v); v.append(img); });
       articles.set(href, {
@@ -4378,7 +4383,7 @@
     // page's words are; the text in the reading column under it; the way
     // back and the sections held at the left.
     return `<div class="wr-piece">
-      <aside class="wr-nav"><div class="wr-nav-in"><a class="wr-back" href="writing.html" data-page="writing">All writing</a><canvas class="wr-mark" aria-hidden="true"></canvas><ul>${secs}</ul></div></aside>
+      <aside class="wr-nav"><div class="wr-nav-in"><a class="wr-back" href="grid.html#page=writing" data-page="writing">All writing</a><canvas class="wr-mark" aria-hidden="true"></canvas><ul>${secs}</ul></div></aside>
       <article class="wr-article"><header class="wr-head"><h1>${w.title}</h1><p>${w.dek}</p><p class="wr-meta"><span>${w.date}</span><span>${w.byline}</span></p></header>
         <div class="wr-body">${a ? a.body : ''}</div></article>
     </div>`;
@@ -4743,7 +4748,7 @@
   // branch, the fern (as on About), the dandelion (as on Writing), maple
   // seeds, river stones.
   const g = (k) => `<span class="nav-g" data-g="${k}" aria-hidden="true"></span>`;
-  topNav.innerHTML = `<span class="lp-side"><a href="grid.html" data-page="" class="lp-home" aria-label="Native, home"><span class="nav-home" aria-hidden="true"></span></a><a href="#" data-to-work>${g(1)}Work</a><a href="#" data-page="about">${g(2)}About</a></span><span class="lp-side"><a href="writing.html" data-page="writing">${g(6)}Writing</a><a class="nav-soon" role="link" aria-disabled="true" tabindex="0" aria-describedby="nav-soon-media">${g(4)}Media<span class="soon-w" id="nav-soon-media">Coming soon</span></a><a href="${CONTACT_URL}" target="_blank" rel="noopener" class="lp-contact-web">${g(7)}Contact</a><a href="${X_URL}" target="_blank" rel="noopener" class="lp-x-m" aria-label="Native on X">${X_MARK}</a></span>`;
+  topNav.innerHTML = `<span class="lp-side"><a href="grid.html" data-page="" class="lp-home" aria-label="Native, home"><span class="nav-home" aria-hidden="true"></span></a><a href="#" data-to-work>${g(1)}Work</a><a href="#" data-page="about">${g(2)}About</a></span><span class="lp-side"><a href="grid.html#page=writing" data-page="writing">${g(6)}Writing</a><a class="nav-soon" role="link" aria-disabled="true" tabindex="0" aria-describedby="nav-soon-media">${g(4)}Media<span class="soon-w" id="nav-soon-media">Coming soon</span></a><a href="${CONTACT_URL}" target="_blank" rel="noopener" class="lp-contact-web">${g(7)}Contact</a><a href="${X_URL}" target="_blank" rel="noopener" class="lp-x-m" aria-label="Native on X">${X_MARK}</a></span>`;
   // On a phone the pages fold away behind one small glyph at the top right:
   // three lines, as a menu's mark, that keep turning into three reeds, three
   // twigs, three pods, three flat stones, three ripples, three willow leaves.
