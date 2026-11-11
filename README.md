@@ -32,6 +32,9 @@ Either:
   ```
   Open the printed `https://….trycloudflare.com` address. Stop it with Ctrl+C.
 
+### 2026-11-11 social card
+- **Link previews:** the animated card is `assets/brand/og/native-og.mp4` (1200 × 630, 5 s, as supplied), made into `native-og.gif` (25 fps, full size) and `native-og.png` (its first frame, the whole card: the tree and "Native is a writing and design studio that helps technology companies find their believers"). The deploy step adds the tags: `og:image` the GIF (places that animate GIFs do; the rest show its first frame), `twitter:image` the PNG (X shows only a still), `og:video` the MP4. The files are referenced at https://native.works/assets/brand/og/….
+
 ### 2026-11-11 A Great Lakes Business
 - **New piece:** "A Great Lakes Business" by Jihad, from his Google Doc, at `/writing/a-great-lakes-business` (`articles/a-great-lakes-business.html`, first in the Writing list). Its parts are set apart by a short thin rule (`.wr-body hr`); it has no section headings, so the reader shows no section list beside it. The tweet it mentions (Masha Bucher, November 8, 2026) is set as a quote in the site's type, not a screenshot (`blockquote.tweet`).
 
