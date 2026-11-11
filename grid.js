@@ -2,6 +2,9 @@
 // letterhead's columns. Every tone comes from that one colour; the words are
 // a lighter tone of it (darker on the pale cloths).
 (() => {
+  // The address's ?query as the page opened: the clean addresses rewrite the
+  // address bar without it, so the preview settings (?promo, ?place, ...) are read from here.
+  const SEARCH = location.search;
   // A case marked hidden is kept in the list but left off the site for now.
   const WORK = JSON.parse(document.getElementById('work').textContent).filter((p) => !p.hidden);
   const WRITING = JSON.parse(document.getElementById('writing').textContent);
@@ -3430,7 +3433,7 @@
       };
       // Preview only (?fields): a glyph drawn straight from its strokes at any
       // size, in solid ink on clear, for exporting (window.nativeDrawHi).
-      if (new URLSearchParams(location.search).has('fields')) window.nativeDrawHi = (n, size = 2048) => { const k = AT[n]; if (k === undefined) return null; const cv = document.createElement('canvas'); cv.width = cv.height = size; const g = cv.getContext('2d'); g.setTransform(size / 100, 0, 0, size / 100, 0, 0); g.fillStyle = '#000'; EMBLEMS[k](g, logo); return cv.toDataURL('image/png'); };
+      if (new URLSearchParams(SEARCH).has('fields')) window.nativeDrawHi = (n, size = 2048) => { const k = AT[n]; if (k === undefined) return null; const cv = document.createElement('canvas'); cv.width = cv.height = size; const g = cv.getContext('2d'); g.setTransform(size / 100, 0, 0, size / 100, 0, 0); g.fillStyle = '#000'; EMBLEMS[k](g, logo); return cv.toDataURL('image/png'); };
       // Worked out only for the shapes in use: the site's own, and the
       // viewer's own plants once they have chosen to see them.
       fields = [];
@@ -3627,7 +3630,7 @@
   // wide, so the outline stays crisp however large it is shown.
   // Preview only (?vague=1, 2 or 3): the glyphs drawn vaguer, a softer edge,
   // a more wavering outline and more of the ink broken by speckle.
-  const VAGUE = Math.max(0, Math.min(6, +(new URLSearchParams(location.search).get('vague') || 0)));
+  const VAGUE = Math.max(0, Math.min(6, +(new URLSearchParams(SEARCH).get('vague') || 0)));
   function drawMorphHi(cv, i, j, t, colour, S = 2.6) {
     if (!cv.redrawing) cv.lastDraw = ['h', [cv, i, j, t, colour, S]];
     const W = Math.round(ER * S), e = t * t * (3 - 2 * t);
@@ -4328,8 +4331,10 @@
       'I do not believe that work is neutral, that it exists simply to serve demand in the market – and if you believe that, your business will not survive.',
     ]],
     ['Tahreem Rehman', 'Creative Director', [
-      'I believe good design is opinionated, beautiful, good for growing businesses, and ultimately good for the world.',
-      'My practice is rooted in ruthless iteration in pursuit of clarity. The truth reveals itself as you scrape away the slop, the fake messaging, the signals that say nothing. What’s left is the work that was always worth making.',
+      'I believe good design is opinionated. It is beautiful, moves businesses forward, and ultimately makes the world a more pleasant place.',
+      'My practice is rooted in ruthless iteration in pursuit of clarity, and always asking myself the following questions;',
+      // the three questions as one list, a line each
+      '1. Is it specific?<br>2. Is it memorable?<br>3. Does it communicate the idea through its form?',
     ]],
   ];
   // Where the studio is, each with the time there now and a small glyph of
@@ -4959,7 +4964,7 @@
   // one, and ?place=ask asks again.
   const PLACE_KEY = 'native-place-3';
   const keptPlace = (() => { try { return JSON.parse(localStorage.getItem(PLACE_KEY) || 'null'); } catch { return null; } })();
-  const previewPlace = new URLSearchParams(location.search).get('place');
+  const previewPlace = new URLSearchParams(SEARCH).get('place');
   if (REGIONS[previewPlace]) setPlace(previewPlace);
   else if (keptPlace?.region && previewPlace !== 'ask') setPlace(keptPlace.region);
   showWhere();
@@ -5171,7 +5176,7 @@
   { let kept = null; try { kept = JSON.parse(localStorage.getItem('native-palette') || 'null'); } catch {} lightPal = Array.isArray(kept) && kept.length >= 11 ? kept : PALETTES[0]; root.classList.toggle('dark', MODE === 'dark'); setTimeout(applyMode, 0); }
   // The texture explorer (?textures) lives apart, in explore/textures.js,
   // which is not part of the site; these few lines hand it what it needs.
-  const exploringTextures = new URLSearchParams(location.search).has('textures');
+  const exploringTextures = new URLSearchParams(SEARCH).has('textures');
   const queueCyano = () => window.NativeTex?.queue();
   if (exploringTextures) {
     window.NativeHooks = { get EMBLEMS() { return EMBLEMS; }, get AT() { return AT; }, get KEY_OF() { return KEY_OF; }, get PLACE() { return PLACE; }, get placeKey() { return placeKey; }, REGIONS, plantName, esc, makeFields, state };
@@ -5226,7 +5231,7 @@
   makeFields().then(() => { const cv = document.createElement('canvas'); drawMorph(cv, AT.sun, AT.sun, 0, 1); modeSun = `url(${cv.toDataURL()})`; markGlyph(); });
   // The palette explorer, for trying colours (?palettes in the address):
   // pick one of the earthy palettes, shuffle a new one, or set each colour.
-  if (new URLSearchParams(location.search).has('palettes')) {
+  if (new URLSearchParams(SEARCH).has('palettes')) {
     const box = document.createElement('section');
     box.className = 'pal-tool'; box.setAttribute('aria-label', 'Palettes');
     const sw = (pal) => [1, 2, 5, 6, 9].map((i) => `<i style="background:${pal[i]}"></i>`).join('');
@@ -5264,8 +5269,8 @@
   // ten, under "Glyphs native to …"; the tiles turn region by region; at the
   // end they return to the tree, the camera goes back in, and the wordmark.
   // Which film (?promo=a..h, or record-a..h to step it for recording; ?promo alone is a).
-  const PROMO = (() => { const v = new URLSearchParams(location.search).get('promo'); return v === null ? null : (v.replace(/^record-?/, '') || 'a'); })();
-  const PROMO_REC = /record/.test(new URLSearchParams(location.search).get('promo') || '');
+  const PROMO = (() => { const v = new URLSearchParams(SEARCH).get('promo'); return v === null ? null : (v.replace(/^record-?/, '') || 'a'); })();
+  const PROMO_REC = /record/.test(new URLSearchParams(SEARCH).get('promo') || '');
   if (PROMO === 'a') makeFields().then(async () => {
     await document.fonts.ready;
     const RS = ['greatLakes', 'pacificNW', 'desert', 'southAmerica', 'mediterranean', 'eastAsia', 'africa', 'australia'];
@@ -5474,7 +5479,7 @@
       word.style.opacity = 0;   // (no wordmark: the film ends on the tree)
     };
     window.promoFrame(0);
-    if (!/record/.test(new URLSearchParams(location.search).get('promo'))) { const t0 = performance.now(); const go = (now) => { window.promoFrame(((now - t0) / 1000) % END_T); requestAnimationFrame(go); }; requestAnimationFrame(go); }
+    if (!/record/.test(new URLSearchParams(SEARCH).get('promo'))) { const t0 = performance.now(); const go = (now) => { window.promoFrame(((now - t0) / 1000) % END_T); requestAnimationFrame(go); }; requestAnimationFrame(go); }
     window.promoReady = true;
   });
   // Preview only (?promo=c, ?promo=record-c): a third film, quiet. A tall
@@ -5488,14 +5493,18 @@
     const TREE = AT.tree, ALL = Object.keys(REGIONS);
     const seq = []; RS.forEach((r, ri) => { const ks = REGIONS[r][1].split(' '); PICK[ri].forEach((p) => seq.push({ ri, k: AT[ks[p]], r, p })); });
     ensureFields([TREE, ...ALL.flatMap((r) => REGIONS[r][1].split(' ').map((n) => AT[n]))]);
-    const W = 1080, H = 1350, PAPER = '#e7eaf3', INKC = '#0c0e11', SOFTC = '#3a4353', G = 640, GY = (H - G) / 2 + 40;
+    // &look=blue (for X): square, white with dark blue ink, the region's name
+    // large in Items Text well under the glyph, and the film ends on the
+    // pull-back to every region.
+    const BLUE = new URLSearchParams(SEARCH).get('look') === 'blue';
+    const W = 1080, H = BLUE ? 1080 : 1350, PAPER = BLUE ? '#ffffff' : '#e7eaf3', INKC = BLUE ? '#1b2370' : '#0c0e11', SOFTC = BLUE ? '#4a518f' : '#3a4353', G = BLUE ? 560 : 640, GY = BLUE ? 120 : (H - G) / 2 + 40;
     const stage = document.createElement('div');
     stage.style.cssText = `position:fixed;left:0;top:0;width:${W}px;height:${H}px;z-index:9999;overflow:hidden;background:${PAPER}`;
     // Halfway, the whole sheet: every region's ten, in blocks three across,
     // each region named under its block.
     const sheet = document.createElement('div');
     sheet.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H}px;transform-origin:0 0;opacity:0`;
-    const SX = 60, BG = 44, BW = (W - 2 * SX - 2 * BG) / 3, CELL = BW / 5, BH = 2 * CELL + 40, RG = (H - 120 - 6 * BH) / 5;
+    const SX = BLUE ? 70 : 60, BG = 44, BW = (W - 2 * SX - 2 * BG) / 3, CELL = BW / 5, BH = 2 * CELL + 40, RG = (H - 120 - 6 * BH) / 5;
     const cellAt = {};
     ALL.forEach((r, ri) => {
       const bx = SX + (ri % 3) * (BW + BG), by = 70 + Math.floor(ri / 3) * (BH + RG);
@@ -5505,12 +5514,12 @@
         sheet.append(cv); cellAt[r + ':' + k] = { cv, x: x + CELL * 0.08, y: y + CELL * 0.08, s: CELL * 0.84, k: AT[n] };
       });
       const lab = document.createElement('div'); lab.textContent = REGIONS[r][0].charAt(0).toUpperCase() + REGIONS[r][0].slice(1);
-      lab.style.cssText = `position:absolute;left:${bx}px;top:${by + 2 * CELL + 8}px;width:${BW}px;text-align:center;font-family:var(--font-text);font-size:17px;color:${SOFTC};white-space:nowrap;overflow:hidden;text-overflow:ellipsis`;
-      sheet.append(lab);
+      lab.style.cssText = `position:absolute;left:${bx}px;top:${by + 2 * CELL + 8}px;width:${BW}px;text-align:center;font-family:var(--font-text);font-size:${BLUE ? 14.5 : 17}px;color:${SOFTC};white-space:nowrap;overflow:hidden;text-overflow:ellipsis`;
+      lab.className = 'sheet-lab'; sheet.append(lab);
     });
     const glyph = document.createElement('canvas'); glyph.style.cssText = `position:absolute;left:${(W - G) / 2}px;top:${GY}px;width:${G}px;height:${G}px`;
     const nA = document.createElement('div'), nB = document.createElement('div');
-    for (const d of [nA, nB]) d.style.cssText = `position:absolute;left:0;right:0;top:170px;text-align:center;font-family:var(--font-text);font-size:36px;letter-spacing:0.01em;color:${SOFTC}`;
+    for (const d of [nA, nB]) d.style.cssText = BLUE ? `position:absolute;left:0;right:0;top:${GY + G + 70}px;text-align:center;font-family:var(--font-text);font-size:64px;line-height:1.1;color:${INKC}` : `position:absolute;left:0;right:0;top:170px;text-align:center;font-family:var(--font-text);font-size:36px;letter-spacing:0.01em;color:${SOFTC}`;
     const logo = document.createElement('div');
     stage.append(sheet, glyph, nA, nB, logo);
     document.body.append(stage);
@@ -5526,12 +5535,12 @@
     const name = (ri) => { const n = REGIONS[RS[ri]][0]; return n.charAt(0).toUpperCase() + n.slice(1); };
     // The camera: a sheet cell grows to the large glyph's size and place (z = 1).
     const camera = (cell, z) => { const f = G / cell.s, s2 = 1 + (f - 1) * z, cx = cell.x + cell.s / 2, cy = cell.y + cell.s / 2, tx = W / 2, ty = GY + G / 2; sheet.style.transform = `translate(${cx + (tx - cx) * z - s2 * cx}px,${cy + (ty - cy) * z - s2 * cy}px) scale(${s2})`; };
-    const HOLD = 1.5, MORPH = 1.2, STEP = HOLD + MORPH, T0 = 2.2;
+    const HOLD = BLUE ? 0.75 : 1.5, MORPH = BLUE ? 0.65 : 1.2, STEP = HOLD + MORPH, T0 = BLUE ? 1.2 : 2.2;
     // part one: tree, then the first six; the pull-back; part two: from the
     // seventh to the last, then the tree.
     const one = [TREE, ...seq.slice(0, 6).map((x) => x.k)], two = [...seq.slice(6).map((x) => x.k), TREE];
-    const oneEnd = T0 + (one.length - 1) * STEP + HOLD, ZOUT = 2.4, SHEET = 3.6, ZIN = 2.4;
-    const twoStart = oneEnd + ZOUT + SHEET + ZIN, END_T = twoStart + (two.length - 1) * STEP + 1.6;
+    const oneEnd = T0 + (one.length - 1) * STEP + HOLD, ZOUT = BLUE ? 1.9 : 2.4, SHEET = 3.6, ZIN = 2.4;
+    const twoStart = BLUE ? Infinity : oneEnd + ZOUT + SHEET + ZIN, END_T = BLUE ? oneEnd + ZOUT + 2.6 : twoStart + (two.length - 1) * STEP + 1.6;
     window.promoLength = END_T;
     const shownOne = (j) => (j >= 1 ? seq[j - 1].ri : -1), shownTwo = (j) => (j < two.length - 1 ? seq[6 + j].ri : -1);
     const setNames = (from, to, mid, fade) => {
@@ -5558,7 +5567,7 @@
         if (i < two.length - 1 && local > HOLD) { a = two[i]; b = two[i + 1]; u = io(seg(local, HOLD, STEP)); setNames(shownTwo(i), shownTwo(i + 1), true, seg(local, HOLD, STEP)); }
         else { a = b = two[i]; u = 0; setNames(-1, shownTwo(i), false, 0); }
       }
-      if (cell) { camera(cell, z); sheet.style.opacity = 1; } else sheet.style.opacity = 0;
+      if (cell) { camera(cell, z); sheet.style.opacity = 1; if (BLUE) { const lo = ease((0.14 - z) / 0.14).toFixed(3); sheet.querySelectorAll('.sheet-lab').forEach((l) => { l.style.opacity = lo; }); } } else sheet.style.opacity = 0;
       // the large glyph hands to the sheet as the camera leaves it, and back
       const big = cell ? ease((z - 0.94) / 0.06) : 1;
       if (cell) { nA.style.opacity = titleK; }
@@ -5566,27 +5575,29 @@
       if (glyph.key !== key) { glyph.key = key; drawMorphHi(glyph, a, b, u, INKC, 2.6); }
       const startLogo = ease(t / 1.0) * (1 - ease(seg(t, T0, T0 + 0.25)));
       const endAt = twoStart + (two.length - 2) * STEP + STEP;
-      const endLogo = ease(seg(t, endAt - 0.05, endAt + 0.3));
+      const endLogo = BLUE ? 0 : ease(seg(t, endAt - 0.05, endAt + 0.3));
       logo.style.opacity = Math.max(startLogo, endLogo);
       glyph.style.opacity = t < T0 ? 0 : (1 - endLogo) * big;
     };
     window.promoFrame(0);
-    if (!/record/.test(new URLSearchParams(location.search).get('promo'))) { const t0 = performance.now(); const go = (now) => { window.promoFrame(((now - t0) / 1000) % END_T); requestAnimationFrame(go); }; requestAnimationFrame(go); }
+    if (!/record/.test(new URLSearchParams(SEARCH).get('promo'))) { const t0 = performance.now(); const go = (now) => { window.promoFrame(((now - t0) / 1000) % END_T); requestAnimationFrame(go); }; requestAnimationFrame(go); }
     window.promoReady = true;
   });
   // Preview only (?fields): a glyph's shape field by name, for tracing it
   // to a vector outline (window.nativeField(name) -> [size, values]).
-  if (new URLSearchParams(location.search).has('fields')) makeFields().then(() => { window.nativeField = (n) => { const k = AT[n]; if (k === undefined) return null; ensureFields([k]); return [ER, Array.from(fields[k], (v) => Math.round(v * 100) / 100)]; }; window.nativeFieldsReady = true; });
+  if (new URLSearchParams(SEARCH).has('fields')) makeFields().then(() => { window.nativeField = (n) => { const k = AT[n]; if (k === undefined) return null; ensureFields([k]); return [ER, Array.from(fields[k], (v) => Math.round(v * 100) / 100)]; }; window.nativeFieldsReady = true; });
   // Preview only: five more films (?promo=d..h; record-d..h to step them).
   // d: where are you (the sun round the world, each region's glyph and its
   // time at one moment); e: one species and its specimen card (&species=);
   // f: the tree becomes everything; g: an article's pull quote (&n=); h: the
   // opening sentences under the tree.
-  if (PROMO && 'defghi'.includes(PROMO)) makeFields().then(async () => {
+  if (PROMO && 'defghijk'.includes(PROMO)) makeFields().then(async () => {
     await document.fonts.ready;
-    const Q = new URLSearchParams(location.search);
-    const PAPER = '#e7eaf3', INKC = '#0c0e11', SOFTC = '#3a4353';
-    const SIZES = { d: [1080, 1350], e: [1080, 1080], f: [1080, 1080], g: [1080, 1350], h: [1920, 1080], i: [1920, 1080] };
+    const Q = new URLSearchParams(SEARCH);
+    // &dark=1: the site's dark mode, the navy ground with light ink
+    const DARKF = new URLSearchParams(SEARCH).get('dark') === '1';
+    const PAPER = DARKF ? '#0d1120' : '#e7eaf3', INKC = DARKF ? '#e0e3eb' : '#0c0e11', SOFTC = DARKF ? '#9da5be' : '#3a4353';
+    const SIZES = { d: [1080, 1350], e: [1080, 1080], f: [1080, 1080], g: [1080, 1350], h: [1920, 1080], i: [1920, 1080], j: [2400, 1260], k: [1080, 1350] };
     const [W, H] = SIZES[PROMO];
     const ease = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
     const io = (x) => { x = Math.min(1, Math.max(0, x)); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
@@ -5683,14 +5694,25 @@
       const n = +(Q.get('n') || 0), P = WRITING.pieces.filter((w) => w.quote), w = P[n % P.length];
       const WG = WRITING_GLYPHS.greatLakes.split(' ').map((x) => AT[x]), k = WG[WRITING.pieces.indexOf(w) % WG.length];
       ensureFields([k]);
+      // &items=1: the quote large in Items Text, the block centred, and the
+      // glyph morphing out of the tree (the newer cards' style)
+      const ITEMS = Q.get('items') === '1';
       const G = 300, cv = canvas((W - G) / 2, 150, G);
-      const qb = el(`position:absolute;left:${(W - 880) / 2}px;top:520px;width:880px;text-align:center;font-family:var(--font-title);font-size:58px;line-height:1.16`);
+      const qb = el(ITEMS ? `position:absolute;left:${(W - 900) / 2}px;top:520px;width:900px;text-align:center;font-family:var(--font-text);font-size:76px;line-height:1.18;text-wrap:balance` : `position:absolute;left:${(W - 880) / 2}px;top:520px;width:880px;text-align:center;font-family:var(--font-title);font-size:58px;line-height:1.16`);
       const spans = letters(qb, `“${w.quote}”`);
-      const tb = el(`position:absolute;left:0;right:0;top:${520 + qb.offsetHeight + 70}px;text-align:center;font-family:var(--font-text);font-size:28px`, w.title);
-      const bb = el(`position:absolute;left:0;right:0;top:${520 + qb.offsetHeight + 116}px;text-align:center;font-family:var(--font-text);font-size:22px;color:${SOFTC}`, w.byline.replace(/^by /, ''));
+      if (ITEMS) {
+        // centre the glyph, the quote, the title and the byline as one block
+        const blockH = G + 50 + qb.offsetHeight + 150, top = Math.round((H - blockH) / 2);
+        cv.style.top = top + 'px'; qb.style.top = top + G + 50 + 'px';
+      }
+      const qTop = parseFloat(qb.style.top);
+      const tb = el(`position:absolute;left:0;right:0;top:${qTop + qb.offsetHeight + 70}px;text-align:center;font-family:var(--font-text);font-size:${ITEMS ? 34 : 28}px`, w.title);
+      const bb = el(`position:absolute;left:0;right:0;top:${qTop + qb.offsetHeight + (ITEMS ? 124 : 116)}px;text-align:center;font-family:var(--font-text);font-size:${ITEMS ? 26 : 22}px;color:${SOFTC}`, w.byline.replace(/^by /, ''));
+      if (ITEMS) ensureFields([AT.tree]);
       END = 2.4 + spans.length * 0.022 + 3.6;
       frame = (t) => {
-        draw(cv, k, k, 0); const g = ease(seg(t, 0.1, 1.2)); cv.style.opacity = g; cv.style.transform = `scale(${0.92 + g * 0.08})`;
+        if (ITEMS) { draw(cv, AT.tree, k, io(seg(t, 0.2, 1.4))); cv.style.opacity = ease(seg(t, 0, 0.3)); }
+        else { draw(cv, k, k, 0); const g = ease(seg(t, 0.1, 1.2)); cv.style.opacity = g; cv.style.transform = `scale(${0.92 + g * 0.08})`; }
         writeIn(spans, t, 1.0, 0.022, 0.55);
         const e = 1.0 + spans.length * 0.022 + 0.4;
         tb.style.opacity = ease(seg(t, e, e + 0.6)); bb.style.opacity = ease(seg(t, e + 0.2, e + 0.8));
@@ -5731,7 +5753,164 @@
         logo.style.opacity = isTree ? ease(t / 1.0) : 0; cv.style.opacity = isTree ? 0 : 1;
         lines.forEach((L, i) => { const [s0, s1] = times[i]; const on = t >= s0 - 0.01 && t < s1 + 0.6; L.b.style.display = on ? 'block' : 'none'; if (!on) return; writeIn(L.spans, t, s0, 0.0085, 0.55); L.b.style.opacity = 1 - ease(seg(t, s1, s1 + 0.5)); });
       };
-    }
+    } else if (PROMO === 'j') {
+      // The link preview (og:video), drawn at twice 1200 x 630 for a sharp
+      // downscale. The still (og:image) is the first and last frame: the logo
+      // over the site's first line. Two versions (&v=1, &v=2):
+      // v1 (5 s): the line goes, the logo runs through glyphs from every
+      //   region, quick at first and slowing into the logo, and the line
+      //   writes in again letter by letter.
+      // v2 (6 s): the line blurs away, the glyphs run, a quick cut through
+      //   the work follows (slowing), the logo comes back and the line
+      //   morphs in out of a blur.
+      const V = +(Q.get('v') || 2);
+      if (V >= 3) {
+        // v3 (6 s): the tree alone, big in the middle, morphing through a
+        //   glyph from four regions at an even pace and back to the tree.
+        // v4 (6 s): the same, as the footer's lockup: the glyph beside the
+        //   Native wordmark, which stays still.
+        const STEP = 1.1, MORPHT = 0.55, T0 = 0.5;
+        const pool = ['whiteTrillium', 'oliveBranch', 'cherryTrue', 'kingProtea'].map((x) => AT[x]).filter((k) => k !== undefined);
+        const seq = [AT.tree, ...pool, AT.tree];
+        ensureFields(seq);
+        let cv2, logo2;
+        if (V === 3) {
+          const G2 = 460 * 2, x = (W - G2) / 2, y = Math.round((H - G2 * 0.7) / 2 - G2 * 0.128);
+          cv2 = canvas(x, y, G2); logo2 = logoOver(cv2, x, y, G2);
+        } else {
+          const L = 940 * 2, gw = 0.2146 * L, ww = 0.7433 * L, wh = ww * 568 / 1995, G2 = Math.round(gw * 1.25);
+          const x0 = (W - (gw + 0.0421 * L + ww)) / 2, wordTop = Math.round((H - wh) / 2), wordBottom = wordTop + wh;
+          const gx2 = Math.round(x0 + gw / 2 - G2 / 2), gy2 = Math.round(wordBottom - G2 * 0.84);
+          cv2 = canvas(gx2, gy2, G2); logo2 = logoOver(cv2, gx2, gy2, G2);
+          const word = el(`position:absolute;left:${x0 + gw + 0.0421 * L}px;top:${wordTop}px;width:${ww}px;height:${wh}px;background:${INKC};-webkit-mask:url(assets/brand/native-wordmark-foot.png) 0 0/100% 100% no-repeat, var(--fleck) 0 0/256px repeat;-webkit-mask-composite:source-in;mask:url(assets/brand/native-wordmark-foot.png) 0 0/100% 100% no-repeat, var(--fleck) 0 0/256px repeat;mask-composite:intersect;clip-path:inset(0.5px)`);
+        }
+        END = T0 + (seq.length - 1) * STEP;
+        frame = (t) => {
+          t = ((t % END) + END) % END;
+          const k = Math.min(seq.length - 2, Math.max(0, Math.floor((t - T0) / STEP))), lt = t - T0 - k * STEP;
+          const u = t < T0 ? 0 : io(seg(lt, 0, MORPHT));
+          draw(cv2, t < T0 ? AT.tree : seq[k], t < T0 ? AT.tree : seq[k + 1], u, 2.6);
+          // the exact logo whenever the tree stands still
+          const lastIn = T0 + (seq.length - 2) * STEP;
+          const lo = Math.max(1 - ease(seg(t, T0 - 0.02, T0 + 0.1)), ease(seg(t, lastIn + MORPHT - 0.25, lastIn + MORPHT + 0.05)));
+          logo2.style.opacity = lo; cv2.style.opacity = 1 - lo;
+        };
+      } else {
+      const K = 2, G = 280 * K, gx = (W - G) / 2, gy = 119 * K;
+      const TAG = LINES[0].replace(/\*/g, '');
+      const picks = Object.keys(REGIONS).map((r) => AT[REGIONS[r][1].split(' ')[0]]).filter((k) => k !== undefined);
+      ensureFields([AT.tree, ...picks]);
+      const cv = canvas(gx, gy, G), logo = logoOver(cv, gx, gy, G);
+      const say = el(`position:absolute;left:${(W - 1060 * K) / 2}px;top:${gy + G * 0.828 + 34 * K}px;width:${1060 * K}px;text-align:center;font-family:var(--font-title);font-size:${36 * K}px;line-height:1.24;text-wrap:balance;color:${INKC}`);
+      if (V === 1) {
+        const seq = [AT.tree, ...picks, AT.tree];
+        const spans = letters(say, TAG);
+        const OUT0 = 0.5, OUT1 = 0.85, RUN0 = 0.8, RUN1 = 3.0, IN0 = 3.1, PER = 0.008, FADE = 0.35;
+        END = 5;
+        frame = (t) => {
+          t = ((t % END) + END) % END;
+          let a = AT.tree, b = AT.tree, u = 0;
+          if (t > RUN0 && t < RUN1) {
+            const x = (t - RUN0) / (RUN1 - RUN0), p = (seq.length - 1) * (1 - (1 - x) * (1 - x));
+            const k = Math.min(seq.length - 2, Math.floor(p)), f = p - k;
+            a = seq[k]; b = seq[k + 1]; u = f * f * (3 - 2 * f);
+          }
+          draw(cv, a, b, u, 2.6);
+          const lo = 1 - ease(seg(t, RUN0 - 0.02, RUN0 + 0.1)) + ease(seg(t, RUN1 - 0.3, RUN1 + 0.04));
+          logo.style.opacity = Math.min(1, lo); cv.style.opacity = 1 - Math.min(1, lo);
+          if (t < IN0) { const o = 1 - ease(seg(t, OUT0, OUT1)); spans.forEach((sp) => { sp.style.opacity = o; }); }
+          else writeIn(spans, t, IN0, PER, FADE);
+        };
+      } else {
+        const seq = [AT.tree, ...picks.slice(0, 11)];
+        // each letter its own block (so it can blur and rise), each word kept whole
+        say.innerHTML = TAG.split(' ').map((w) => `<span style="white-space:nowrap">${[...w].map((ch) => `<span style="display:inline-block">${esc(ch)}</span>`).join('')}</span>`).join(' ');
+        const spans = [...say.querySelectorAll('span span')];
+        // the work, one picture from each piece, cut in a frame at the centre
+        const SHOTS = ['assets/work/hf0-cover.webp', 'assets/work/spellbook-001.webp', 'assets/work/tts-site-01-home-light.webp', 'assets/work/rubric-live-what-can-you-build-with-jev.webp', 'assets/work/hf0-spread-008.webp', 'assets/work/basis-cover.webp', 'assets/work/spellbook-pair.webp'];
+        const FW = 640 * K, FH = 380 * K, fx = (W - FW) / 2, fy = (H - FH) / 2;
+        const shots = await Promise.all(SHOTS.map(async (src) => { const im = new Image(); im.src = src; try { await im.decode(); } catch {} im.style.cssText = `position:absolute;left:${fx}px;top:${fy}px;width:${FW}px;height:${FH}px;object-fit:cover;opacity:0`; stage.append(im); return im; }));
+        const OUT0 = 0.5, OUT1 = 0.85, RUN0 = 0.8, RUN1 = 2.05, CUT0 = 2.0, CUT1 = 3.45, IN0 = 3.65, PER = 0.009, MORPH = 0.6;
+        END = 6;
+        // the cuts slow as they go: each a little longer than the one before
+        const cutLen = SHOTS.map((_, k) => 1 + k * 0.22), cutSum = cutLen.reduce((x, y) => x + y, 0);
+        const cutAt = []; { let x = CUT0; cutLen.forEach((l) => { cutAt.push(x); x += (l / cutSum) * (CUT1 - CUT0); }); cutAt.push(CUT1); }
+        frame = (t) => {
+          t = ((t % END) + END) % END;
+          let a = AT.tree, b = AT.tree, u = 0;
+          if (t > RUN0 && t < RUN1) {
+            const p = (seq.length - 1) * seg(t, RUN0, RUN1), k = Math.min(seq.length - 2, Math.floor(p)), f = p - k;
+            a = seq[k]; b = seq[k + 1]; u = f * f * (3 - 2 * f);
+          } else if (t >= RUN1 && t < CUT1) { a = b = seq[seq.length - 1]; }
+          draw(cv, a, b, u, 2.6);
+          let shown = -1;
+          for (let k = 0; k < shots.length; k++) if (t >= cutAt[k] && t < cutAt[k + 1]) shown = k;
+          // (the picture before stays underneath until the next has fully come in, so no cut dips to the paper)
+          shots.forEach((im, k) => { im.style.opacity = k === shown ? Math.min(1, ease(seg(t, cutAt[k], cutAt[k] + 0.05))) : k === shown - 1 && t < cutAt[shown] + 0.05 ? 1 : k === shots.length - 1 && t >= CUT1 ? 1 - ease(seg(t, CUT1, CUT1 + 0.2)) : 0; });
+          const glyphOn = 1 - ease(seg(t, CUT0, CUT0 + 0.08));
+          const lo = Math.max(1 - ease(seg(t, RUN0 - 0.02, RUN0 + 0.1)), ease(seg(t, CUT1 + 0.05, CUT1 + 0.35)));
+          logo.style.opacity = lo; cv.style.opacity = t < CUT0 ? (1 - lo) * glyphOn : 0;
+          spans.forEach((sp, k) => {
+            let o, bl;
+            if (t < IN0) { const x = ease(seg(t, OUT0, OUT1)); o = 1 - x; bl = x * 10; }
+            else { const x = ease(seg(t, IN0 + k * PER, IN0 + k * PER + MORPH)); o = x; bl = (1 - x) * 12; }
+            sp.style.opacity = o.toFixed(3); sp.style.filter = bl > 0.05 ? `blur(${(bl * K).toFixed(2)}px)` : 'none';
+            sp.style.transform = t >= IN0 && o < 1 ? `translateY(${((1 - o) * 6 * K).toFixed(2)}px)` : 'none';
+          });
+        };
+      }
+      }
+    } else if (PROMO === 'k') {
+      // The opening lines as cards, one after another: on each, six glyphs
+      // (one region's) morph in out of the tree, then the line comes in,
+      // set large in Items Text. &card=n holds card n settled, for a still.
+      const RG = ['greatLakes', 'pacificNW', 'mediterranean', 'eastAsia', 'africa', 'australia', 'alps'];
+      const sets = LINES.map((_, i) => REGIONS[RG[i % RG.length]][1].split(' ').map((x) => AT[x]).filter((k) => k !== undefined).slice(0, 6));
+      ensureFields([AT.tree, ...sets.flat()]);
+      const GS = 200, GAP = 46, gx0 = (W - (3 * GS + 2 * GAP)) / 2, gy0 = 150;
+      const cards = LINES.map((ln, i) => {
+        const card = el(`position:absolute;inset:0;opacity:0`);
+        const cvs = sets[i].map((k, j) => { const c = document.createElement('canvas'); c.style.cssText = `position:absolute;left:${gx0 + (j % 3) * (GS + GAP)}px;top:${gy0 + Math.floor(j / 3) * (GS + 20)}px;width:${GS}px;height:${GS}px`; card.append(c); return c; });
+        const len = ln.replace(/\*/g, '').length, fs = len < 60 ? 76 : len < 140 ? 60 : 50;
+        const tx = document.createElement('div');
+        tx.style.cssText = `position:absolute;left:${(W - 900) / 2}px;top:${gy0 + 2 * GS + 20 + 90}px;width:900px;text-align:center;font-family:var(--font-text);font-size:${fs}px;line-height:1.24;text-wrap:balance;color:${INKC}`;
+        tx.innerHTML = emph(esc(ln)).split(' ').map((w) => `<span style="display:inline-block;white-space:nowrap">${w}</span>`).join(' ');
+        card.append(tx);
+        // the region's name over its six glyphs
+        const rg = document.createElement('div');
+        rg.style.cssText = `position:absolute;left:0;right:0;text-align:center;font-family:var(--font-text);font-size:32px;color:${SOFTC}`;
+        rg.textContent = cap(REGIONS[RG[i % RG.length]][0]);
+        card.append(rg);
+        // the name, the glyphs and the line together, centred on the card
+        const RH = 32 * 1.3 + 44, blockH = RH + 2 * GS + 20 + 90 + tx.offsetHeight, top = Math.round((H - blockH) / 2) - 10;
+        rg.style.top = top + 'px';
+        cvs.forEach((c, j) => { c.style.top = top + RH + Math.floor(j / 3) * (GS + 20) + 'px'; });
+        tx.style.top = top + RH + 2 * GS + 20 + 90 + 'px';
+        rg.className = 'k-region';
+        const words = [...tx.children];
+        const hold = 1.8 + len * 0.016;
+        return { card, cvs, words, ks: sets[i], len: 1.4 + words.length * 0.05 + 0.7 + hold };
+      });
+      const starts = []; { let a = 0; cards.forEach((c) => { starts.push(a); a += c.len; }); END = a; }
+      const FADE = 0.45;
+      const show = (c, lt) => {
+        // six glyphs, each morphing out of the tree, one after another
+        c.cvs.forEach((cv, j) => { const u = io(seg(lt, 0.1 + j * 0.12, 0.1 + j * 0.12 + 1.0)); draw(cv, AT.tree, c.ks[j], u, 2.6); cv.style.opacity = ease(seg(lt, j * 0.12, j * 0.12 + 0.3)); });
+        c.card.querySelector('.k-region').style.opacity = ease(seg(lt, 0, 0.5));
+        // then the line, word by word, out of a blur
+        c.words.forEach((w, k) => { const x = ease(seg(lt, 1.0 + k * 0.05, 1.0 + k * 0.05 + 0.7)); w.style.opacity = x.toFixed(3); w.style.filter = x < 0.995 ? `blur(${((1 - x) * 10).toFixed(2)}px)` : 'none'; w.style.transform = x < 0.995 ? `translateY(${((1 - x) * 10).toFixed(2)}px)` : 'none'; });
+      };
+      const only = Q.get('card');
+      frame = (t) => {
+        if (only !== null) { const i = +only; cards.forEach((c, k) => { c.card.style.opacity = k === i ? 1 : 0; }); show(cards[i], 99); return; }
+        t = ((t % END) + END) % END;
+        cards.forEach((c, i) => {
+          const lt = t - starts[i], on = lt >= 0 && lt < c.len;
+          if (!on) { c.card.style.opacity = 0; return; }
+          c.card.style.opacity = Math.min(ease(seg(lt, 0, 0.25)), 1 - ease(seg(lt, c.len - FADE, c.len))) ;
+          show(c, lt);
+        });
+      };    }
     window.promoLength = END;
     window.promoFrame = frame;
     await TREE_IMG; await new Promise((r) => setTimeout(r, 200));
@@ -5741,14 +5920,14 @@
   });
   // Preview only (?glyphsheet=tree,mapleLeaf,...): the named glyphs side by
   // side at the vagueness asked for, to compare.
-  const sheetOf = new URLSearchParams(location.search).get('glyphsheet');
+  const sheetOf = new URLSearchParams(SEARCH).get('glyphsheet');
   if (sheetOf) makeFields().then(() => {
     const ks = sheetOf.split(',').map((n) => AT[n]).filter((k) => k !== undefined);
     ensureFields(ks);
     const box = document.createElement('div');
     box.style.cssText = 'position:fixed;inset:0;z-index:999;display:flex;gap:2vw;align-items:center;justify-content:center;background:var(--e-paper)';
     // (?glyphsize= draws them larger, for exporting.)
-    const gs = +new URLSearchParams(location.search).get('glyphsize') || 2.6;
+    const gs = +new URLSearchParams(SEARCH).get('glyphsize') || 2.6;
     ks.forEach((k) => { const cv = document.createElement('canvas'); cv.style.width = '15vw'; cv.dataset.key = Object.keys(AT).find((n) => AT[n] === k) || ''; box.append(cv); drawMorphHi(cv, k, k, 0, GLYPH_GREEN, gs); });
     document.body.append(box);
   });

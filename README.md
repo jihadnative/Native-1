@@ -166,7 +166,7 @@ node tools/check/flows.mjs 390 844 1     # phone: card, menu, View, gallery, ess
 
 - **Fonts:** `assets/fonts/ItemsTextTrial-Regular.otf` and `EdictTextTrial-Regular.otf` are **trial** fonts. Buy licences, or swap them, before the site goes public.
 - **Contact:** the inquiry form on its own (`inquiryForm()`); the home page footer keeps the one-line email with Send. Socials to be added later.
-- **Copy marked "to come":** none in Team (Jihad's belief written in, 2026-11-09).
+- **Copy marked "to come":** none in Team (Jihad's belief written in, 2026-11-09). Tahreem's belief rewritten 2026-11-11: two paragraphs and three questions, a line each.
 - **The Behold case** is hidden until it's ready.
 - **Writing pieces** reproduce articles. Make sure each one's rights are cleared.
 - **Hosting:** any static host works (Netlify, Vercel, GitHub Pages, Cloudflare Pages). Upload this folder and point the domain's home page at `grid.html`, or rename it to `index.html`. native.works is on Netlify. **Addresses:** the page is the path (`/`, `/about`, `/writing`, `/writing/<name>`, kept by `writeURL()` in `grid.js`, with Back and Forward between pages); a setting that differs from its default follows a `#` (for example `#sel=hf0`); an older `#page=` link still opens its page. Another host needs the same three rewrites to `grid.html` as `_redirects`. `grid.html` has `<base href="/">`, so the site must sit at the top of its domain.
@@ -225,6 +225,9 @@ node tools/check/flows.mjs 390 844 1     # phone: card, menu, View, gallery, ess
 - **`?promo=b` (preview only):** a second film, a field guide: the location pop-up and Allow, then one glyph at a time with its common and Latin names, three from each of six regions, the region's ten in a strip. Both films end on the tree.
 - **Footer glyph name (web):** a little higher, clear of the tallest glyphs.
 - **`?promo=c` (preview only):** a third film, quiet: a tall page, one glyph changing slowly from the tree through two of each of six regions' species and back; halfway the camera pulls back to the whole sheet of every region's ten, then goes back in; the region's name alone at the top.
+- **`?promo=c&look=blue` (preview only):** the quiet film for X: square, dark blue ink on white, the region's name large in Items Text under the glyph, quicker, ending on the pull-back to every region.
+- **`?promo=d` to `?promo=k` (preview only):** more films: d where are you, e a specimen (&species=), f the tree becomes everything, g a pull quote (&n=; &items=1 in Items Text, centred, the glyph morphing out of the tree), h the opening, i the opening with morphing glyphs, j the link preview (&v=1 to &v=4: glyphs; glyphs and work; the tree alone; the footer lockup), k the opening lines as cards, six glyphs of a region each (&card=n for a still). &dark=1 draws any of d to k in dark mode.
+- **Preview settings and clean addresses:** the address's `?query` is kept as the page opens (`SEARCH`), since the clean addresses rewrite the address bar without it.
 - **Glyph switching:** every glyph drawn once and left (trees, marks, place glyphs, cards) remembers how it was drawn and is redrawn at once when the mode changes, its colour swapped for the new mode's (`lastDraw`, `redrawAll`), so nothing keeps the old mode's ink anywhere.
 - **Exporting glyphs (preview only):** `?fields` gives `window.nativeDrawHi(name, size)` (a glyph from its own strokes, any size) and `window.nativeField(name)`; `?glyphsheet=…&glyphsize=` draws a sheet larger.
 - **Headings:** article section headings in one Title Case style (Is capitalised, short words such as for lower case), in the articles and their navigation. On a phone every page's main title is one size (24px).
