@@ -32,6 +32,9 @@ Either:
   ```
   Open the printed `https://….trycloudflare.com` address. Stop it with Ctrl+C.
 
+### 2026-11-11 case studies, one system
+- **Every case on the home page** is a visual, its mark, and at most one line. A picture is held whole in a square frame; a written case shows its quote alone (no essay title, no Read, no tagline). Every case shows its mark at one size with its name under it (`caseText()`, `essaySnap()` and the `st-item` markup in `grid.js`; the last block of `grid.css`). The Index list (and phones) follows the same rule: mark and name, then the quote or the line, then View.
+
 ## The files that matter
 
 | File | What it is |
@@ -163,7 +166,7 @@ node tools/check/flows.mjs 390 844 1     # phone: card, menu, View, gallery, ess
 - **Dark and light:** glyphs are always light in dark mode and dark in light mode. `ink()` reads the colour `--text` is fading to (not the mid-fade colour), the client logos on the home page sit on the page's own ground (no band of another colour) and use the same ink, and the top bar no longer turns over them. Checked by switching modes on every page, web and phone.
 - **Writing page (web):** the title, line, card and list held in the middle of the screen.
 - **Index (web):** logos in one larger box, centred on one column, sized by eye (`markH`) so square marks and wordmarks read the same size; choosing Index morphs them in.
-- **Footer:** the studio's line above Inquire; "Fonts: Items Text, Times New Roman" in very small type at the very bottom.
+- **Footer:** the studio's line above Inquire; no fonts line (removed 2026-11-11).
 - **Location card and specimen card (phone):** a swipe inside them scrolls the card, not the opening behind it (`inPanel`), so the card of glyphs can be scrolled down to Continue.
 - **Footer line:** the studio's line runs the footer's full width, just above Inquire.
 - **Client band:** back in light mode (the page shades into the dark band, logos cream over it, the top bar glowing over it); dark mode has no band, logos in the page's light ink.
