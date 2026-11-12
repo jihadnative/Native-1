@@ -1,0 +1,7 @@
+# native.works on Netlify: every push to main builds and publishes the site.
+# tools/build_site.py copies the site's files into dist/ and makes the home
+# page public (no noindex, Google Analytics, link-preview tags).
+# _redirects (copied with the site) keeps the clean addresses.
+[build]
+  command = "python3 tools/build_site.py dist"
+  publish = "dist"
