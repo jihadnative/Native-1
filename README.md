@@ -32,6 +32,11 @@ Either:
   ```
   Open the printed `https://….trycloudflare.com` address. Stop it with Ctrl+C.
 
+### 2026-11-12 Contact page and Subscribe
+- **Contact** is a page again, at `/contact` (`contactView()`), laid out as About with Contact's glyph at the top: Email (both addresses), Book a call (https://cal.com/nativeworks, `CONTACT_URL`, new tab) and Send an inquiry (`inquiryForm()`, areas in `INQ_AREAS`, ending with Other). The top bar's Contact and the phone's "Find your believers" open it.
+- **Inquiries** go to Netlify Forms as the form "inquiry" (the hidden copy at the top of `grid.html` is how Netlify knows its fields; submissions are under Forms in Netlify). If the post fails (as it does on the local server), the visitor's own email opens, written to both addresses, as before.
+- **Footer:** Subscribe in place of Inquire. The address goes to the studio's Substack (https://nativestudio.substack.com, `SUBSTACK`, its free sign-up); the seal says Subscribed. If Substack can't be reached, its own sign-up page opens with the address filled in.
+
 ### 2026-11-11 social card
 - **Link previews:** the animated card is `assets/brand/og/native-og.mp4` (1200 × 630, 5 s, as supplied), made into `native-og.gif` (25 fps, full size) and `native-og.png` (its first frame, the whole card: the tree and "Native is a writing and design studio that helps technology companies find their believers"). The deploy step adds the tags: `og:image` the GIF (places that animate GIFs do; the rest show its first frame), `twitter:image` the PNG (X shows only a still), `og:video` the MP4. The files are referenced at https://native.works/assets/brand/og/….
 
@@ -171,7 +176,7 @@ node tools/check/flows.mjs 390 844 1     # phone: card, menu, View, gallery, ess
 ## Before launch
 
 - **Fonts:** `assets/fonts/ItemsTextTrial-Regular.otf` and `EdictTextTrial-Regular.otf` are **trial** fonts. Buy licences, or swap them, before the site goes public.
-- **Contact:** the inquiry form on its own (`inquiryForm()`); the home page footer keeps the one-line email with Send. Socials to be added later.
+- **Contact:** see "Contact page and Subscribe" (2026-11-12).
 - **Copy marked "to come":** none in Team (Jihad's belief written in, 2026-11-09). Tahreem's belief rewritten 2026-11-11: two paragraphs and three questions, a line each.
 - **The Behold case** is hidden until it's ready.
 - **Writing pieces** reproduce articles. Make sure each one's rights are cleared.

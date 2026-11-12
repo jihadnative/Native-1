@@ -75,13 +75,13 @@
   // piece's text is read from articles/<name>.html); any setting that differs
   // from the defaults follows a #. An older link's #page= still opens its page.
   function pageFromPath(path) {
-    const m = path.match(/^\/(about|writing)(?:\/([a-z0-9-]+?)(?:\.html)?)?\/?$/);
+    const m = path.match(/^\/(about|writing|contact)(?:\/([a-z0-9-]+?)(?:\.html)?)?\/?$/);
     if (!m) return '';
     if (!m[2]) return m[1];
     return m[1] === 'writing' ? `writing:articles/${m[2]}.html` : '';
   }
   const slugOf = (href) => href.replace(/^.*\//, '').replace(/\.html$/, '');
-  const pathOf = (page) => (page === 'about' || page === 'writing' ? '/' + page : page.startsWith('writing:') ? '/writing/' + slugOf(page.slice(8)) : '/');
+  const pathOf = (page) => (page === 'about' || page === 'writing' || page === 'contact' ? '/' + page : page.startsWith('writing:') ? '/writing/' + slugOf(page.slice(8)) : '/');
   function readURL() {
     const h = new URLSearchParams(location.hash.slice(1));
     const s = { ...DEFAULTS, ...Object.fromEntries([...h].filter(([k]) => k in DEFAULTS)) };
@@ -4341,19 +4341,27 @@
   const MEDIA = [['Reading rooms', ''], ['Good Work Interview Series with Sigil', 'Coming soon'], ['Online Soup', 'Coming soon']];
   const mediaView = () => `<div class="wr-list"><header class="wr-head"><h1>Media</h1></header>
       ${MEDIA.map(([t, d]) => `<div class="wr-item"><span class="wr-title">${esc(t)}</span>${d ? `<span class="wr-dek">${esc(d)}</span>` : ''}</div>`).join('')}</div>`;
-  // The footer, on every page: the studio's line, the one-line email (left out
-  // on Contact, whose whole page is the inquiry form), the glyph and the
-  // wordmark, and the fonts used.
-  const footerHTML = (email = true) => `<footer class="lp-footer">${email ? `<form class="lp-ask" novalidate><div class="lp-ask-top"><label class="lp-ask-h" for="lp-ask-email">Inquire</label></div><div class="lp-ask-line"><input id="lp-ask-email" type="email" name="email" autocomplete="email" placeholder="Your email" required spellcheck="false"><button type="submit" class="lp-seal lp-send" aria-label="Send"><span class="lp-send-w" aria-hidden="true">Send</span><canvas class="lp-seal-g" aria-hidden="true"></canvas></button></div></form>` : ''}<div class="lp-foot-logo" role="img" aria-label="Native"><div class="lp-glyph-info" role="tooltip" hidden></div><span class="lp-foot-name" aria-live="polite"></span><canvas class="lp-foot-tree" aria-hidden="true"></canvas><span class="lp-foot-word"></span></div><div class="lp-foot-base"><span></span><span></span></div></footer>`;
+  // The footer, on every page: Subscribe (one email line, to the studio's
+  // Substack), the glyph and the wordmark.
+  const SUBSTACK = 'https://nativestudio.substack.com';
+  const footerHTML = (email = true) => `<footer class="lp-footer">${email ? `<form class="lp-ask lp-sub" novalidate><div class="lp-ask-top"><label class="lp-ask-h" for="lp-sub-email">Subscribe</label></div><div class="lp-ask-line"><input id="lp-sub-email" type="email" name="email" autocomplete="email" placeholder="Your email" required spellcheck="false"><button type="submit" class="lp-seal lp-send" aria-label="Subscribe"><span class="lp-send-w" aria-hidden="true">Send</span><canvas class="lp-seal-g" aria-hidden="true"></canvas></button></div></form>` : ''}<div class="lp-foot-logo" role="img" aria-label="Native"><div class="lp-glyph-info" role="tooltip" hidden></div><span class="lp-foot-name" aria-live="polite"></span><canvas class="lp-foot-tree" aria-hidden="true"></canvas><span class="lp-foot-word"></span></div><div class="lp-foot-base"><span></span><span></span></div></footer>`;
   // The studio on X: its logo links there from the phone menu.
   const X_URL = 'https://x.com/nativestudio_';
   const X_MARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>';
-  // Contact: Jihad's booking page (no Contact page of its own).
-  const CONTACT_URL = 'https://cal.com/jihadesmail';
-  // The inquiry form: the whole of the Contact page (the home footer keeps the one-line email).
-  const inquiryForm = () => `<form class="lp-ask lp-inq" novalidate><p class="lp-ask-h">Inquire</p><div class="inq-grid"><fieldset class="inq-areas"><legend>Area of interest</legend>${INQ_AREAS.map((x) => `<label class="inq-area"><input type="checkbox" name="area" value="${esc(x)}"><span>${esc(x)}</span></label>`).join('')}</fieldset><div class="inq-fields"><label class="inq-f"><span class="inq-l">Name</span><input name="name" autocomplete="name" placeholder="Name"></label><label class="inq-f"><span class="inq-l">Company</span><input name="company" autocomplete="organization" placeholder="Company"></label><label class="inq-f"><span class="inq-l">Email</span><input id="lp-ask-email" type="email" name="email" autocomplete="email" placeholder="Email" required spellcheck="false"></label><label class="inq-f inq-notes"><span class="inq-l">Notes</span><textarea name="notes" rows="1" placeholder="Notes (optional)"></textarea></label></div><button type="submit" class="lp-seal lp-send" aria-label="Submit"><span class="lp-send-w" aria-hidden="true">Submit</span><canvas class="lp-seal-g" aria-hidden="true"></canvas></button></div></form>`;
-  // Contact: the inquiry form on its own (socials to come).
-  const contactView = () => `<div class="ct-page">${inquiryForm()}</div>`;
+  // The studio's booking page, linked from Contact.
+  const CONTACT_URL = 'https://cal.com/nativeworks';
+  // The inquiry form, on Contact: it goes to Netlify Forms (the "inquiry" form
+  // in grid.html), or, if that can't be reached, opens the visitor's email.
+  const inquiryForm = () => `<form class="lp-ask lp-inq" name="inquiry" novalidate><div class="inq-grid"><fieldset class="inq-areas"><legend>Area of interest</legend>${INQ_AREAS.map((x) => `<label class="inq-area"><input type="checkbox" name="area" value="${esc(x)}"><span>${esc(x)}</span></label>`).join('')}</fieldset><div class="inq-fields"><label class="inq-f"><span class="inq-l">Name</span><input name="name" autocomplete="name" placeholder="Name"></label><label class="inq-f"><span class="inq-l">Company</span><input name="company" autocomplete="organization" placeholder="Company"></label><label class="inq-f"><span class="inq-l">Email</span><input id="lp-ask-email" type="email" name="email" autocomplete="email" placeholder="Email" required spellcheck="false"></label><label class="inq-f inq-notes"><span class="inq-l">Notes</span><textarea name="notes" rows="1" placeholder="Notes (optional)"></textarea></label></div><button type="submit" class="lp-seal lp-send" aria-label="Submit"><span class="lp-send-w" aria-hidden="true">Submit</span><canvas class="lp-seal-g" aria-hidden="true"></canvas></button></div></form>`;
+  // Contact: its own page laid out as About, with its own shape at the top
+  // (Contact's glyph): the studio's two emails, a call to book, and the form.
+  const contactView = () => `<div class="wr-list ab-page ct-page"><canvas class="lp-emblem pg-emblem" aria-hidden="true"></canvas>
+      <header class="wr-head"><h1>Contact</h1></header>
+      <div class="ab ab-in ct-in">
+        <section><h2>Email</h2><ul class="ab-mail">${INQUIRIES.map((m) => `<li><a href="mailto:${m}">${m}</a></li>`).join('')}</ul></section>
+        <section><h2>Book a call</h2><p class="ct-book"><a href="${CONTACT_URL}" target="_blank" rel="noopener">cal.com/nativeworks</a></p></section>
+        <section><h2>Send an inquiry</h2>${inquiryForm()}</section>
+      </div></div>`;
   // About: what the studio believes at the top, then who it has worked with,
   // who it is, what it does and where, over its emblems changing shape
   // behind a veil of the page's colour.
@@ -4405,7 +4413,7 @@
         <section><${tag}>Locations</${tag}><ul class="ab-places">${PLACES_AT.map(([city, tz, plant]) => `<li><canvas class="ab-place-g" data-plant="${plant}" aria-hidden="true"></canvas><span>${city}</span><time class="soft" data-tz="${tz}">${cityTime(tz)}</time></li>`).join('')}</ul></section>
         <section><${tag}>Inquiries</${tag}><ul class="ab-mail">${INQUIRIES.map((m) => `<li><a href="mailto:${m}">${m}</a></li>`).join('')}</ul></section>`;
   // The four areas a visitor can ask about in the footer form, grouped from SERVICES.
-  const INQ_AREAS = ['Narrative & Positioning', 'Annual Reports & Publications', 'Brand Identity', 'Websites'];
+  const INQ_AREAS = ['Narrative & Positioning', 'Annual Reports & Publications', 'Brand Identity', 'Websites', 'Other'];
   const INQUIRIES = ['jihad@native.works', 'tahreem@native.works'];
   // About: its own page laid out as Writing is, with its own shape at the
   // top; what the studio is (every sentence from the home page, in one
@@ -4528,7 +4536,7 @@
     if (page === 'writing') { main.innerHTML = topBar() + writingList() + footerHTML(); readingRoom(); }
     else if (page === 'about') { main.innerHTML = topBar() + aboutView() + footerHTML(); pageEmblem(0); makeFields().then(() => watchClients(main, true)); watchPlaces(); }
     else if (page === 'media') { state.page = ''; return render(); }
-    else if (page === 'contact') { state.page = ''; location.href = CONTACT_URL; return render(); }
+    else if (page === 'contact') { main.innerHTML = topBar() + contactView() + footerHTML(); pageEmblem(place(7)); }
     else if (page.startsWith('writing:')) { main.innerHTML = topBar() + writingPiece(page.slice(8)) + footerHTML(); markK = -1; requestAnimationFrame(followSections); }
     else {
       const opening = arrived;
@@ -4542,7 +4550,7 @@
       else if (opening && state.sel && WORK.some((w) => w.slug === state.sel)) requestAnimationFrame(() => openCase(state.sel));
     }
     // The footer's glyph and Send on the other pages too.
-    if (state.page && main.querySelector('.lp-footer')) { watchFoot(); if (state.page !== 'contact') drawSeal(); }
+    if (state.page && main.querySelector('.lp-footer')) { watchFoot(); drawSeal(); }
     // On the home page the scroll comes to rest on each sentence in turn.
     root.classList.toggle('snap', !page);
     root.classList.toggle('can-skip', !page && !folded && riseAt < 0.5 && !workIn);
@@ -4572,7 +4580,7 @@
       else l.removeAttribute('aria-current');
     });
     const piece = page.startsWith('writing:') && WRITING.pieces.find((x) => x.href === page.slice(8));
-    document.title = piece ? `${piece.title} — Native` : page === 'about' ? 'About — Native' : page === 'writing' ? 'Writing — Native' : 'Native';
+    document.title = piece ? `${piece.title} — Native` : page === 'about' ? 'About — Native' : page === 'writing' ? 'Writing — Native' : page === 'contact' ? 'Contact — Native' : 'Native';
     writeURL();
   }
   // Back and Forward between pages.
@@ -4676,23 +4684,35 @@
     if (v.dataset.visit && v.dataset.visit !== '#') window.open(v.dataset.visit, '_blank', 'noopener');
   };
   document.addEventListener('click', visit, true);
-  // Inquire: Send opens the visitor's own email, written to the studio
-  // (INQUIRIES), with their address in it to reply to.
+  // Subscribe sends the address to the studio's Substack (its own sign-up,
+  // which writes to confirm); an inquiry goes to Netlify Forms, and if that
+  // can't be reached, the visitor's own email opens, written to the studio
+  // (INQUIRIES) with what they chose and filled in.
+  const formPost = (url, data, opts = {}) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(data).toString(), ...opts });
   document.addEventListener('submit', (e) => {
     const f = e.target.closest('.lp-ask');
     if (!f) return;
     e.preventDefault();
-    const i = f.querySelector('input[type="email"]'), ok = !!i.value.trim() && i.checkValidity();
+    const i = f.querySelector('input[type="email"]'), email = i.value.trim(), ok = !!email && i.checkValidity();
     f.classList.toggle('lp-ask-bad', !ok);
     if (!ok) { i.focus(); return; }
-    // The seal is pressed, then the visitor's own email opens, written out
-    // with what they chose and filled in.
+    f.classList.add('lp-ask-sent');
+    const done = (word) => { f.classList.add('lp-ask-done'); f.querySelector('.lp-send-w').textContent = word; f.querySelectorAll('input, textarea, button').forEach((x) => { x.disabled = true; }); };
+    if (f.classList.contains('lp-sub')) {
+      formPost(`${SUBSTACK}/api/v1/free`, { email }, { mode: 'no-cors' })
+        .then(() => { i.value = ''; i.placeholder = 'Subscribed'; done('Subscribed'); })
+        .catch(() => { window.open(`${SUBSTACK}/subscribe?email=${encodeURIComponent(email)}`, '_blank', 'noopener'); f.classList.remove('lp-ask-sent'); });
+      return;
+    }
     const v = (n) => (f.elements[n]?.value || '').trim();
     const areas = [...f.querySelectorAll('input[name="area"]:checked')].map((x) => x.value);
-    const body = [areas.length ? `Interested in: ${areas.join(', ')}` : '', v('name') ? `Name: ${v('name')}` : '', v('company') ? `Company: ${v('company')}` : '', `Reply to: ${i.value.trim()}`, v('notes') ? `\n${v('notes')}` : ''].filter(Boolean).join('\n');
-    f.classList.add('lp-ask-sent');
-    setTimeout(() => { location.href = `mailto:${INQUIRIES.join(',')}?subject=${encodeURIComponent('Inquiry' + (v('company') ? ' from ' + v('company') : ''))}&body=${encodeURIComponent(body + '\n\n')}`; }, 650);
-    setTimeout(() => f.classList.remove('lp-ask-sent'), 2200);
+    formPost('/', { 'form-name': 'inquiry', 'bot-field': '', name: v('name'), company: v('company'), email, areas: areas.join(', '), notes: v('notes') })
+      .then((r) => { if (!r.ok) throw new Error(r.status); done('Sent'); })
+      .catch(() => {
+        const body = [areas.length ? `Interested in: ${areas.join(', ')}` : '', v('name') ? `Name: ${v('name')}` : '', v('company') ? `Company: ${v('company')}` : '', `Reply to: ${email}`, v('notes') ? `\n${v('notes')}` : ''].filter(Boolean).join('\n');
+        location.href = `mailto:${INQUIRIES.join(',')}?subject=${encodeURIComponent('Inquiry' + (v('company') ? ' from ' + v('company') : ''))}&body=${encodeURIComponent(body + '\n\n')}`;
+        setTimeout(() => f.classList.remove('lp-ask-sent'), 2200);
+      });
   });
   // Notes start as one line on the rule and grow as the visitor writes.
   document.addEventListener('input', (e) => { const t = e.target; if (t.matches?.('.lp-inq textarea')) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; } });
@@ -4709,9 +4729,10 @@
   // comes into view.
   let sendRun = 0;
   function drawSeal() {
-    const cv = main.querySelector('.lp-seal-g');
-    if (!cv) return;
     const run = ++sendRun;
+    main.querySelectorAll('.lp-seal-g').forEach((cv) => sealOne(cv, run));
+  }
+  function sealOne(cv, run) {
     makeFields().then(() => {
       if (!cv.isConnected || run !== sendRun) return;
       const from = PLACE ? PLACE[0] : 0, to = PLACE ? PLACE.find((k) => FISH.has(KEY_OF[k])) ?? AT.herring : AT.herring;
@@ -4842,7 +4863,7 @@
   // branch, the fern (as on About), the dandelion (as on Writing), maple
   // seeds, river stones.
   const g = (k) => `<span class="nav-g" data-g="${k}" aria-hidden="true"></span>`;
-  topNav.innerHTML = `<span class="lp-side"><a href="/" data-page="" class="lp-home" aria-label="Native, home"><span class="nav-home" aria-hidden="true"></span></a><a href="#" data-to-work>${g(1)}Work</a><a href="/about" data-page="about">${g(2)}About</a></span><span class="lp-side"><a href="/writing" data-page="writing">${g(6)}Writing</a><a class="nav-soon" role="link" aria-disabled="true" tabindex="0" aria-describedby="nav-soon-media">${g(4)}Media<span class="soon-w" id="nav-soon-media">Coming soon</span></a><a href="${CONTACT_URL}" target="_blank" rel="noopener" class="lp-contact-web">${g(7)}Contact</a><a href="${X_URL}" target="_blank" rel="noopener" class="lp-x-m" aria-label="Native on X">${X_MARK}</a></span>`;
+  topNav.innerHTML = `<span class="lp-side"><a href="/" data-page="" class="lp-home" aria-label="Native, home"><span class="nav-home" aria-hidden="true"></span></a><a href="#" data-to-work>${g(1)}Work</a><a href="/about" data-page="about">${g(2)}About</a></span><span class="lp-side"><a href="/writing" data-page="writing">${g(6)}Writing</a><a class="nav-soon" role="link" aria-disabled="true" tabindex="0" aria-describedby="nav-soon-media">${g(4)}Media<span class="soon-w" id="nav-soon-media">Coming soon</span></a><a href="/contact" data-page="contact">${g(7)}Contact</a><a href="${X_URL}" target="_blank" rel="noopener" class="lp-x-m" aria-label="Native on X">${X_MARK}</a></span>`;
   // On a phone the pages fold away behind one small glyph at the top right:
   // three lines, as a menu's mark, that keep turning into three reeds, three
   // twigs, three pods, three flat stones, three ripples, three willow leaves.
@@ -4922,9 +4943,9 @@
   });
   document.body.append(stepper);
   // On a phone, a small square floating at the bottom right once the visitor
-  // scrolls: "Find your believers", to Jihad's booking page.
+  // scrolls: "Find your believers", to Contact.
   const believers = document.createElement('a');
-  believers.className = 'lp-believers'; believers.href = CONTACT_URL; believers.target = '_blank'; believers.rel = 'noopener';
+  believers.className = 'lp-believers'; believers.href = '/contact'; believers.dataset.page = 'contact';
   believers.textContent = 'Find your believers';
   document.body.append(believers);
   // On the home page only once the opening is behind the visitor (scrolled

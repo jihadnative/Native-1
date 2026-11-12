@@ -54,5 +54,6 @@
 # The site's pages at clean addresses: grid.html opens on the page the
 # path names (pieces read their text from articles/<name>.html).
 /about  /grid.html  200
+/contact  /grid.html  200
 /writing  /grid.html  200
 /writing/*  /grid.html  200
