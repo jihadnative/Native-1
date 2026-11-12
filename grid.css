@@ -2282,7 +2282,7 @@ html.snap.work-stagger { scroll-snap-type: none; }
 .lp-place-regions li { break-inside: avoid; }
 .lp-place .lp-place-regions button { display: block; padding: 0.32rem 0; font-size: 1rem; line-height: 1.3; text-align: left; color: var(--e-ink-soft); }
 .lp-place .lp-place-regions button:hover, .lp-place .lp-place-regions button:focus-visible, .lp-place .lp-place-regions button[aria-current] { color: inherit; }
-.lp-place-in.shown > .lp-place-regions { animation: lp-place-fade 0.6s ease 0.35s both; }
+.lp-place-in.shown > .lp-place-regions { animation: lp-place-fade 0.5s ease 0.1s both; }
 @media (max-width: 700px) { .lp-place .lp-place-regions button { font-size: 0.9rem; padding: 0.28rem 0; } }
 @media (prefers-reduced-motion: reduce) { .lp-place-in.shown > .lp-place-regions { animation: none; } }
 
@@ -2298,3 +2298,53 @@ html.snap.work-stagger { scroll-snap-type: none; }
 .lp-skip, .lp-stepper { visibility: hidden; transition-property: color, opacity, visibility; transition-duration: 0.4s, 0.6s, 0s; transition-delay: 0s, 0s, 0.6s; }
 .can-skip .lp-skip, .can-skip .lp-stepper { visibility: visible; transition-delay: 0s; }
 .menu-open .lp-skip, .asking .lp-skip, .menu-open .lp-stepper, .asking .lp-stepper, .opened .lp-stepper { visibility: hidden; transition-delay: 0s, 0s, 0.6s; }
+
+/* The banner: a thin filled bar above the top bar, like "Find your believers"
+   (the page's ink with the page's colour for its words). The top bar sits
+   under it. Clicked, the five projects drop down from it over the page. */
+:root { --bnr: 2rem; }
+.lp-banner { position: fixed; top: 0; left: 0; right: 0; z-index: 32; display: flex; align-items: center; justify-content: center; height: var(--bnr); margin: 0; padding: 0 var(--pad); border: 0; background: var(--e-ink); color: var(--e-paper); font-family: var(--font-title); font-size: 0.82rem; cursor: pointer; text-decoration: underline transparent; text-underline-offset: 0.25em; transition: text-decoration-color 0.3s ease; }
+.lp-banner:hover, .lp-banner:focus-visible, .projects-open .lp-banner { text-decoration-color: currentColor; outline: none; }
+.has-banner .lp-top { top: var(--bnr); }
+.has-banner body { padding-top: var(--bnr); }
+.lp-projects { position: fixed; top: var(--bnr); left: 0; right: 0; z-index: 31; max-height: calc(100svh - var(--bnr)); overflow-y: auto; overscroll-behavior: contain; background: var(--bg); color: var(--text); translate: 0 calc(-100% - var(--bnr)); visibility: hidden; transition: translate 0.6s cubic-bezier(0.32, 0, 0.67, 0), visibility 0s linear 0.6s; box-shadow: 0 18px 40px -24px color-mix(in srgb, var(--text) 45%, transparent); }
+.projects-open .lp-projects { translate: none; visibility: visible; transition: translate 0.9s cubic-bezier(0.33, 1, 0.68, 1), visibility 0s; }
+.lp-projects-in { width: min(100% - 2 * var(--pad), 40rem); margin: 0 auto; padding: clamp(2rem, 6vh, 3.5rem) 0 clamp(1.6rem, 4vh, 2.4rem); font-family: var(--font-title); font-size: 1.04rem; line-height: 1.4; opacity: 0; transition: opacity 0.3s ease; }
+.projects-open .lp-projects-in { opacity: 1; transition: opacity 0.6s ease 0.2s; }
+.lp-projects-h { margin: 0 0 1.4rem; text-align: center; text-wrap: balance; }
+.lp-projects ol { margin: 0; padding: 0 0 0 1.6rem; }
+.lp-projects li { margin: 0 0 1.1rem; padding-left: 0.3rem; }
+.lp-projects strong { font-weight: 400; color: var(--e-paper); }
+.lp-projects li, .lp-projects-end { color: var(--e-cream-soft); }
+.lp-projects-h { color: var(--e-paper); }
+.lp-projects-end { margin: 1.6rem 0 0; padding-left: 1.9rem; }
+.lp-projects a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
+@media (max-width: 700px) {
+  :root { --bnr: 2.1rem; }
+  .lp-banner { font-size: 0.8rem; }
+  .lp-projects-in { font-size: 0.94rem; line-height: 1.38; }
+  .lp-projects ol { padding-left: 1.3rem; }
+  .lp-projects-end { padding-left: 1.6rem; }
+}
+@media (prefers-reduced-motion: reduce) { .lp-projects, .projects-open .lp-projects, .lp-projects-in { transition: none; } }
+
+/* The panel's foot: the footer's Inquire, small, then Close under it. */
+.lp-projects .lp-projects-ask { margin: clamp(1.8rem, 5vh, 2.6rem) 0 0; padding-left: 1.9rem; }
+.lp-projects .lp-ask-h { margin-bottom: 0.5rem; font-size: 0.85rem; }
+.lp-projects .lp-ask-line { gap: 1rem; padding-bottom: 0.4rem; }
+.lp-projects .lp-ask input { font-size: clamp(1.25rem, 1rem + 1vw, 1.6rem); }
+.lp-projects .lp-ask .lp-seal { width: 3rem; }
+.lp-projects .lp-send-w { font-size: 0.75rem; }
+.lp-projects-close { display: block; margin: clamp(1.6rem, 4vh, 2.2rem) auto 0; padding: 0.3rem 0; border: 0; background: none; color: var(--soft); font-family: var(--font-title); font-size: 0.9rem; cursor: pointer; text-decoration: underline transparent; text-underline-offset: 0.25em; transition: color 0.3s ease, text-decoration-color 0.3s ease; }
+.lp-projects-close:hover, .lp-projects-close:focus-visible { color: var(--text); text-decoration-color: currentColor; outline: none; }
+@media (max-width: 700px) { .lp-projects .lp-projects-ask { padding-left: 1.6rem; } .lp-projects .lp-ask input { font-size: 1.2rem; } }
+
+/* The panel in the banner's colours, so the two read as one piece. */
+.lp-projects { --text: var(--e-paper); --soft: var(--e-cream-soft); --bg: var(--e-ink); background: var(--e-ink); color: var(--e-paper); }
+.lp-projects .lp-ask input { color: var(--e-paper); caret-color: var(--e-paper); }
+
+/* (the field at the panel's foot kept small on phones too, and the page
+   behind holds still while the panel is open) */
+.lp-projects .lp-projects-ask .lp-ask-line input { font-size: clamp(1.2rem, 1rem + 1vw, 1.5rem); }
+@media (max-width: 700px) { .lp-projects .lp-projects-ask .lp-ask-line input { font-size: 1.15rem !important; } }
+html.projects-open, html.projects-open body { overflow: hidden; }

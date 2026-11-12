@@ -4735,18 +4735,18 @@
     const run = ++sendRun;
     main.querySelectorAll('.lp-seal-g').forEach((cv) => sealOne(cv, run));
   }
-  function sealOne(cv, run) {
+  function sealOne(cv, run, col = ink) {
     makeFields().then(() => {
       if (!cv.isConnected || run !== sendRun) return;
       const from = PLACE ? PLACE[0] : 0, to = PLACE ? PLACE.find((k) => FISH.has(KEY_OF[k])) ?? AT.herring : AT.herring;
       ensureFields([from, to]);
-      drawMorphHi(cv, from, from, 0, ink(), 1);
+      drawMorphHi(cv, from, from, 0, col(), 1);
       const go = () => {
         const t0 = performance.now();
-        const tick = (now) => { if (run !== sendRun || !cv.isConnected) return; const e = Math.min(1, (now - t0) / 1600), t = e < 0.5 ? 2 * e * e : 1 - Math.pow(-2 * e + 2, 2) / 2; drawMorphHi(cv, from, to, t, ink(), 1); if (e < 1) requestAnimationFrame(tick); };
+        const tick = (now) => { if (run !== sendRun || !cv.isConnected) return; const e = Math.min(1, (now - t0) / 1600), t = e < 0.5 ? 2 * e * e : 1 - Math.pow(-2 * e + 2, 2) / 2; drawMorphHi(cv, from, to, t, col(), 1); if (e < 1) requestAnimationFrame(tick); };
         requestAnimationFrame(tick);
       };
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { drawMorphHi(cv, to, to, 0, ink(), 1); return; }
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { drawMorphHi(cv, to, to, 0, col(), 1); return; }
       const seen = new IntersectionObserver(([en]) => { if (!en.isIntersecting) return; seen.disconnect(); setTimeout(go, 300); }, { threshold: 0.6 });
       seen.observe(cv);
     });
@@ -4902,6 +4902,35 @@
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
   cycleGlyph(menuBtn.querySelector('canvas'), () => (root.classList.contains('nav-dark') && !root.classList.contains('menu-open') ? CREAM : root.classList.contains('on-light') || root.classList.contains('at-foot') || root.classList.contains('menu-open') ? GLYPH_GREEN : getComputedStyle(menuBtn).color), 0, ['reeds', 'twigs', 'pods', 'flatStones', 'ripples', 'willow'].map((n) => AT[n]), 0.6);
   document.body.append(topNav);
+  // A thin banner above the top bar: five projects the studio would love to
+  // start. Clicked, a panel drops down from it with the five (Escape, a click
+  // outside it or the banner again closes it).
+  const PROJECTS = [
+    ['Open a business in your browser.', 'A playable website where you launch a bakery, dental practice, machine shop, or some other business, and navigate the decisions that determine whether it survives in the age of AI.'],
+    ['The software factory.', 'Essays and interviews exploring how exceptional engineers and teams use agents, factories, and swarms to build better software, faster.'],
+    ['A computer store for the next computer.', 'A neighborhood pop-up where people can try personal AI, explore local models, and get their computers set up. Part retail experience, part brand campaign.'],
+    ['What makes a good data center?', 'A research project and microsite exploring the technology and policy that could make data centers welcome neighbors.'],
+    ['A year of working differently.', 'An annual report tracing how a fast-moving company’s workflows changed over a year: the tools it adopted, the habits it abandoned, and how its teams learned to ship and adapt.'],
+  ];
+  const banner = document.createElement('button');
+  banner.type = 'button'; banner.className = 'lp-banner'; banner.setAttribute('aria-expanded', 'false'); banner.setAttribute('aria-controls', 'lp-projects');
+  banner.textContent = 'Five projects we’d love to start';
+  const projects = document.createElement('div');
+  projects.className = 'lp-projects'; projects.id = 'lp-projects'; projects.setAttribute('role', 'region'); projects.setAttribute('aria-label', 'Five projects we’d love to start');
+  projects.innerHTML = `<div class="lp-projects-in"><p class="lp-projects-h">A selection of projects we’d love to start before the year ends:</p><ol>${PROJECTS.map(([t, d]) => `<li><strong>${esc(t)}</strong> ${esc(d)}</li>`).join('')}</ol><p class="lp-projects-end">…if any of these resonate, <a href="${CONTACT_URL}" target="_blank" rel="noopener">reach out</a>! Let’s bring it to life for your business.</p><form class="lp-ask lp-projects-ask" novalidate><input type="hidden" name="notes" value="From the five projects banner"><div class="lp-ask-top"><label class="lp-ask-h" for="lp-projects-email">Inquire</label></div><div class="lp-ask-line"><input id="lp-projects-email" type="email" name="email" autocomplete="email" placeholder="Your email" required spellcheck="false"><button type="submit" class="lp-seal lp-send" aria-label="Send"><span class="lp-send-w" aria-hidden="true">Send</span><canvas class="lp-seal-g" aria-hidden="true"></canvas></button></div></form><button type="button" class="lp-projects-close">Close</button></div>`;
+  document.body.prepend(projects); document.body.prepend(banner);
+  root.classList.add('has-banner');
+  const setProjects = (open) => {
+    root.classList.toggle('projects-open', open); banner.setAttribute('aria-expanded', String(open)); projects.inert = !open;
+    // the Send fish morphs in once the panel is down (as in the footer)
+    if (open && !projects.dataset.seal) { projects.dataset.seal = 1; sealOne(projects.querySelector('.lp-seal-g'), sendRun, () => getComputedStyle(projects).color); }
+    if (!open && projects.contains(document.activeElement)) banner.focus();
+  };
+  projects.querySelector('.lp-projects-close').addEventListener('click', () => setProjects(false));
+  setProjects(false);
+  banner.addEventListener('click', () => setProjects(!root.classList.contains('projects-open')));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && root.classList.contains('projects-open')) { setProjects(false); banner.focus(); } });
+  document.addEventListener('click', (e) => { if (root.classList.contains('projects-open') && !e.target.closest('.lp-projects, .lp-banner')) setProjects(false); });
   // How to see the work: as it is (one at a time, scrolled through) or as
   // an index. Shown along the bottom once the work is on screen.
   const viewSwitch = document.createElement('div');
