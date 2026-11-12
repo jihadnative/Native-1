@@ -4096,6 +4096,9 @@
       // How far they've grown is read from the logos' own field (the section
       // is taller than the screen, so its middle comes too late).
       const field = scope.querySelector('.lp-scattered, .lp-hexgrid') || section;
+      // The page may have changed while the logos' shapes were made (a page
+      // with no clients, such as Contact or Writing): then there is nothing to draw.
+      if (!field || !slots[0].isConnected) return;
       const frame = (now) => { const G = always ? 1 : reach(field, 1.2, 0.8); slots.forEach((cv, j) => {
         const g0 = Math.min(1, Math.max(0, G * (1.05 + 0.08 * (K - 1)) - j * 0.08)), g = g0 * g0 * (3 - 2 * g0);
         if (g < 1) started = 0; else if (!started) started = now;
