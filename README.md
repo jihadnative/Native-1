@@ -45,6 +45,12 @@ Either:
 ### 2026-11-11 case studies, one system
 - **Every case on the home page** is a visual, its mark, and at most one line. A picture is held whole in a square frame; a written case shows its quote alone (no essay title, no Read, no tagline). Every case shows its mark at one size with its name under it (`caseText()`, `essaySnap()` and the `st-item` markup in `grid.js`; the last block of `grid.css`). The Index list (and phones) follows the same rule: mark and name, then the quote or the line, then View.
 
+## Deploying (native.works)
+
+native.works is the Netlify site `native-studio`. With the repo connected to it in Netlify (Site configuration → Build & deploy → Link repository), **every push to `main` builds and publishes the site**: Netlify runs `python3 tools/build_site.py dist` (`netlify.toml`) and publishes `dist/`. Pull requests get their own preview address and don't touch native.works.
+
+`tools/build_site.py` copies only the site's files (`grid.html`, `grid.css`, `grid.js`, `styles.css`, `article.js`, `_redirects`, `favicon.ico`, `articles/`, `assets/`), makes an `index.html` copy of `grid.html`, and on both removes `noindex` and adds Google Analytics and the link-preview tags. The preview title is "NATIVE - A Creative Studio for Technology Founders"; the description is the site's first line, read from `LINES[0]` in `grid.js`; the card is `assets/brand/og/`. Run it yourself to see what will be published: `python3 tools/build_site.py` (writes `dist/`, which git ignores). Add any new top-level file the site needs to `FILES` there.
+
 ## The files that matter
 
 | File | What it is |
@@ -169,7 +175,7 @@ node tools/check/flows.mjs 390 844 1     # phone: card, menu, View, gallery, ess
 - **Copy marked "to come":** none in Team (Jihad's belief written in, 2026-11-09). Tahreem's belief rewritten 2026-11-11: two paragraphs and three questions, a line each.
 - **The Behold case** is hidden until it's ready.
 - **Writing pieces** reproduce articles. Make sure each one's rights are cleared.
-- **Hosting:** any static host works (Netlify, Vercel, GitHub Pages, Cloudflare Pages). Upload this folder and point the domain's home page at `grid.html`, or rename it to `index.html`. native.works is on Netlify. **Addresses:** the page is the path (`/`, `/about`, `/writing`, `/writing/<name>`, kept by `writeURL()` in `grid.js`, with Back and Forward between pages); a setting that differs from its default follows a `#` (for example `#sel=hf0`); an older `#page=` link still opens its page. Another host needs the same three rewrites to `grid.html` as `_redirects`. `grid.html` has `<base href="/">`, so the site must sit at the top of its domain.
+- **Hosting:** native.works deploys from `main` on Netlify (see Deploying, above). Another static host works too: publish what `tools/build_site.py` writes. native.works is on Netlify. **Addresses:** the page is the path (`/`, `/about`, `/writing`, `/writing/<name>`, kept by `writeURL()` in `grid.js`, with Back and Forward between pages); a setting that differs from its default follows a `#` (for example `#sel=hf0`); an older `#page=` link still opens its page. Another host needs the same three rewrites to `grid.html` as `_redirects`. `grid.html` has `<base href="/">`, so the site must sit at the top of its domain.
 
 ### 2026-11-09 changes
 - **Writing glyphs:** the older simple Writing glyphs redrawn as exact species with their field marks (paper birch, black walnut, Canada goose and albatross feathers, giant reed, paper mulberry, papyrus, western hemlock, soap plant, red abalone, Ficus cotinifolia, cochineal on nopal, jagua, achiote, sea grape, Sea Island cotton, flax, beech, cuttlefish, gum arabic acacia, palmyra palm, candlenut, kauri, cottongrass, indigo, honeycomb, common reed, Masson's pine, ostrich egg, walrus, ochre, messmate stringybark, grass tree, toromiro, cudbear lichen); New Zealand uses the detailed harakeke. Helpers: `tleaf`, `wcone`, `wfeather`, `wumbel`.
