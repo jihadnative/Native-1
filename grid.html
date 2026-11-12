@@ -14,7 +14,7 @@
   <!-- The visitor's light or dark mode, set before anything is drawn, so a
        return visit never opens in the other mode first. -->
   <script>try { if (localStorage.getItem('native-mode') === 'dark') { document.documentElement.classList.add('dark'); } } catch (e) {}</script>
-  <link rel="stylesheet" href="grid.css?v=540">
+  <link rel="stylesheet" href="grid.css?v=541">
   <!-- The site's own colours from the first frame (the Glacier palette, light
        or dark as the visitor last chose), so nothing changes colour while the
        script is still on its way. -->
@@ -24,6 +24,9 @@
   </style>
 </head>
 <body>
+  <!-- Netlify Forms reads this to know the inquiry form (Contact's form is
+       drawn by grid.js and posts these same fields). Never shown. -->
+  <form name="inquiry" data-netlify="true" netlify-honeypot="bot-field" hidden><input name="bot-field"><input name="name"><input name="company"><input name="email" type="email"><input name="areas"><textarea name="notes"></textarea></form>
   <!-- Native, the letterhead: the site in one colour from the cloth palette.
        The colour picker sits bottom right (G hides it; #tool=0 leaves it off).
        The colour and what's open live in the address, so a link brings back
@@ -499,6 +502,6 @@
  ]
 }
 </script>
-  <script src="grid.js?v=509"></script>
+  <script src="grid.js?v=510"></script>
 </body>
 </html>

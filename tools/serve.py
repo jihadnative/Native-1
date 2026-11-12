@@ -1,5 +1,5 @@
 """Serve the site locally the way Netlify does (see _redirects): /about,
-/writing and /writing/<name> open grid.html, which shows the page the path
+/contact, /writing and /writing/<name> open grid.html, which shows the page the path
 names; everything else is served as it is.
 
 usage: python3 tools/serve.py [port]   (default 5240)
@@ -10,7 +10,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PAGES = re.compile(r'^/$|^/(about|writing)(/[^/]+)?/?$')
+PAGES = re.compile(r'^/$|^/(about|writing|contact)(/[^/]+)?/?$')
 
 
 class Site(http.server.SimpleHTTPRequestHandler):
