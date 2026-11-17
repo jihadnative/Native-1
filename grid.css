@@ -2303,7 +2303,7 @@ html.snap.work-stagger { scroll-snap-type: none; }
    (the page's ink with the page's colour for its words). The top bar sits
    under it. Clicked, the five projects drop down from it over the page. */
 :root { --bnr: 2rem; }
-.lp-banner { position: fixed; top: 0; left: 0; right: 0; z-index: 32; display: flex; align-items: center; justify-content: center; height: var(--bnr); margin: 0; padding: 0 var(--pad); border: 0; background: var(--e-ink); color: var(--e-paper); font-family: var(--font-title); font-size: 0.82rem; cursor: pointer; text-decoration: underline transparent; text-underline-offset: 0.25em; transition: text-decoration-color 0.3s ease; }
+.lp-banner { position: fixed; top: 0; left: 0; right: 0; z-index: 32; display: flex; align-items: center; justify-content: center; height: var(--bnr); margin: 0; padding: 0 var(--pad); border: 0; background: #2f4a92; color: #e6e9f4; font-family: var(--font-title); font-size: 0.82rem; cursor: pointer; text-decoration: underline transparent; text-underline-offset: 0.25em; transition: text-decoration-color 0.3s ease; }
 .lp-banner:hover, .lp-banner:focus-visible, .projects-open .lp-banner { text-decoration-color: currentColor; outline: none; }
 .has-banner .lp-top { top: var(--bnr); }
 .has-banner body { padding-top: var(--bnr); }
