@@ -67,9 +67,8 @@
   // Each case study's colour: a dark version of its own brand colour.
   // HF0 charcoal; Spellbook's midnight; The Toronto Society's brown (its dark
   // home page); Falcon a deep green; Rubric Labs a deep blue from its sky-blue
-  // accent; Fuser a deep indigo from its periwinkle; AIUC a deep navy from
-  // the indigo of its diagrams.
-  const CASE_COLOURS = { hf0: '#1d1d1f', spellbook: '#121c26', 'toronto-society': '#2b1812', falcon: '#16261d', 'rubric-labs': '#0e2233', fuser: '#1d1c3a', aivc: '#1c1c1b', basis: '#1a1a18', aiuc: '#14163a', behold: 'Dark plum' };
+  // accent; Fuser a deep indigo from its periwinkle.
+  const CASE_COLOURS = { hf0: '#1d1d1f', spellbook: '#121c26', 'toronto-society': '#2b1812', falcon: '#16261d', 'rubric-labs': '#0e2233', fuser: '#1d1c3a', aivc: '#1c1c1b', basis: '#1a1a18', behold: 'Dark plum' };
   const DEFAULTS = { color: '32', emblem: '', sel: '', page: '', hero: '', work: '', flow: '', bg: '' };
 
   // The page is the address's path: /about, /writing, /writing/<name> (the
@@ -179,17 +178,15 @@
   const heroHTML = (key, write) => line(LINES[+key.slice(5)], write);
   // A case study opened: all its pictures together, or, for written work,
   // its title and text.
-  const visitP = (p) => `<p><a class="lp-visit" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.urlLabel || 'Visit the site')}</a></p>`;
   function caseHTML(p) {
     const essay = ESSAYS[p.slug];
     if (essay) return `<article class="lp-shown lp-essay" tabindex="0"><h2>${esc(essay.title)}</h2>${essay.body.map((t) => (t.h ? `<h3>${esc(t.h)}</h3>` : t.img ? `<figure class="lp-essay-fig"><span class="lp-essay-figs">${t.img.map((x) => `<img src="${x.src}" width="${x.w}" height="${x.h}" alt="${esc(t.cap || '')}" loading="lazy">`).join('')}</span>${t.cap ? `<figcaption>${esc(t.cap)}</figcaption>` : ''}</figure>` : `<p>${t}</p>`)).join('')}${essay.url ? `<p class="lp-essay-source"><a href="${essay.url}" target="_blank" rel="noopener">Read it on ${new URL(essay.url).hostname}</a></p>` : ''}</article>`;
     if (!p.pics.length) return `<div class="lp-shown" tabindex="0" aria-label="${esc(p.name)}">${well(p)}</div>`;
     // The pictures in one row, large, side by side, to swipe or scroll
-    // through; under them, in the middle, the name and its line. Copy of the
-    // client's that we wrote (body) follows as an essay's text does, then the link.
+    // through; under them, in the middle, the name and its line.
     return `<div class="lp-shown lp-works" tabindex="0" aria-label="${esc(p.name)}">
       <div class="lp-gallery">${p.pics.map((x, i) => `<figure style="--r: ${(x.w / x.h).toFixed(4)}">${media(x, i >= 3)}</figure>`).join('')}</div>
-      <div class="lp-works-info"><h2>${esc(p.name)}</h2>${p.line ? `<p>${esc(p.line)}</p>` : ''}${p.url && !p.body ? visitP(p) : ''}</div>${p.body ? `<div class="lp-works-body">${p.body.map((t) => `<p>${esc(t)}</p>`).join('')}</div>${p.url ? `<div class="lp-works-info lp-works-after">${visitP(p)}</div>` : ''}` : ''}</div>`;
+      <div class="lp-works-info"><h2>${esc(p.name)}</h2>${p.line ? `<p>${esc(p.line)}</p>` : ''}${p.url ? `<p><a class="lp-visit" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.urlLabel || 'Visit the site')}</a></p>` : ''}</div></div>`;
   }
   // What the middle says: through the two forms it keeps "two forms".
   const sayKey = (key) => (formsIn(key).length ? `line:${FORMS_AT}` : heroKey(key));
@@ -3919,7 +3916,7 @@
     fuser: 'assets/clients/fuser.svg', tapestry: 'assets/clients/tapestry.svg', anythingllm: 'assets/clients/anythingllm.svg', coinbase: 'assets/clients/coinbase.svg', nike: 'assets/clients/nike.svg',
     'blockchain-capital': 'assets/clients/blockchain-capital.svg', variant: 'assets/clients/variant.svg', fabric: 'assets/clients/fabric.svg', syndicate: 'assets/clients/syndicate.svg', superfluid: 'assets/clients/superfluid.svg',
     'late-checkout': 'assets/clients/late-checkout.svg', splits: 'assets/clients/splits.svg', boundless: 'assets/clients/boundless.svg', clanker: 'assets/clients/clanker.svg',
-    hex: 'assets/clients/hex.svg', aivc: 'assets/clients/aivc.svg', basis: 'assets/clients/basis.svg', aiuc: 'assets/clients/aiuc.svg',
+    hex: 'assets/clients/hex.svg', aivc: 'assets/clients/aivc.svg', basis: 'assets/clients/basis.svg',
   };
   // Where the client logos sit, loosely scattered: [x, y] on a wide screen
   // and [x, y] on a phone, in percent of their field.
@@ -3932,7 +3929,7 @@
     ['fuser', 'Fuser'], ['falcon', 'Falcon'], ['behold', 'Behold'], ['tapestry', 'Tapestry'], ['anythingllm', 'AnythingLLM'], ['coinbase', 'Coinbase'],
     ['nike', 'Nike'], ['blockchain-capital', 'Blockchain Capital'], ['variant', 'Variant'], ['fabric', 'Fabric'], ['syndicate', 'Syndicate'], ['superfluid', 'Superfluid'],
     ['hamster-garage', 'Hamster Garage'], ['late-checkout', 'Late Checkout Agency'], ['splits', 'Splits'], ['boundless', 'Boundless'], ['tepconic', 'Tepconic'], ['charitystack', 'CharityStack'],
-    ['spellbook', 'Spellbook'], ['clanker', 'Clanker'], ['boom', 'Boom'], ['hex', 'Hex'], ['rubric-labs', 'Rubric Labs'], ['hf0', 'HF0'], ['toronto-society', 'The Toronto Society'], ['aivc', 'AIVC'], ['basis', 'Basis'], ['aiuc', 'AIUC'],
+    ['spellbook', 'Spellbook'], ['clanker', 'Clanker'], ['boom', 'Boom'], ['hex', 'Hex'], ['rubric-labs', 'Rubric Labs'], ['hf0', 'HF0'], ['toronto-society', 'The Toronto Society'], ['aivc', 'AIVC'], ['basis', 'Basis'],
   ].map(([slug, name]) => ({ slug, name }));
   const marks = new Map();   // slug -> { field, grow, start }
   // Logos are traced one at a time, each in an idle moment, so opening the
@@ -4802,17 +4799,11 @@
     o.querySelector('.lp-shown')?.insertAdjacentHTML('beforeend', '<div class="lp-back-wrap"><button type="button" class="lp-back" data-close>Back</button></div>');
     root.classList.add('opened');
     requestAnimationFrame(() => o.classList.add('in'));
-    // An essay's paragraphs (and a case's written copy) come up out of the
-    // page colour as they scroll in.
+    // An essay's paragraphs come up out of the page colour as they scroll in.
     const essay = o.querySelector('.lp-essay');
     if (essay) {
       const seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { root: essay.closest('.lp-shown'), rootMargin: '0px 0px -6% 0px' });
       essay.querySelectorAll('p, h3, figure').forEach((el) => seen.observe(el));
-    }
-    const copy = o.querySelector('.lp-works-body');
-    if (copy) {
-      const seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { root: copy.closest('.lp-shown'), rootMargin: '0px 0px -6% 0px' });
-      copy.querySelectorAll('p').forEach((el) => seen.observe(el));
     }
   }
   function closeCase() {
