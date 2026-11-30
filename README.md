@@ -32,6 +32,11 @@ Either:
   ```
   Open the printed `https://….trycloudflare.com` address. Stop it with Ctrl+C.
 
+### 2026-11-30 Contact card and phone reading
+- **Contact:** the page's column is wider (46rem) and Send an inquiry sits in a card (`.ct-card`) drawn as the region pop-up's: its fill (`--e-card`), hairline and glow, its edges on the column's. Wide screens: areas of interest on the left, Name and Company side by side, Email and Notes full width, Submit at the bottom right; phones: one column.
+- **Phones, written case studies:** the title opens about a third of the way down (`.lp-essay`, 30svh at the top) instead of under the bar, and a case's pictures clear the bar.
+- **Phones, reading text:** about 2.5rem in from each side in the written case studies and on the Writing pages.
+
 ### 2026-11-12 Contact page and Subscribe
 - **Contact** is a page again, at `/contact` (`contactView()`), laid out as About with Contact's glyph at the top: Email (both addresses), Book a call (https://cal.com/nativeworks, `CONTACT_URL`, new tab) and Send an inquiry (`inquiryForm()`, areas in `INQ_AREAS`, ending with Other). The top bar's Contact and the phone's "Find your believers" open it.
 - **Inquiries** go to Netlify Forms as the form "inquiry" (the hidden copy at the top of `grid.html` is how Netlify knows its fields; submissions are under Forms in Netlify). If the post fails (as it does on the local server), the visitor's own email opens, written to both addresses, as before.

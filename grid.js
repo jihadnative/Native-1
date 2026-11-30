@@ -4363,7 +4363,7 @@
       <div class="ab ab-in ct-in">
         <section><h2>Email</h2><ul class="ab-mail">${INQUIRIES.map((m) => `<li><a href="mailto:${m}">${m}</a></li>`).join('')}</ul></section>
         <section><h2>Book a call</h2><p class="ct-book"><a href="${CONTACT_URL}" target="_blank" rel="noopener">cal.com/nativeworks</a></p></section>
-        <section><h2>Send an inquiry</h2>${inquiryForm()}</section>
+        <section class="ct-card"><h2>Send an inquiry</h2>${inquiryForm()}</section>
       </div></div>`;
   // About: what the studio believes at the top, then who it has worked with,
   // who it is, what it does and where, over its emblems changing shape
