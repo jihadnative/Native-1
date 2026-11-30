@@ -2350,11 +2350,11 @@ html.snap.work-stagger { scroll-snap-type: none; }
 html.projects-open, html.projects-open body { overflow: hidden; }
 
 /* Contact: the page's column widened so the form's fields have room, and
-   the form sat in a card drawn as the region pop-up's (its fill, hairline
-   and glow), its edges on the column's. */
+   the form sat in a card with the region pop-up's fill and hairline (no
+   glow), its edges on the column's. */
 .wr-list.ct-page { width: min(100%, 46rem + 2 * var(--pad)); }
 .ct-page .ab.ab-in { width: 100%; max-width: 46rem; }
-.ct-page .ab-in .ct-card { box-sizing: border-box; width: 100%; margin-top: 3.6rem; padding: clamp(1.6rem, 3.6vw, 2.8rem) clamp(1.4rem, 4vw, 3.2rem); background: var(--e-card); border: 1px solid color-mix(in srgb, var(--e-glyph) 35%, transparent); box-shadow: 0 0 18px color-mix(in srgb, var(--e-haze) 45%, transparent), 0 0 46px color-mix(in srgb, var(--e-haze) 25%, transparent); }
+.ct-page .ab-in .ct-card { box-sizing: border-box; width: 100%; margin-top: 3.6rem; padding: clamp(1.6rem, 3.6vw, 2.8rem) clamp(1.4rem, 4vw, 3.2rem); background: var(--e-card); border: 1px solid color-mix(in srgb, var(--e-glyph) 35%, transparent); box-shadow: none; }
 .ct-card .lp-ask { margin: 0; }
 .ct-card > h2 { margin-bottom: clamp(1.4rem, 3vh, 2rem); }
 .ct-card .lp-inq .inq-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); column-gap: clamp(2rem, 5vw, 4rem); row-gap: 1.2rem; }

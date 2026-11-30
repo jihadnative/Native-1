@@ -33,7 +33,7 @@ Either:
   Open the printed `https://….trycloudflare.com` address. Stop it with Ctrl+C.
 
 ### 2026-11-30 Contact card and phone reading
-- **Contact:** the page's column is wider (46rem) and Send an inquiry sits in a card (`.ct-card`) drawn as the region pop-up's: its fill (`--e-card`), hairline and glow, its edges on the column's. Wide screens: areas of interest on the left, Name and Company side by side, Email and Notes full width, Submit at the bottom right; phones: one column.
+- **Contact:** the page's column is wider (46rem) and Send an inquiry sits in a card (`.ct-card`) with the region pop-up's fill (`--e-card`) and hairline, no glow behind it, its edges on the column's. Wide screens: areas of interest on the left, Name and Company side by side, Email and Notes full width, Submit at the bottom right; phones: one column.
 - **Phones, written case studies:** the title opens about a third of the way down (`.lp-essay`, 30svh at the top) instead of under the bar, and a case's pictures clear the bar.
 - **Phones, reading text:** about 2.5rem in from each side in the written case studies and on the Writing pages.
 
