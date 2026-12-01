@@ -4446,6 +4446,88 @@
     });
   }
   const articles = new Map();
+  // A piece's moving pictures play on their own, muted and looping: each is
+  // started as soon as it can play, and if the browser held it back (low
+  // power, data saver), again at the visitor's first touch, scroll or key.
+  const playQuiet = (v) => { if (!v.paused || !v.hasAttribute('autoplay')) return; v.muted = true; v.playsInline = true; const go = v.play(); if (go) go.catch(() => {}); };
+  document.addEventListener('canplay', (e) => { if (e.target.closest?.('.wr-top, .wr-body')) { playQuiet(e.target); if (e.target.closest('.wr-top')) inkVideo(e.target); } }, true);
+  // A banner drawn light on a dark ground is redrawn, frame by frame, in the
+  // page's own colours: its ground becomes the page and its drawing the
+  // text's colour, following light and dark. (The video plays underneath;
+  // without WebGL it is left to the blend in grid.css.)
+  const rgbOf = (c) => { const m = c.match(/[\d.]+/g) || [0, 0, 0]; return [m[0] / 255, m[1] / 255, m[2] / 255]; };
+  function inkVideo(v) {
+    if (v.dataset.inked) return; v.dataset.inked = 1;
+    const box = v.parentElement, cv = document.createElement('canvas');
+    const gl = cv.getContext('webgl', { premultipliedAlpha: false, alpha: false, antialias: false });
+    if (!gl) return;
+    const sh = (t, src) => { const x = gl.createShader(t); gl.shaderSource(x, src); gl.compileShader(x); return x; };
+    const pg = gl.createProgram();
+    gl.attachShader(pg, sh(gl.VERTEX_SHADER, 'attribute vec2 p; varying vec2 u; void main() { u = vec2(p.x * 0.5 + 0.5, 0.5 - p.y * 0.5); gl_Position = vec4(p, 0.0, 1.0); }'));
+    gl.attachShader(pg, sh(gl.FRAGMENT_SHADER, 'precision mediump float; varying vec2 u; uniform sampler2D t; uniform vec3 bg; uniform vec3 fg; void main() { vec3 c = texture2D(t, u).rgb; float l = dot(c, vec3(0.299, 0.587, 0.114)); float k = smoothstep(0.06, 0.85, l); gl_FragColor = vec4(mix(bg, fg, k), 1.0); }'));
+    gl.linkProgram(pg); if (!gl.getProgramParameter(pg, gl.LINK_STATUS)) return;
+    gl.useProgram(pg);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const at = gl.getAttribLocation(pg, 'p'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((w) => gl.texParameteri(gl.TEXTURE_2D, w, gl.CLAMP_TO_EDGE));
+    [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach((f) => gl.texParameteri(gl.TEXTURE_2D, f, gl.LINEAR));
+    const uBg = gl.getUniformLocation(pg, 'bg'), uFg = gl.getUniformLocation(pg, 'fg');
+    cv.className = 'wr-top-ink'; cv.setAttribute('aria-hidden', 'true'); box.append(cv); box.classList.add('inked');
+    const draw = () => {
+      if (!cv.isConnected) return;
+      const w = Math.min(v.videoWidth, Math.round(cv.clientWidth * devicePixelRatio)), h = Math.round(w * v.videoHeight / v.videoWidth);
+      if (w && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
+      const cs = getComputedStyle(document.documentElement);
+      gl.uniform3fv(uBg, rgbOf(cs.backgroundColor)); gl.uniform3fv(uFg, rgbOf(getComputedStyle(box).color));
+      if (v.readyState >= 2) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+      if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(draw); else requestAnimationFrame(draw);
+    };
+    draw();
+    // (a new colour is drawn at once, even between frames)
+    new MutationObserver(() => { if (v.paused && v.readyState >= 2) { const cs = getComputedStyle(document.documentElement); gl.uniform3fv(uBg, rgbOf(cs.backgroundColor)); gl.uniform3fv(uFg, rgbOf(getComputedStyle(box).color)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] });
+  }
+  const nudgeQuiet = () => document.querySelectorAll(".wr-top video, .wr-body video").forEach(playQuiet);
+  ['pointerdown', 'touchstart', 'keydown', 'scroll'].forEach((t) => addEventListener(t, nudgeQuiet, { passive: true }));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) nudgeQuiet(); });
+  // A source's note: pointing at a linked phrase in a piece sets its note in
+  // the margin to the right of the text, level with the line, as plain text.
+  let sideNote = null;
+  const noteLink = (el) => (el.matches('a[data-note]') ? el : el.previousElementSibling);
+  const showNote = (el) => {
+    const a = noteLink(el); if (!a?.dataset.note) return;
+    const piece = a.closest('.wr-piece'), art = piece?.querySelector('.wr-article');
+    if (!art) return;
+    const pr = piece.getBoundingClientRect(), ar = art.getBoundingClientRect(), lr = a.getClientRects()[0] || a.getBoundingClientRect();
+    const gap = parseFloat(getComputedStyle(document.documentElement).fontSize) * 2.4;
+    const room = pr.right - ar.right - gap * 2;
+    if (room < 150) return;
+    if (!sideNote) { sideNote = document.createElement('p'); sideNote.className = 'wr-note'; sideNote.setAttribute('role', 'note'); }
+    sideNote.innerHTML = `<span class="wr-note-n">${a.dataset.fn}</span>${esc(a.dataset.note)}`;
+    sideNote.style.left = `${ar.right - pr.left + gap}px`; sideNote.style.top = `${lr.top - pr.top}px`; sideNote.style.width = `${Math.min(room, 260)}px`;
+    if (sideNote.parentNode !== piece) piece.append(sideNote);
+    requestAnimationFrame(() => sideNote.classList.add('on'));
+  };
+  const hideNote = () => sideNote?.classList.remove('on');
+  const NOTED = '.wr-body a[data-note], .wr-body .wr-fn';
+  document.addEventListener('pointerover', (e) => { const a = e.target.closest?.(NOTED); if (a && e.pointerType !== 'touch') showNote(a); });
+  document.addEventListener('pointerout', (e) => { if (e.target.closest?.(NOTED)) hideNote(); });
+  // On a phone (or wherever the margin is too narrow), a number opens its
+  // note under the paragraph it belongs to; again closes it.
+  const openNote = (m) => {
+    const a = noteLink(m), block = m.closest('p, li, blockquote, figure') || m;
+    const was = block.nextElementSibling?.classList.contains('wr-note-in') && block.nextElementSibling.dataset.fn === m.dataset.fn;
+    block.parentElement.querySelectorAll(':scope > .wr-note-in').forEach((x) => x.remove());
+    document.querySelectorAll('.wr-fn.open').forEach((x) => x.classList.remove('open'));
+    if (was) return;
+    const n = document.createElement('p'); n.className = 'wr-note-in'; n.dataset.fn = m.dataset.fn;
+    n.innerHTML = `<span class="wr-note-n">${m.dataset.fn}</span>${esc(a.dataset.note)} <a href="${a.href}" target="_blank" rel="noopener">Source</a>`;
+    block.after(n); m.classList.add('open');
+  };
+  const narrowNotes = () => matchMedia('(max-width: 1100px), (hover: none)').matches;
+  document.addEventListener('click', (e) => { const m = e.target.closest?.('.wr-body .wr-fn'); if (m && narrowNotes()) { e.preventDefault(); openNote(m); } });
+  document.addEventListener('keydown', (e) => { const m = e.target.closest?.('.wr-body .wr-fn'); if (m && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (narrowNotes()) openNote(m); else showNote(m); } });
+  document.addEventListener('focusin', (e) => { const a = e.target.closest?.(NOTED); if (a && !narrowNotes()) showNote(a); else hideNote(); });
   function writingPiece(href) {
     const w = WRITING.pieces.find((x) => x.href === href);
     if (!w) return writingList();
@@ -4458,7 +4540,7 @@
       // there before its words come into this page; a link to another piece
       // opens it here, at /writing/<name>.
       const from = new URL(href, document.baseURI);
-      body?.querySelectorAll('img[src]').forEach((img) => img.setAttribute('src', new URL(img.getAttribute('src'), from).href));
+      body?.querySelectorAll('img[src], video[src], video[poster], source[src]').forEach((m) => ['src', 'poster'].forEach((k) => m.hasAttribute(k) && m.setAttribute(k, new URL(m.getAttribute(k), from).href)));
       body?.querySelectorAll('a[href]:not([href^="#"])').forEach((a) => {
         const u = new URL(a.getAttribute('href'), from);
         // (Netlify serves these links without .html, so either form is matched.)
@@ -4468,7 +4550,20 @@
       });
       // Each picture in a veil of the site's colour, lifted while it's pointed at.
       body?.querySelectorAll('img').forEach((img) => { const v = doc.createElement('span'); v.className = 'tint'; img.replaceWith(v); v.append(img); });
+      // A banner marked to sit above the title is lifted out of the text and
+      // set over the head instead.
+      const top = body?.querySelector('.article-banner-top'); if (top) top.remove();
+      // Each source with a note gets its number after the linked words (a
+      // picture's link carries the number on the picture's note only).
+      let fn = 0;
+      body?.querySelectorAll('a[data-note]').forEach((l) => {
+        l.dataset.fn = ++fn;
+        if (l.querySelector('img')) return;
+        const m = doc.createElement('sup'); m.className = 'wr-fn'; m.textContent = fn; m.dataset.fn = fn; m.tabIndex = 0; m.setAttribute('role', 'button'); m.setAttribute('aria-label', `Note ${fn}: ${l.dataset.note}`);
+        l.after(m);
+      });
       articles.set(href, {
+        top: top ? top.outerHTML : '',
         body: body ? body.innerHTML : '',
         sections: [...doc.querySelectorAll('.article-nav li a')].map((x) => [x.getAttribute('href').slice(1), x.textContent]),
       });
@@ -4479,7 +4574,7 @@
     // back and the sections held at the left.
     return `<div class="wr-piece">
       <aside class="wr-nav"><div class="wr-nav-in"><a class="wr-back" href="/writing" data-page="writing">All writing</a><canvas class="wr-mark" aria-hidden="true"></canvas><ul>${secs}</ul></div></aside>
-      <article class="wr-article"><header class="wr-head"><h1>${w.title}</h1><p>${w.dek}</p><p class="wr-meta"><span>${w.date}</span><span>${w.byline}</span></p></header>
+      <article class="wr-article">${a && a.top ? `<div class="wr-top">${a.top}</div>` : ''}<header class="wr-head"><p class="wr-by-top">${w.byline.replace(/^by /i, 'By <span>')}</span> <i>on ${w.date}</i></p><p class="wr-date">${w.date}</p><h1>${w.title}</h1><p class="wr-dek">${w.dek}</p><p class="wr-meta"><span>${w.byline}</span></p></header>
         <div class="wr-body">${a ? a.body : ''}</div></article>
     </div>`;
   }

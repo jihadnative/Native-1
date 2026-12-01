@@ -2379,3 +2379,75 @@ html.projects-open, html.projects-open body { overflow: hidden; }
   .lp-open .lp-shown.lp-essay { width: calc(100% - 5rem); }
   .wr-article .wr-body { padding-left: 1.65rem; padding-right: 1.65rem; }
 }
+
+/* Writing: a piece can open on a moving banner (a muted, looping video in
+   place of the still), set as the still banners are. */
+.wr-body video { display: block; width: 100%; height: auto; margin: 2em auto 0.7em; background: var(--e-ink); }
+.wr-body video.article-banner { margin-top: 0; }
+/* Two pictures side by side in a piece, the same height. */
+.wr-body .article-pair { display: flex; gap: 0.6rem; margin: 2em 0 0.7em; }
+.wr-body .article-pair .tint, .wr-body .article-pair > img { flex: 1; min-width: 0; }
+.wr-body .article-pair img { margin: 0; width: 100%; height: auto; }
+/* (a pair whose pictures differ a little in shape is set to the first one's,
+   the other filling it, so their tops and feet line up) */
+.wr-body .article-pair[style*="--r"] img { aspect-ratio: var(--r); object-fit: cover; }
+/* (a banner set above a piece's title, the width of the reading column) */
+.wr-top video, .wr-top img { display: block; width: 100%; height: auto; margin: 0 0 clamp(2rem, 5vh, 3.2rem); }
+/* A moving banner drawn light on dark is set into the page's own colours:
+   its ground drops away and only the drawing shows, in the ink on the
+   paper, and light on the dark in dark mode. */
+.wr-top { background: var(--bg); isolation: isolate; margin: 0 0 clamp(2rem, 5vh, 3.2rem); }
+.wr-top video, .wr-top img { margin: 0; }
+.wr-top video { filter: grayscale(1) contrast(1.35) brightness(1.06) invert(1); mix-blend-mode: multiply; }
+.dark .wr-top video { filter: grayscale(1) contrast(1.35) brightness(1.06); mix-blend-mode: screen; }
+/* (no play button over a piece's moving pictures: they start themselves) */
+.wr-top video::-webkit-media-controls, .wr-body video::-webkit-media-controls, .wr-top video::-webkit-media-controls-start-playback-button, .wr-body video::-webkit-media-controls-start-playback-button, .wr-top video::-webkit-media-controls-overlay-play-button, .wr-body video::-webkit-media-controls-overlay-play-button { display: none !important; -webkit-appearance: none; }
+.wr-top video, .wr-body video { pointer-events: none; }
+/* A source's note, in the margin to the right of a piece's text while its
+   linked phrase is pointed at: plain text in the soft colour. */
+.wr-piece { position: relative; }
+.wr-note { position: absolute; z-index: 2; margin: 0; color: var(--soft); font-family: var(--font-text); font-size: 0.85rem; line-height: 1.45; opacity: 0; translate: 0 0.3rem; pointer-events: none; transition: opacity 0.35s ease, translate 0.35s ease; }
+.wr-note.on { opacity: 1; translate: none; }
+@media (max-width: 700px), (hover: none) { .wr-note { display: none; } }
+/* (the banner redrawn in the page's colours lies over its video, which keeps
+   playing beneath it) */
+.wr-top { position: relative; overflow: hidden; }
+.wr-top-ink { position: absolute; inset: -1px; display: block; width: calc(100% + 2px); height: calc(100% + 2px); }
+/* A source's number, small and raised after its linked words; its note in
+   the margin carries the same number. */
+.wr-body .wr-fn { margin-left: 0.12em; color: var(--soft); font-family: var(--font-text); font-size: 0.68em; line-height: 0; vertical-align: super; cursor: pointer; transition: color 0.3s ease; }
+.wr-body .wr-fn:hover, .wr-body .wr-fn.open, .wr-body .wr-fn:focus-visible { color: var(--text); }
+.wr-note-n { margin-right: 0.6em; color: var(--text); }
+/* On a phone, a number opens its note under its paragraph. */
+.wr-body .wr-note-in { margin: -0.4em 0 1.15em; color: var(--soft); font-size: 0.85em; line-height: 1.5; }
+.wr-body .wr-note-in a { color: var(--soft); }
+@media (max-width: 700px) { body .wr-article .wr-body .wr-note-in { font-size: 0.8rem !important; } }
+/* Phones: a piece's date, then who wrote it on the line under it. */
+@media (max-width: 700px) { .wr-article .wr-meta { flex-direction: column; align-items: center; gap: 0.25rem; } }
+/* A piece's date sits in a small line over its title. */
+.wr-article .wr-head .wr-date { display: block; width: auto; max-width: none; margin: 0 auto 0.9rem; text-align: center; color: var(--soft); font-size: 0.85rem; }
+@media (max-width: 700px) { body .wr-article .wr-head .wr-date { font-size: 0.8rem !important; } }
+/* Photos in a piece have slightly rounded corners (their veil too). */
+.wr-body img, .wr-body .tint, .wr-body .tint::after { border-radius: 6px; }
+.wr-body .tint { overflow: hidden; }
+/* Phones: a piece's head reads left to right as an editorial page: who
+   wrote it and when in one small line, the title large, then its line. */
+.wr-article .wr-head .wr-by-top { display: none; }
+@media (max-width: 700px) {
+  .wr-article .wr-head { text-align: center; }
+  .wr-article .wr-head .wr-date, .wr-article .wr-head .wr-meta { display: none; }
+  body .wr-article .wr-head .wr-by-top { display: block; width: auto; max-width: none; margin: 0 auto 1rem; color: var(--soft); font-size: 0.85rem !important; line-height: 1.4; text-align: center; }
+  .wr-article .wr-head .wr-by-top span { color: var(--text); }
+  body .wr-article .wr-head h1 { max-width: none; margin: 0 0 0.9rem; font-size: 2.35rem !important; line-height: 1.04 !important; text-align: center; text-wrap: balance; }
+  body .wr-article .wr-head .wr-dek { max-width: none; margin: 0; color: var(--text); font-size: 1.15rem !important; line-height: 1.38 !important; text-align: center; text-wrap: balance; }
+}
+/* Phones: the reading text larger and more open, on the title's left edge;
+   section heads large and left. */
+@media (max-width: 700px) {
+  .wr-article .wr-body { padding-left: 0.25rem; padding-right: 0.25rem; }
+  body .wr-article .wr-body p, body .wr-article .wr-body li { font-size: 1.12rem !important; line-height: 1.72 !important; }
+  body .wr-article .wr-body h2 { margin: 2.4rem 0 1rem; font-size: 1.8rem !important; line-height: 1.12 !important; text-align: left; }
+  body .wr-article .wr-body .caption, body .wr-article .wr-body .caption small { font-size: 0.85rem !important; line-height: 1.45 !important; }
+  body .wr-article .wr-body .wr-note-in { font-size: 0.9rem !important; line-height: 1.5 !important; }
+}
+.wr-article .wr-head .wr-by-top i { font-style: normal; white-space: nowrap; }
