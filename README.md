@@ -38,7 +38,7 @@ Either:
 - **Phones, reading text:** about 2.5rem in from each side in the written case studies and on the Writing pages.
 
 ### 2026-11-12 Contact page and Subscribe
-- **Contact** is a page again, at `/contact` (`contactView()`), laid out as About with Contact's glyph at the top: Email (both addresses), Book a call (https://cal.com/nativeworks, `CONTACT_URL`, new tab) and Send an inquiry (`inquiryForm()`, areas in `INQ_AREAS`, ending with Other). The top bar's Contact and the phone's "Find your believers" open it.
+- **Contact** is a page again, at `/contact` (`contactView()`), laid out as About with Contact's glyph at the top: Email (both addresses), Book a call (https://cal.com/team/nativeworks, `CONTACT_URL`, new tab) and Send an inquiry (`inquiryForm()`, areas in `INQ_AREAS`, ending with Other). The top bar's Contact and the phone's "Find your believers" open it.
 - **Inquiries** go to Netlify Forms as the form "inquiry" (the hidden copy at the top of `grid.html` is how Netlify knows its fields; submissions are under Forms in Netlify). If the post fails (as it does on the local server), the visitor's own email opens, written to both addresses, as before.
 - **Footer:** Subscribe in place of Inquire. The address goes to the studio's Substack (https://nativestudio.substack.com, `SUBSTACK`, its free sign-up); the seal says Subscribed. If Substack can't be reached, its own sign-up page opens with the address filled in.
 

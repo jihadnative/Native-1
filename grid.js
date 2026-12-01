@@ -4352,7 +4352,7 @@
   const X_URL = 'https://x.com/nativestudio_';
   const X_MARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>';
   // The studio's booking page, linked from Contact.
-  const CONTACT_URL = 'https://cal.com/nativeworks';
+  const CONTACT_URL = 'https://cal.com/team/nativeworks';
   // The inquiry form, on Contact: it goes to Netlify Forms (the "inquiry" form
   // in grid.html), or, if that can't be reached, opens the visitor's email.
   const inquiryForm = () => `<form class="lp-ask lp-inq" name="inquiry" novalidate><div class="inq-grid"><fieldset class="inq-areas"><legend>Area of interest</legend>${INQ_AREAS.map((x) => `<label class="inq-area"><input type="checkbox" name="area" value="${esc(x)}"><span>${esc(x)}</span></label>`).join('')}</fieldset><div class="inq-fields"><label class="inq-f"><span class="inq-l">Name</span><input name="name" autocomplete="name" placeholder="Name"></label><label class="inq-f"><span class="inq-l">Company</span><input name="company" autocomplete="organization" placeholder="Company"></label><label class="inq-f"><span class="inq-l">Email</span><input id="lp-ask-email" type="email" name="email" autocomplete="email" placeholder="Email" required spellcheck="false"></label><label class="inq-f inq-notes"><span class="inq-l">Notes</span><textarea name="notes" rows="1" placeholder="Notes (optional)"></textarea></label></div><button type="submit" class="lp-seal lp-send" aria-label="Submit"><span class="lp-send-w" aria-hidden="true">Submit</span><canvas class="lp-seal-g" aria-hidden="true"></canvas></button></div></form>`;
@@ -4362,7 +4362,7 @@
       <header class="wr-head"><h1>Contact</h1></header>
       <div class="ab ab-in ct-in">
         <section><h2>Email</h2><ul class="ab-mail">${INQUIRIES.map((m) => `<li><a href="mailto:${m}">${m}</a></li>`).join('')}</ul></section>
-        <section><h2>Book a call</h2><p class="ct-book"><a href="${CONTACT_URL}" target="_blank" rel="noopener">cal.com/nativeworks</a></p></section>
+        <section><h2>Book a call</h2><p class="ct-book"><a href="${CONTACT_URL}" target="_blank" rel="noopener">cal.com/team/nativeworks</a></p></section>
         <section class="ct-card"><h2>Send an inquiry</h2>${inquiryForm()}</section>
       </div></div>`;
   // About: what the studio believes at the top, then who it has worked with,
