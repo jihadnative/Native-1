@@ -38,6 +38,7 @@ Either:
 - **Pieces on phones:** the head centred, as an editorial page: "By <names> on <date>" in one small line (`.wr-by-top`), the title large, its line larger; on wide screens the date sits over the title and the byline under its line. The reading text is larger (1.12rem, open leading) on the title's left edge, section heads large and left.
 - **Pictures in pieces** have slightly rounded corners (6px) and reserve their space before loading, so the text doesn't jump.
 - **Booking link:** Book a call and the projects banner's "reach out" go to https://cal.com/team/nativeworks.
+- **Link previews for pieces:** `tools/build_site.py` writes a page per piece (`dist/writing/<name>.html`, the site's page with that piece's title and preview tags) and puts a rule for each in `_redirects` ahead of `/writing/*`, so a shared link to a piece shows its title and line. A piece with `"share"` (and `"shareAlt"`) in the Writing list shows that picture: Worldbuilding Through Artifacts uses the GameCube photo (`assets/writing/share-worldbuilding-through-artifacts.png`, 990 × 697, lossless from the file sent). Others show the site's card.
 
 ### 2026-11-30 Contact card and phone reading
 - **Contact:** the page's column is wider (46rem) and Send an inquiry sits in a card (`.ct-card`) with the region pop-up's fill (`--e-card`) and hairline, no glow behind it, its edges on the column's. Wide screens: areas of interest on the left, Name and Company side by side, Email and Notes full width, Submit at the bottom right; phones: one column.
