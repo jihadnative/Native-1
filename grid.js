@@ -433,6 +433,22 @@
     drawFoldTree();
     step = `line:${LINES.length - 1}`;
     if (fl) window.scrollTo(0, window.scrollY + fl.getBoundingClientRect().top - before);
+    // Hold the first piece of work still once everything the fold changes has
+    // settled (just before the next frame is drawn): scroll by the difference,
+    // and at the very top, where the page can't scroll up that far, keep it
+    // where it was and let it glide into place (a move, not a jump).
+    if (fl) requestAnimationFrame(() => {
+      window.scrollTo(0, window.scrollY + fl.getBoundingClientRect().top - before);
+      const left = before - fl.getBoundingClientRect().top;
+      if (!box || Math.abs(left) <= 1 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      box.style.transition = 'none'; box.style.translate = `0 ${left}px`;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        box.style.transition = 'translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1)'; box.style.translate = '0 0';
+        const done = () => { box.style.transition = ''; box.style.translate = ''; };
+        const end = (e) => { if (e.target === box && e.propertyName === 'translate') { box.removeEventListener('transitionend', end); done(); } };
+        box.addEventListener('transitionend', end); setTimeout(done, 1200);
+      }));
+    });
     readLine();
   }
   // The tree above the first sentence where the opening folded away.

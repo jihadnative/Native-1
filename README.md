@@ -32,6 +32,15 @@ Either:
   ```
   Open the printed `https://….trycloudflare.com` address. Stop it with Ctrl+C.
 
+### 2026-12-01 Layout shift
+- Checked every page on a slow connection (Chrome's Fast 3G, cache off) at phone and desktop widths, scrolling through and clicking the main flows; all pages but home now record no layout shift.
+- **Pictures in pieces** carry their width and height (every `<img>` in `articles/`), so their space is held before they load.
+- **Fonts:** while Items Text loads, Georgia stands in at its measured width and line ("Items Text Fallback", `size-adjust` 93.5%, ascent 108%, descent 20.3%, line gap 22.5%), and both text fonts are preloaded in `grid.html`.
+- **Writing's quote card** keeps room for three lines of quote, so its source line stays put.
+- **The fold on phones:** where the page can't scroll up far enough to hold the first piece of work still, it glides into place (`fold()`, after the next frame's layout).
+- **An index of Artifacts** (end of Worldbuilding Through Artifacts): name, maker, link and year, oldest first (`.artifact-index`).
+- Before/after videos: `~/Documents/Native Files/layout-shift/`.
+
 ### 2026-12-01 Worldbuilding Through Artifacts, source notes, phone articles
 - **New piece:** "Worldbuilding Through Artifacts" by Jihad & Tahreem (December 1, 2026), at `/writing/worldbuilding-through-artifacts` (`articles/worldbuilding-through-artifacts.html`, first in the Writing list). Its motion (`assets/writing/banner-worldbuilding-through-artifacts.mp4`, the original file) sits above the title: a banner marked `article-banner-top` is lifted out of the text into `.wr-top`, and a WebGL pass redraws each frame in the page's colours (ground = page, drawing = text colour, following light and dark), the video playing muted and looping beneath; without WebGL a CSS blend stands in. It starts itself (`playQuiet`, retried on the first touch, scroll or key) with no play button. Tweets are the screenshots sent, each linking to its post; the Soft Services and @fal.folio pictures sit as pairs (`.article-pair`), Brie credited in a caption.
 - **Source notes (every piece):** a link with `data-note` gets a small raised number after it (`.wr-fn`, numbered in reading order when the piece loads; a picture's link carries the number on its note only). Pointing at the link or number on a wide screen sets the note in the right margin, level with the line (`.wr-note`); on phones and narrow windows a tap on the number opens it under its paragraph with a Source link (`.wr-note-in`). Notes so far: this piece (22), A Great Lakes Business (1), The Narrative is the Business (5), The Penalty of Leadership (1). All sources were checked on 2026-12-01.

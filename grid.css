@@ -7,6 +7,16 @@
   font-weight: 400;
   font-display: swap;
 }
+/* While Items Text loads, Georgia stands in at Items Text's width and line
+   (measured from both fonts), so the text doesn't move when it arrives. */
+@font-face {
+  font-family: "Items Text Fallback";
+  src: local("Georgia");
+  size-adjust: 93.5%;
+  ascent-override: 108%;
+  descent-override: 20.3%;
+  line-gap-override: 22.5%;
+}
 @font-face {
   font-family: "Items Text";
   src: url("assets/fonts/ItemsTextTrial-Regular.otf") format("opentype");
@@ -36,7 +46,7 @@
   --margin: calc(100% * 0.4 / 9);
   --pad: clamp(14px, 1.5vw, 24px);
   --font-title: "Times New Roman", Times, serif;
-  --font-text: "Items Text", "Edict Text", Georgia, serif;
+  --font-text: "Items Text", "Items Text Fallback", "Edict Text", Georgia, serif;
 }
 /* Leaving the white opening for the first case (or coming back to it), the
    colour comes slowly: the top settles over a few seconds and the rest of
@@ -2451,3 +2461,18 @@ html.projects-open, html.projects-open body { overflow: hidden; }
   body .wr-article .wr-body .wr-note-in { font-size: 0.9rem !important; line-height: 1.5 !important; }
 }
 .wr-article .wr-head .wr-by-top i { font-style: normal; white-space: nowrap; }
+/* A piece's index (a list it keeps adding to): one entry a line, the name
+   linked, who made it in the soft colour; no bullets. */
+.wr-body .artifact-index { margin: 0 0 1.15em; padding: 0; list-style: none; }
+.wr-body .artifact-index li { margin: 0 0 0.45em; padding: 0; }
+.wr-body .artifact-index .artifact-by { color: var(--soft); }
+@media (max-width: 700px) { body .wr-article .wr-body .artifact-index .artifact-by { font-size: inherit !important; line-height: inherit !important; } }
+/* (each entry's year at the right of its line, like an index) */
+.wr-body .artifact-index li { display: flex; align-items: baseline; gap: 0 1rem; }
+.wr-body .artifact-index .artifact-what { flex: 1; min-width: 0; }
+.wr-body .artifact-index .artifact-year { flex: none; color: var(--soft); font-variant-numeric: tabular-nums; }
+@media (max-width: 700px) { body .wr-article .wr-body .artifact-index .artifact-year { font-size: inherit !important; line-height: inherit !important; } }
+@media (max-width: 700px) { body .wr-article .wr-body .artifact-index li, body .wr-article .wr-body .artifact-index .artifact-what { font-size: 1.05rem !important; line-height: 1.5 !important; } body .wr-article .wr-body .artifact-index .artifact-year { font-size: 1.05rem !important; } }
+/* Writing: the quote card keeps room for three lines of quote, so its source
+   line stays put as one quote gives way to a shorter or longer one. */
+.wr-stage .wr-stage-q { min-height: calc(3 * 1.12em); }

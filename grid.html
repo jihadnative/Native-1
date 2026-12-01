@@ -14,7 +14,9 @@
   <!-- The visitor's light or dark mode, set before anything is drawn, so a
        return visit never opens in the other mode first. -->
   <script>try { if (localStorage.getItem('native-mode') === 'dark') { document.documentElement.classList.add('dark'); } } catch (e) {}</script>
-  <link rel="stylesheet" href="grid.css?v=559">
+  <link rel="preload" href="assets/fonts/ItemsTextTrial-Regular.otf" as="font" type="font/otf" crossorigin>
+  <link rel="preload" href="assets/fonts/EdictTextTrial-Regular.otf" as="font" type="font/otf" crossorigin>
+  <link rel="stylesheet" href="grid.css?v=560">
   <!-- The site's own colours from the first frame (the Glacier palette, light
        or dark as the visitor last chose), so nothing changes colour while the
        script is still on its way. -->
@@ -512,6 +514,6 @@
  ]
 }
 </script>
-  <script src="grid.js?v=521"></script>
+  <script src="grid.js?v=522"></script>
 </body>
 </html>
