@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "native-works",
+  "account_id": "5e615ec25b25c55257d3c931d808c1fd",
+  "main": "tools/cloudflare-worker.js",
+  "compatibility_date": "2026-12-03",
+  "workers_dev": true,
+  "build": { "command": "python3 tools/build_site.py dist" },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "run_worker_first": ["/"]
+  }
+}
