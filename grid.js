@@ -4591,7 +4591,7 @@
     return `<div class="wr-piece">
       <aside class="wr-nav"><div class="wr-nav-in"><a class="wr-back" href="/writing" data-page="writing">All writing</a><canvas class="wr-mark" aria-hidden="true"></canvas><ul>${secs}</ul></div></aside>
       <article class="wr-article">${a && a.top ? `<div class="wr-top">${a.top}</div>` : ''}<header class="wr-head"><p class="wr-by-top">${w.byline.replace(/^by /i, 'By <span>')}</span> <i>on ${w.date}</i></p><p class="wr-date">${w.date}</p><h1>${w.title}</h1><p class="wr-dek">${w.dek}</p><p class="wr-meta"><span>${w.byline}</span></p></header>
-        <div class="wr-body">${a ? a.body : ''}</div></article>
+        <div class="wr-body">${a ? a.body : ''}</div>${a ? `<section class="wr-book"><a class="wr-book-open" href="${CONTACT_URL}" target="_blank" rel="noopener" aria-expanded="false">Book a call</a><div class="wr-cal" hidden></div></section>` : ''}</article>
     </div>`;
   }
 
@@ -4827,6 +4827,33 @@
         location.href = `mailto:${INQUIRIES.join(',')}?subject=${encodeURIComponent('Inquiry' + (v('company') ? ' from ' + v('company') : ''))}&body=${encodeURIComponent(body + '\n\n')}`;
         setTimeout(() => f.classList.remove('lp-ask-sent'), 2200);
       });
+  });
+  // Under each piece, Book a call opens the studio's calendar (cal.com) in
+  // place, so the reader books without leaving the piece; again closes it.
+  // Its script loads only the first time it's opened.
+  let calN = 0;
+  const calLoad = () => {
+    if (window.Cal) return;
+    (function (C, A, L) { const p = (a, ar) => a.q.push(ar); const d = C.document; C.Cal = C.Cal || function () { const cal = C.Cal; const ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement('script')).src = A; cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const ns = ar[1]; api.q = api.q || []; if (typeof ns === 'string') { cal.ns[ns] = cal.ns[ns] || api; p(cal.ns[ns], ar); p(cal, ['initNamespace', ns]); } else p(cal, ar); return; } p(cal, ar); }; })(window, 'https://app.cal.com/embed/embed.js', 'init');
+  };
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest?.('.wr-book-open');
+    if (!b) return;
+    e.preventDefault();
+    const box = b.nextElementSibling, open = box.hidden;
+    box.hidden = !open; b.setAttribute('aria-expanded', open);
+    if (!open || box.dataset.on) return;
+    box.dataset.on = '1'; box.id = 'wr-cal-' + ++calN;
+    calLoad();
+    const ns = 'book' + calN, theme = root.classList.contains('dark') ? 'dark' : 'light';
+    Cal('init', ns, { origin: 'https://cal.com' });
+    Cal.ns[ns]('inline', { elementOrSelector: '#' + box.id, calLink: 'team/nativeworks/general-inquiry', config: { layout: 'month_view', theme } });
+    // In the site's colours: its paper and its one ink, the days open to
+    // book in ink and the rest in the soft colour, with no boxes or lines.
+    const cs = getComputedStyle(root), c = (k) => cs.getPropertyValue(k).trim();
+    const paper = c('--bg'), ink = c('--text'), soft = c('--soft');
+    const vars = { 'cal-bg': paper, 'cal-bg-subtle': paper, 'cal-bg-muted': paper, 'cal-bg-emphasis': paper, 'cal-bg-inverted': ink, 'cal-text': ink, 'cal-text-emphasis': ink, 'cal-text-subtle': soft, 'cal-text-muted': soft, 'cal-text-inverted': paper, 'cal-border': paper, 'cal-border-subtle': paper, 'cal-border-emphasis': ink, 'cal-border-booker': paper, 'cal-brand': ink, 'cal-brand-emphasis': ink, 'cal-brand-text': paper };
+    Cal.ns[ns]('ui', { theme, hideEventTypeDetails: false, layout: 'month_view', cssVarsPerTheme: { light: vars, dark: vars }, styles: { body: { background: 'transparent' } } });
   });
   // Notes start as one line on the rule and grow as the visitor writes.
   document.addEventListener('input', (e) => { const t = e.target; if (t.matches?.('.lp-inq textarea')) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; } });

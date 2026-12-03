@@ -2476,3 +2476,11 @@ html.projects-open, html.projects-open body { overflow: hidden; }
 /* Writing: the quote card keeps room for three lines of quote, so its source
    line stays put as one quote gives way to a shorter or longer one. */
 .wr-stage .wr-stage-q { min-height: calc(3 * 1.12em); }
+
+/* Under each piece: Book a call, and the studio's calendar opening in place. */
+.wr-book { margin-top: 0; text-align: center; }
+.wr-book-open { font-family: var(--font-title); font-size: 1.75rem; line-height: 1.2; color: var(--text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+@media (max-width: 700px) { body .wr-book-open { font-size: 1.5rem; } }
+.wr-book-open:hover { text-shadow: 0 0 12px color-mix(in srgb, var(--text) 40%, transparent); }
+.wr-cal { margin-top: 2.4rem; min-height: 32rem; text-align: left; }
+.wr-cal[hidden] { display: none; }
