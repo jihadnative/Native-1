@@ -2484,3 +2484,10 @@ html.projects-open, html.projects-open body { overflow: hidden; }
 .wr-book-open:hover { text-shadow: 0 0 12px color-mix(in srgb, var(--text) 40%, transparent); }
 .wr-cal { margin-top: 2.4rem; min-height: 32rem; text-align: left; }
 .wr-cal[hidden] { display: none; }
+
+/* The inquiry form's fields in the reading size, as the emails above them. */
+body .lp-inq .inq-f input, body .lp-inq .inq-f textarea { font-size: 1.12rem !important; line-height: 1.3 !important; }
+@media (max-width: 700px) { body .lp-inq .inq-f input, body .lp-inq .inq-f textarea { font-size: 1rem !important; } }
+
+/* Contact: the calendar sits right under its heading. */
+.ct-page .ct-cal { margin-top: 0.6rem; }
