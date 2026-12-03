@@ -5,3 +5,5 @@ skills-lock.json
 try-fonts/
 explore/
 dist/
+node_modules/
+.wrangler/

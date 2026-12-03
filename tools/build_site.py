@@ -1,5 +1,5 @@
-"""Build the site for native.works: Netlify runs this on every push to main
-(see netlify.toml) and publishes the folder it writes.
+"""Build the site for native.works. Cloudflare uses this via wrangler.jsonc;
+netlify.toml retains the same build for the previous host.
 
 It copies only the site's own files, then makes the published home page
 public: grid.html (and an index.html copy, the home page) lose their

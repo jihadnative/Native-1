@@ -1,4 +1,5 @@
-# Netlify (other hosts ignore this file). The first rule that matches wins.
+# Clean URLs for Netlify and Cloudflare Workers static assets.
+# The first rule that matches wins.
 
 # Older addresses lead to the new ones.
 /writing.html  /writing  301

@@ -1,0 +1,11 @@
+{
+  "name": "native-works",
+  "private": true,
+  "scripts": {
+    "build": "python3 tools/build_site.py dist",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.171.0"
+  }
+}

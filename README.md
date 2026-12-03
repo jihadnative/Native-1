@@ -74,7 +74,11 @@ Either:
 
 ## Deploying (native.works)
 
-native.works is the Netlify site `native-studio`. With the repo connected to it in Netlify (Site configuration → Build & deploy → Link repository), **every push to `main` builds and publishes the site**: Netlify runs `python3 tools/build_site.py dist` (`netlify.toml`) and publishes `dist/`. Pull requests get their own preview address and don't touch native.works.
+native.works runs on the Cloudflare Worker `native-works` in the `jihad@ntv.studio` account. Cloudflare Workers Builds connects this repository's `main` branch to production. Every push to `main` deploys, regardless of its commit author; there is no contributor allowlist. Build or deployment failures leave the previous successful version live.
+
+The deployment command is `npx wrangler deploy`. Wrangler runs `python3 tools/build_site.py dist` (configured in `wrangler.jsonc`), then uploads `dist/`. Install the pinned tooling with `npm ci`; `npm run deploy` uses the same configuration locally. Clean URLs use `_redirects`, with Cloudflare's automatic HTML handling disabled so article rewrites retain their titles and share cards.
+
+The previous Netlify project `native-studio` remains available because inquiries still use its existing form inbox. `tools/cloudflare-worker.js` forwards only POST requests to `/` to that project; Cloudflare serves the website's pages and files. Substack subscriptions and the Cal.com calendar retain their existing integrations.
 
 `tools/build_site.py` copies only the site's files (`grid.html`, `grid.css`, `grid.js`, `styles.css`, `article.js`, `_redirects`, `favicon.ico`, `articles/`, `assets/`), makes an `index.html` copy of `grid.html`, and on both removes `noindex` and adds Google Analytics and the link-preview tags. The preview title is "NATIVE - A Creative Studio for Technology Founders"; the description is the site's first line, read from `LINES[0]` in `grid.js`; the card is `assets/brand/og/`. Run it yourself to see what will be published: `python3 tools/build_site.py` (writes `dist/`, which git ignores). Add any new top-level file the site needs to `FILES` there.
 
