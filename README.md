@@ -74,7 +74,9 @@ Either:
 
 ## Deploying (native.works)
 
-native.works runs on the Cloudflare Worker `native-works` in the `jihad@ntv.studio` account. Cloudflare Workers Builds connects this repository's `main` branch to production. Every push to `main` deploys, regardless of its commit author; there is no contributor allowlist. Build or deployment failures leave the previous successful version live.
+native.works runs on the Cloudflare Worker `native-works` in the `jihad@ntv.studio` account. GitHub Actions publishes this repository's `main` branch through `.github/workflows/deploy.yml`. Every push to `main` deploys, regardless of its commit author; there is no contributor allowlist or approval step. Build or deployment failures leave the previous successful version live. A manual run is also available from the repository's Actions tab.
+
+The workflow uses the encrypted repository secret `CLOUDFLARE_API_TOKEN`, restricted to deploying the `native-works` Worker. It has read access to repository contents and does not deploy pull requests or other branches to production.
 
 The deployment command is `npx wrangler deploy`. Wrangler runs `python3 tools/build_site.py dist` (configured in `wrangler.jsonc`), then uploads `dist/`. Install the pinned tooling with `npm ci`; `npm run deploy` uses the same configuration locally. Clean URLs use `_redirects`, with Cloudflare's automatic HTML handling disabled so article rewrites retain their titles and share cards.
 
