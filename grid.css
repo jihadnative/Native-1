@@ -2510,3 +2510,11 @@ body .lp-inq .inq-f input, body .lp-inq .inq-f textarea { font-size: 1.12rem !im
   .believers-open .lb-cal { opacity: 1; transition-delay: 0.35s; }
   html.believers-open, .believers-open body { overflow: hidden; }
 }
+
+/* On a phone, the glyph's name sits centred over the glyph, a size smaller. */
+@media (max-width: 700px) {
+  body .lp-foot-name { left: 12.835% !important; translate: -50% 0 !important; width: max-content !important; max-width: none; text-align: center !important; font-size: 0.72rem !important; bottom: calc(100% + (100vw - 2 * var(--pad)) * 0.004 + 0.5rem) !important; }
+  body .lp-foot-name span { font-size: inherit !important; }
+  /* (and the glyph a couple of pixels lower) */
+  .lp-foot-tree { translate: 0 2px; }
+}

@@ -348,7 +348,8 @@
         const r = cv.getBoundingClientRect(), w = word.getBoundingClientRect(); if (!r.height) return;
         // (The wordmark's image has a thin clear strip under its letters.)
         const lift = (w.bottom - w.height * 0.028) - (r.top + 0.965 * r.height);
-        cv.style.translate = `0 ${Math.round(lift)}px`; placed = true;
+        // (On a phone the glyph sits a couple of pixels lower.)
+        cv.style.translate = `0 ${Math.round(lift) + (innerWidth <= 700 ? 2 : 0)}px`; placed = true;
       };
       cv.afterDraw = () => { if (!placed) place(); };
       addEventListener('resize', place);
