@@ -4844,17 +4844,21 @@
     if (open) calMount(box);
   });
   // Contact has the calendar there from the start.
-  function calMount(box) {
+  function calMount(box, own = {}) {
     if (!box || box.dataset.on) return;
     box.dataset.on = '1'; box.id = 'wr-cal-' + ++calN;
     calLoad();
-    const ns = 'book' + calN, theme = root.classList.contains('dark') ? 'dark' : 'light';
+    // (The phone's bar hands over its own two colours, the page's reversed.)
+    const dim = (col) => { const m = col.match(/\d+(\.\d+)?/g) || []; return col.startsWith('#') ? parseInt(col.slice(1, 3), 16) < 128 : (+m[0] + +m[1] + +m[2]) / 3 < 128; };
+    const ns = 'book' + calN, theme = (own.paper ? dim(own.paper) : root.classList.contains('dark')) ? 'dark' : 'light';
     Cal('init', ns, { origin: 'https://cal.com' });
     Cal.ns[ns]('inline', { elementOrSelector: '#' + box.id, calLink: 'team/nativeworks/general-inquiry', config: { layout: 'month_view', theme } });
     // In the site's colours: its paper and its one ink, the days open to
     // book in ink and the rest in the soft colour, with no boxes or lines.
     const cs = getComputedStyle(root), c = (k) => cs.getPropertyValue(k).trim();
-    const paper = c('--bg'), ink = c('--text'), soft = c('--soft');
+    const rgb = (col) => (col.match(/\d+(\.\d+)?/g) || [0, 0, 0]).slice(0, 3).map(Number);
+    const between = (a, b, t) => `rgb(${rgb(a).map((v, i) => Math.round(v * t + rgb(b)[i] * (1 - t))).join(', ')})`;
+    const paper = own.paper || c('--bg'), ink = own.ink || c('--text'), soft = own.paper ? between(ink, paper, 0.6) : c('--soft');
     const vars = { 'cal-bg': paper, 'cal-bg-subtle': paper, 'cal-bg-muted': paper, 'cal-bg-emphasis': paper, 'cal-bg-inverted': ink, 'cal-text': ink, 'cal-text-emphasis': ink, 'cal-text-subtle': soft, 'cal-text-muted': soft, 'cal-text-inverted': paper, 'cal-border': paper, 'cal-border-subtle': paper, 'cal-border-emphasis': ink, 'cal-border-booker': paper, 'cal-brand': ink, 'cal-brand-emphasis': ink, 'cal-brand-text': paper };
     Cal.ns[ns]('ui', { theme, hideEventTypeDetails: false, layout: 'month_view', cssVarsPerTheme: { light: vars, dark: vars }, styles: { body: { background: 'transparent' } } });
   }
@@ -5117,10 +5121,22 @@
   document.body.append(stepper);
   // On a phone, a small square floating at the bottom right once the visitor
   // scrolls: "Find your believers", to Contact.
-  const believers = document.createElement('a');
-  believers.className = 'lp-believers'; believers.href = '/contact'; believers.dataset.page = 'contact';
-  believers.textContent = 'Find your believers';
+  // Tapped, the bar grows up the screen and becomes the studio's calendar
+  // (cal.com), in the bar's own colours; Close folds it back to the bar.
+  const believers = document.createElement('div');
+  believers.className = 'lp-believers';
+  believers.innerHTML = '<div class="lb-top"><button type="button" class="lb-w" aria-expanded="false">Find your believers</button><button type="button" class="lb-x">Close</button></div><div class="lb-cal wr-cal"></div>';
   document.body.append(believers);
+  const believersOpen = (on) => {
+    if (on === root.classList.contains('believers-open')) return;
+    if (on) { const cs = getComputedStyle(believers); calMount(believers.querySelector('.lb-cal'), { paper: cs.backgroundColor, ink: cs.color }); }
+    root.classList.toggle('believers-open', on);
+    believers.querySelector('.lb-w').setAttribute('aria-expanded', String(on));
+  };
+  believers.querySelector('.lb-w').addEventListener('click', () => believersOpen(!root.classList.contains('believers-open')));
+  believers.querySelector('.lb-x').addEventListener('click', () => believersOpen(false));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') believersOpen(false); });
+  addEventListener('popstate', () => believersOpen(false));
   // On the home page only once the opening is behind the visitor (scrolled
   // past or skipped, when it folds away); on the other pages once they scroll.
   // It steps away once the footer comes into view (the footer has its own email line).
