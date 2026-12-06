@@ -4377,7 +4377,6 @@
   const contactView = () => `<div class="wr-list ab-page ct-page"><canvas class="lp-emblem pg-emblem" aria-hidden="true"></canvas>
       <header class="wr-head"><h1>Contact</h1></header>
       <div class="ab ab-in ct-in">
-        <section><h2>Email</h2><ul class="ab-mail">${INQUIRIES.map((m) => `<li><a href="mailto:${m}">${m}</a></li>`).join('')}</ul></section>
         <section><h2>Book a call</h2><div class="wr-cal ct-cal"></div></section>
       </div></div>`;
   // About: what the studio believes at the top, then who it has worked with,
